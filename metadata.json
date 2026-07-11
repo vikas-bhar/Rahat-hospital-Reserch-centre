@@ -1,0 +1,6 @@
+{
+  "name": "Raahat Hospital",
+  "description": "Raahat Hospital and Research Centre - Healing with purpose and precision.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
