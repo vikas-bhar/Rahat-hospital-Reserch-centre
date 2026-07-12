@@ -550,6 +550,7 @@ export default function HospitalLandingPage() {
             fill 
             className="object-cover object-center" 
             priority
+            quality={100}
             referrerPolicy="no-referrer"
           />
           {/* Premium dark gradient overlay for majestic look and perfect text legibility */}
