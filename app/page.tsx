@@ -412,6 +412,7 @@ export default function HospitalLandingPage() {
     phone: '',
     email: '',
     specialty: '',
+    service: '',
     doctor: '',
     date: '',
     timeSlot: 'Morning'
@@ -445,6 +446,7 @@ export default function HospitalLandingPage() {
       phone: '',
       email: '',
       specialty: '',
+      service: '',
       doctor: '',
       date: '',
       timeSlot: 'Morning'
@@ -1056,12 +1058,6 @@ export default function HospitalLandingPage() {
                       </div>
                       <div className="flex gap-3">
                         <button 
-                          onClick={() => setSelectedDoctor(doc)}
-                          className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-full transition flex items-center justify-center gap-1 border border-slate-200/40"
-                        >
-                          Profile <ExternalLink className="w-3.5 h-3.5" />
-                        </button>
-                        <button 
                           onClick={() => {
                             setFormData(prev => ({ ...prev, specialty: doc.specialty, doctor: doc.name }));
                             setIsAppointmentModalOpen(true);
@@ -1390,6 +1386,22 @@ export default function HospitalLandingPage() {
                         </select>
                       </div>
 
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Service</label>
+                        <select 
+                          name="service"
+                          required
+                          value={formData.service}
+                          onChange={handleInputChange}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                        >
+                          <option value="">Select Service</option>
+                          <option value="General Consultation">General Consultation</option>
+                          <option value="Check-up">Check-up</option>
+                          <option value="Follow-up">Follow-up</option>
+                        </select>
+                      </div>
+
                       {formData.specialty && (
                         <div>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Choose Doctor</label>
@@ -1473,6 +1485,7 @@ export default function HospitalLandingPage() {
                       <div className="pt-2 space-y-1 border-t border-slate-200/60 text-xs">
                         <p><span className="text-slate-400 font-bold uppercase">PATIENT:</span> {formData.name}</p>
                         <p><span className="text-slate-400 font-bold uppercase">SPECIALTY:</span> {formData.specialty}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">SERVICE:</span> {formData.service}</p>
                         <p><span className="text-slate-400 font-bold uppercase">DOCTOR:</span> {formData.doctor || 'Any Specialist'}</p>
                         <p><span className="text-slate-400 font-bold uppercase">DATE & SLOT:</span> {formData.date} ({formData.timeSlot})</p>
                       </div>
