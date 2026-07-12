@@ -1311,7 +1311,7 @@ export default function HospitalLandingPage() {
                 <button 
                   onClick={() => {
                     setIsAppointmentModalOpen(false);
-                    setTimeout(handleResetForm, 300);
+                    handleResetForm();
                   }}
                   className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
                 >
@@ -1496,7 +1496,7 @@ export default function HospitalLandingPage() {
                     <button 
                       onClick={() => {
                         setIsAppointmentModalOpen(false);
-                        setTimeout(handleResetForm, 300);
+                        handleResetForm();
                       }}
                       className="bg-blue-600 text-white font-bold text-xs px-6 py-2.5 rounded-full hover:bg-blue-700 transition inline-block shadow-md"
                     >
