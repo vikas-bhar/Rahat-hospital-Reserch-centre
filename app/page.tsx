@@ -492,7 +492,7 @@ export default function HospitalLandingPage() {
               onClick={() => setIsAdminModalOpen(true)}
               className="text-slate-600 hover:text-blue-600 transition font-semibold cursor-pointer"
             >
-              Admin Portal
+              Sign In
             </button>
           </nav>
 
@@ -539,7 +539,7 @@ export default function HospitalLandingPage() {
                 }}
                 className="hover:text-blue-600 transition text-left font-semibold cursor-pointer"
               >
-                Admin Portal
+                Sign In
               </button>
             </nav>
             <div className="pt-4 border-t flex flex-col gap-3">
@@ -822,84 +822,62 @@ export default function HospitalLandingPage() {
 
           {/* WHY CHOOSE US Section */}
           <div id="why-choose-us" className="pt-16 border-t border-slate-200">
-            <div className="text-center max-w-3xl mx-auto mb-12">
-              <div className="inline-block bg-teal-50 text-teal-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+            <div className="text-left mb-10">
+              <div className="text-blue-600 text-xs font-bold uppercase tracking-widest mb-3">
                 WHY CHOOSE US
               </div>
-              <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit">Care built around patients</h3>
+              <h3 className="text-4xl md:text-5xl font-serif text-slate-900 leading-tight font-normal">Care built around patients</h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
                 {
                   title: "Experienced Specialists",
-                  desc: "A trusted team of consultants across every major medical specialty.",
-                  icon: Stethoscope,
-                  color: "bg-emerald-50 text-emerald-600 border-emerald-100"
+                  desc: "A trusted team of consultants across every major medical specialty."
                 },
                 {
                   title: "Modern Infrastructure",
-                  desc: "Contemporary facilities designed for comfort, safety and healing.",
-                  icon: Layers,
-                  color: "bg-blue-50 text-blue-600 border-blue-100"
+                  desc: "Contemporary facilities designed for comfort, safety and healing."
                 },
                 {
                   title: "Advanced Diagnostics",
-                  desc: "In-house laboratory and imaging with fast, accurate reporting.",
-                  icon: Activity,
-                  color: "bg-indigo-50 text-indigo-600 border-indigo-100"
+                  desc: "In-house laboratory and imaging with fast, accurate reporting."
                 },
                 {
                   title: "Affordable Healthcare",
-                  desc: "Transparent, ethical pricing that keeps quality care accessible.",
-                  icon: Award,
-                  color: "bg-pink-50 text-pink-600 border-pink-100"
+                  desc: "Transparent, ethical pricing that keeps quality care accessible."
                 },
                 {
                   title: "Personalized Treatment",
-                  desc: "Individual care plans built around each patient's unique needs.",
-                  icon: HeartHandshake,
-                  color: "bg-amber-50 text-amber-600 border-amber-100"
+                  desc: "Individual care plans built around each patient's unique needs."
                 },
                 {
                   title: "24 × 7 Emergency Care",
-                  desc: "Round-the-clock emergency response with a dedicated team.",
-                  icon: PhoneCall,
-                  color: "bg-red-50 text-red-600 border-red-100 animate-pulse"
+                  desc: "Round-the-clock emergency response with a dedicated team."
                 },
                 {
                   title: "Dedicated Patient Support",
-                  desc: "A friendly team to help you at every step of your care journey.",
-                  icon: Users,
-                  color: "bg-teal-50 text-teal-600 border-teal-100"
+                  desc: "A friendly team to help you at every step of your care journey."
                 },
                 {
                   title: "Safe & Hygienic Environment",
-                  desc: "Strict infection-control protocols across the entire hospital.",
-                  icon: ShieldCheck,
-                  color: "bg-cyan-50 text-cyan-600 border-cyan-100"
+                  desc: "Strict infection-control protocols across the entire hospital."
                 },
                 {
                   title: "Digital Appointment System",
-                  desc: "Book consultations online in under a minute.",
-                  icon: Calendar,
-                  color: "bg-purple-50 text-purple-600 border-purple-100"
+                  desc: "Book consultations online in under a minute."
                 },
                 {
                   title: "Compassionate Care",
-                  desc: "Care delivered with warmth, dignity and respect.",
-                  icon: Heart,
-                  color: "bg-rose-50 text-rose-600 border-rose-100"
+                  desc: "Care delivered with warmth, dignity and respect."
                 }
               ].map((reason, i) => (
-                <div key={i} className="flex gap-4 p-6 bg-white rounded-3xl border border-slate-100 hover:shadow-md hover:border-slate-200 transition duration-300">
-                  <span className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${reason.color} border`}>
-                    <reason.icon className="w-6 h-6" />
-                  </span>
-                  <div>
-                    <h4 className="text-base font-extrabold text-slate-900 mb-1">{reason.title}</h4>
-                    <p className="text-xs md:text-sm text-slate-600 leading-relaxed">{reason.desc}</p>
-                  </div>
+                <div 
+                  key={i} 
+                  className="bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-lg hover:border-blue-500/10 transition duration-300 flex flex-col justify-start"
+                >
+                  <h4 className="text-lg md:text-xl font-bold text-slate-900 mb-2 font-sans">{reason.title}</h4>
+                  <p className="text-sm text-slate-500 leading-relaxed font-sans">{reason.desc}</p>
                 </div>
               ))}
             </div>
@@ -950,14 +928,14 @@ export default function HospitalLandingPage() {
       {/* SERVICES SECTION */}
       <section id="services" className="px-6 py-20 bg-slate-50 border-y border-slate-100">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+          <div className="text-left mb-16">
+            <div className="text-blue-600 text-xs font-bold uppercase tracking-widest mb-3">
               SERVICES
             </div>
-            <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit">
-              A complete circle of hospital services.
+            <h2 className="text-4xl md:text-5xl font-serif text-slate-900 leading-tight font-normal">
+              A complete circle of <span className="text-blue-600">hospital services.</span>
             </h2>
-            <p className="text-base text-slate-600 mt-4 leading-relaxed">
+            <p className="text-base text-slate-500 mt-4 leading-relaxed font-sans max-w-3xl">
               From 24×7 emergency care to specialty diagnostics and daily support — everything a modern hospital should offer, in one place.
             </p>
           </div>
@@ -966,15 +944,13 @@ export default function HospitalLandingPage() {
             {hospitalServices.map((service, i) => (
               <div 
                 key={i} 
-                className="bg-white p-6 rounded-3xl border border-slate-100 hover:shadow-md hover:border-slate-200 transition duration-300 flex gap-4 items-start"
+                className="bg-white p-8 rounded-3xl border border-slate-100 hover:border-blue-500/10 shadow-sm hover:shadow-lg transition duration-300 group flex flex-col justify-start"
               >
-                <span className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${service.color} border`}>
+                <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-6 transition duration-300 group-hover:bg-blue-100 group-hover:text-blue-700">
                   <service.icon className="w-6 h-6" />
-                </span>
-                <div>
-                  <h4 className="text-base font-extrabold text-slate-900 mb-1">{service.title}</h4>
-                  <p className="text-xs md:text-sm text-slate-600 leading-relaxed">{service.desc}</p>
                 </div>
+                <h4 className="text-xl font-serif font-medium text-slate-900 mb-2 group-hover:text-blue-600 transition">{service.title}</h4>
+                <p className="text-sm text-slate-500 leading-relaxed font-sans">{service.desc}</p>
               </div>
             ))}
           </div>

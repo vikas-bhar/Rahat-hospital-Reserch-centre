@@ -108,7 +108,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-100">
             <Lock className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl font-black text-slate-900 font-outfit">Admin Portal</h2>
+          <h2 className="text-2xl font-black text-slate-900 font-outfit">Sign In</h2>
           <p className="text-xs text-slate-500 mt-1">Authorized clinical & administrative staff only</p>
         </div>
 
