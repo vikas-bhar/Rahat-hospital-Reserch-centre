@@ -1,0 +1,20 @@
+{
+  "entities": {
+    "Notice": {
+      "title": "Notice",
+      "description": "A public notice",
+      "type": "object",
+      "properties": {
+        "content": { "type": "string", "description": "The content of the notice" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
+      },
+      "required": ["content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Public notices"
+    }
+  }
+}

@@ -4,8 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { RaahatLogo } from './components/RaahatLogo';
 import Image from 'next/image';
 import hospitalBuildingExterior from '../src/assets/images/hospital_building_exterior_1783836010507.jpg';
-import raahatHospitalBuilding from '../src/assets/images/raahat_hospital_building_1783838834237.jpg';
+import raahatHospitalBuilding from '../src/assets/images/sharp_hospital_building_1783865468213.jpg';
 import medicalWallpaperBackground from '../src/assets/images/medical_wallpaper_background_1783836025739.jpg';
+import realHospitalLobby from '../src/assets/images/real_hospital_lobby_1783866042243.jpg';
 import { 
   Heart, 
   Stethoscope, 
@@ -396,6 +397,11 @@ const faqs = [
   }
 ];
 
+import dynamic from 'next/dynamic';
+
+const AdminPanel = dynamic(() => import('../components/AdminPanel'), { ssr: false });
+const PublicNotices = dynamic(() => import('../components/PublicNotices'), { ssr: false });
+
 export default function HospitalLandingPage() {
   // Navigation & Screen States
   const [activeTab, setActiveTab] = useState<'about' | 'mission-vision' | 'commitments' | 'values'>('about');
@@ -405,6 +411,7 @@ export default function HospitalLandingPage() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [selectedDepartment, setSelectedDepartment] = useState<string>('All');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
 
   // Form States
   const [formData, setFormData] = useState({
@@ -457,6 +464,8 @@ export default function HospitalLandingPage() {
   return (
     <div className="min-h-screen bg-slate-50/50 font-sans text-slate-900 overflow-x-hidden selection:bg-blue-600 selection:text-white">
       
+      {/* PUBLIC ANNOUNCEMENTS BANNER */}
+      <PublicNotices />
 
       {/* HEADER SECTION */}
       <header className="px-6 py-4 border-b bg-white/90 backdrop-blur-md sticky top-0 z-40 transition-all shadow-sm">
@@ -479,6 +488,12 @@ export default function HospitalLandingPage() {
             <a href="#doctors" className="text-slate-600 hover:text-blue-600 transition">Doctors</a>
             <a href="#services" className="text-slate-600 hover:text-blue-600 transition">Services</a>
             <a href="#contact" className="text-slate-600 hover:text-blue-600 transition">Contact</a>
+            <button 
+              onClick={() => setIsAdminModalOpen(true)}
+              className="text-slate-600 hover:text-blue-600 transition font-semibold cursor-pointer"
+            >
+              Admin Portal
+            </button>
           </nav>
 
           {/* Action Button */}
@@ -517,6 +532,15 @@ export default function HospitalLandingPage() {
               <a href="#doctors" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Doctors</a>
               <a href="#services" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Services</a>
               <a href="#contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Contact</a>
+              <button 
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsAdminModalOpen(true);
+                }}
+                className="hover:text-blue-600 transition text-left font-semibold cursor-pointer"
+              >
+                Admin Portal
+              </button>
             </nav>
             <div className="pt-4 border-t flex flex-col gap-3">
               <button 
@@ -571,7 +595,7 @@ export default function HospitalLandingPage() {
             <h1 className="text-4xl md:text-6xl font-black text-white leading-none tracking-tight font-outfit">
               Compassion.<br />
               Innovation.<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">Excellence in Healthcare.</span>
+              <span className="text-teal-300">Excellence in Healthcare.</span>
             </h1>
 
             <p className="text-base md:text-lg text-slate-200 leading-relaxed max-w-2xl font-sans">
@@ -594,8 +618,9 @@ export default function HospitalLandingPage() {
                 <Stethoscope className="w-5 h-5 text-blue-400" /> Meet Our Doctors
               </a>
               <button 
+                id="hero-emergency-btn"
                 onClick={() => setIsEmergencyModalOpen(true)}
-                className="bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 px-8 py-4 rounded-full font-bold transition flex items-center justify-center gap-2 backdrop-blur-md"
+                className="bg-[#b70826] hover:bg-[#b70826]/90 text-white border border-[#edeaea] px-8 py-4 rounded-full font-bold transition flex items-center justify-center gap-2 backdrop-blur-md shadow-lg shadow-rose-950/20"
               >
                 <Phone className="w-5 h-5 animate-bounce" /> Emergency
               </button>
@@ -625,9 +650,9 @@ export default function HospitalLandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">SPECIALTIES</div>
-            <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit">Every specialty, under one roof.</h2>
-            <p className="text-base text-slate-600 mt-4 leading-relaxed">
-              Ten expert departments delivering focused, patient-centered care backed by modern technology.
+            <h2 className="text-3xl md:text-5xl font-serif text-slate-900 leading-tight">Care across every stage of life</h2>
+            <p className="text-base text-slate-500 mt-4 leading-relaxed font-sans">
+              Explore our specialized departments, each led by experienced consultants.
             </p>
           </div>
 
@@ -635,14 +660,14 @@ export default function HospitalLandingPage() {
             {specialties.map((spec, i) => (
               <div 
                 key={i} 
-                className="bg-slate-50/50 p-8 rounded-3xl border border-slate-100 hover:border-slate-200 shadow-sm hover:shadow-md transition duration-300 group flex flex-col justify-between"
+                className="bg-white p-8 rounded-3xl border border-slate-100 hover:border-blue-500/10 shadow-sm hover:shadow-lg transition duration-300 group flex flex-col justify-between"
               >
                 <div>
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-6 border ${spec.color} transition duration-300`}>
+                  <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-6 transition duration-300 group-hover:bg-blue-100 group-hover:text-blue-700">
                     <spec.icon className="w-6 h-6" />
                   </div>
-                  <h4 className="text-xl font-extrabold text-slate-900 mb-2 group-hover:text-blue-600 transition">{spec.title}</h4>
-                  <p className="text-sm text-slate-600 leading-relaxed mb-6">{spec.desc}</p>
+                  <h4 className="text-xl font-serif font-medium text-slate-900 mb-2 group-hover:text-blue-600 transition">{spec.title}</h4>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-6 font-sans">{spec.desc}</p>
                 </div>
                 
                 <button 
@@ -652,7 +677,7 @@ export default function HospitalLandingPage() {
                   }}
                   className="text-blue-600 text-sm font-bold flex items-center hover:text-blue-800 transition pt-2 group/btn"
                 >
-                  Explore 
+                  Learn more 
                   <ChevronRight className="w-4 h-4 ml-1 group-hover/btn:translate-x-1 transition-transform" />
                 </button>
               </div>
@@ -692,10 +717,11 @@ export default function HospitalLandingPage() {
             <div className="lg:col-span-5">
               <div className="relative rounded-3xl overflow-hidden shadow-xl border bg-slate-100 aspect-[4/3] w-full group">
                 <Image 
-                  src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&h=600&q=80"
+                  src={realHospitalLobby} 
                   alt="Raahat Hospital lobby interior"
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  placeholder="blur"
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-slate-900/10 pointer-events-none" />
@@ -1719,6 +1745,45 @@ export default function HospitalLandingPage() {
         )}
       </AnimatePresence>
 
+      {/* ADMIN PORTAL MODAL */}
+      <AnimatePresence>
+        {isAdminModalOpen && (
+          <div className="fixed inset-0 z-50 overflow-y-auto">
+            <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+              
+              {/* Overlay background */}
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsAdminModalOpen(false)}
+                className="fixed inset-0 transition-opacity bg-slate-950/60 backdrop-blur-sm"
+              ></motion.div>
+
+              <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+              {/* Modal Box */}
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="inline-block w-full max-w-lg p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border relative"
+              >
+                {/* Close Button */}
+                <button 
+                  onClick={() => setIsAdminModalOpen(false)}
+                  className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                <AdminPanel onClose={() => setIsAdminModalOpen(false)} />
+
+              </motion.div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
