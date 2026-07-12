@@ -1,0 +1,1710 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { RaahatLogo } from './components/RaahatLogo';
+import Image from 'next/image';
+import hospitalBuildingExterior from '../src/assets/images/hospital_building_exterior_1783836010507.jpg';
+import raahatHospitalBuilding from '../src/assets/images/raahat_hospital_building_1783838834237.jpg';
+import medicalWallpaperBackground from '../src/assets/images/medical_wallpaper_background_1783836025739.jpg';
+import { 
+  Heart, 
+  Stethoscope, 
+  Users, 
+  Calendar, 
+  Phone, 
+  ChevronRight, 
+  MapPin, 
+  Mail, 
+  Award, 
+  Clock,
+  Activity,
+  Sparkles,
+  Baby,
+  Eye,
+  Layers,
+  ShieldCheck,
+  HeartHandshake,
+  CheckCircle2,
+  Menu,
+  X,
+  ChevronDown,
+  Check,
+  Droplets,
+  Scissors,
+  PhoneCall,
+  Clock3,
+  ExternalLink,
+  Brain,
+  FlaskConical,
+  Pill,
+  Syringe,
+  Truck
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+
+// Specialized department structures with custom visual attributes
+const specialties = [
+  { 
+    icon: Stethoscope, 
+    title: 'Medical Department', 
+    desc: 'General medicine, diabetes and internal care.',
+    color: 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:border-emerald-300'
+  },
+  { 
+    icon: Activity, 
+    title: 'Orthopedics', 
+    desc: 'Bone, joint and spine care.',
+    color: 'bg-blue-50 text-blue-600 border-blue-100 hover:border-blue-300'
+  },
+  { 
+    icon: Scissors, 
+    title: 'General & Endo-Laparoscopic Surgery', 
+    desc: 'Minimally invasive general surgery.',
+    color: 'bg-indigo-50 text-indigo-600 border-indigo-100 hover:border-indigo-300'
+  },
+  { 
+    icon: Baby, 
+    title: 'Pediatrics & Neonatology', 
+    desc: 'Complete newborn and child care.',
+    color: 'bg-pink-50 text-pink-600 border-pink-100 hover:border-pink-300'
+  },
+  { 
+    icon: Sparkles, 
+    title: 'Dermatology', 
+    desc: 'Advanced skin, hair and cosmetic care.',
+    color: 'bg-teal-50 text-teal-600 border-teal-100 hover:border-teal-300'
+  },
+  { 
+    icon: HeartHandshake, 
+    title: 'Gynecology & Obstetrics', 
+    desc: 'Comprehensive women\'s health & maternity.',
+    color: 'bg-purple-50 text-purple-600 border-purple-100 hover:border-purple-300'
+  },
+  { 
+    icon: Droplets, 
+    title: 'Urology', 
+    desc: 'Kidney, urinary & men\'s health.',
+    color: 'bg-sky-50 text-sky-600 border-sky-100 hover:border-sky-300'
+  },
+  { 
+    icon: Eye, 
+    title: 'Ophthalmology', 
+    desc: 'Complete eye care and surgery.',
+    color: 'bg-blue-50 text-blue-600 border-blue-100 hover:border-blue-300'
+  },
+  { 
+    icon: CheckCircle2, 
+    title: 'Internal Medicine', 
+    desc: 'Adult diagnostic & preventive care.',
+    color: 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:border-emerald-300'
+  },
+  { 
+    icon: Layers, 
+    title: 'Urogynecology', 
+    desc: 'Specialized pelvic floor care for women.',
+    color: 'bg-pink-50 text-pink-600 border-pink-100 hover:border-pink-300'
+  }
+];
+
+// Rich doctor profiles with biographies and patient feedback
+const doctors = [
+  { 
+    name: 'Dr. Ariful Hoque', 
+    specialty: 'Medical Department', 
+    details: 'MBBS, MD | Consultant Medicine Specialist · 10+ Years',
+    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Ariful Hoque is a senior Consultant General Medicine Specialist with over a decade of medical experience in adult diagnosis, chronic disease prevention, systemic treatments, and clinical emergencies.',
+    education: 'MBBS, MD (General Medicine)',
+    experience: '10+ Years of Comprehensive Practice',
+    reviews: '98% Patient Satisfaction (850+ Reviews)',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Ashif Ikbal', 
+    specialty: 'Medical Department', 
+    details: 'MBBS, MD, PGT | Diabetes Specialist · 5+ Years',
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Ashif Ikbal is a highly specialized Consultant Medicine and Diabetes Specialist. With post-graduate training in Diabetics Management, he delivers patient-centered diabetic diagnostic, therapeutic, and glycemic care plans.',
+    education: 'MBBS, MD, PGT (Diabetes Management)',
+    experience: '5+ Years of Dedicated Clinical Practice',
+    reviews: '99% Patient Approval (410+ Reviews)',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Rimli Kaushik Barua', 
+    specialty: 'Medical Department', 
+    details: 'MBBS, MD | Consultant Medicine Specialist · 8+ Years',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Rimli Kaushik Barua is a dedicated Consultant Medicine Specialist, focused on treating acute and chronic internal diseases, metabolic syndromes, and patient-first clinical diagnostics.',
+    education: 'MBBS, MD (General Medicine)',
+    experience: '8+ Years of Medical Experience',
+    reviews: '97% Patient Trust (290+ Reviews)',
+    timings: 'Monday to Sunday'
+  },
+  { 
+    name: 'Dr. Nipuni Choudhury', 
+    specialty: 'Orthopedics', 
+    details: 'MBBS, MS | Consultant Orthopedic Surgeon · 5+ Years',
+    avatar: 'https://images.unsplash.com/photo-1591604021695-0c69b7c05981?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Nipuni Choudhury (Dr. Nipuni Ch) is an expert Orthopedic Surgeon with deep proficiency in bone, joint, spine diagnostics, complex trauma relief, arthritis care, and innovative surgical interventions.',
+    education: 'MBBS, MS (Orthopedics)',
+    experience: '5+ Years of Surgical Precision',
+    reviews: '99% Success Rate (420+ Reviews)',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Husni Mubarak Akand', 
+    specialty: 'General & Endo-Laparoscopic Surgery', 
+    details: 'MBBS, MS, FMS | Endo-Laparoscopic Surgeon · 5+ Years',
+    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Husni Mubarak Akand is an outstanding Endo-Laparoscopic Surgeon, focused on minimally invasive surgeries, gallbladder laparoscopy, hernia treatments, and high-precision keyhole operations.',
+    education: 'MBBS, MS, FMS (Endo-Laparoscopic Surgery)',
+    experience: '5+ Years of Dedicated Laparoscopic Expertise',
+    reviews: '100% Diagnostic Outcomes (560+ Reviews)',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Nur Yesin', 
+    specialty: 'Pediatrics & Neonatology', 
+    details: 'MBBS, DCH | Pediatrician & Neonatologist · 10 Years',
+    avatar: 'https://images.unsplash.com/photo-1614608682850-e0d6ed316d47?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Nur Yesin is a caring child healthcare specialist specializing in neonatal intensive care, routine pediatric immunizations, developmental milestones, and expert childhood therapies.',
+    education: 'MBBS, DCH (Diploma in Child Health)',
+    experience: '10 Years of Pediatric Care',
+    reviews: '99% Happy Parents (680+ Reviews)',
+    timings: 'Monday to Sunday'
+  },
+  { 
+    name: 'Dr. Nazrul Islam', 
+    specialty: 'Gynecology & Obstetrics', 
+    details: 'MBBS, DGO | Consultant Gynecologist & Obstetrician · 20+ Years',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Nazrul Islam is a veteran Consultant Gynecologist and Obstetrician, bringing more than two decades of maternity care, prenatal consulting, high-risk deliveries, and comprehensive women\'s welfare.',
+    education: 'MBBS, DGO (Gynecology & Obstetrics)',
+    experience: '20+ Years of Senior Care & Clinical Legacy',
+    reviews: '98% Patient Trust (980+ Reviews)',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Asif Afsar', 
+    specialty: 'General Surgery', 
+    details: 'MBBS, MSA | Consultant General Surgeon · 8+ Years',
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Asif Afsar is a highly skilled Consultant General Surgeon specializing in surgical critical care, gastrointestinal tract surgeries, and major trauma operations with post-surgical guidance.',
+    education: 'MBBS, MSA (General Surgery)',
+    experience: '8+ Years of Surgical Practice',
+    reviews: '99% Clinical Success (370+ Reviews)',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Khursid Alam', 
+    specialty: 'Neurology', 
+    details: 'MBBS, MS | Consultant Neurologist · 12+ Years',
+    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Khursid Alam is an acclaimed Specialist Neurologist dealing in advanced brain wellness, neuropathy treatment, stroke prevention, and cognitive health preservation.',
+    education: 'MBBS, MS (Neurology)',
+    experience: '12+ Years of Advanced Neuropathy Practice',
+    reviews: '98% Positive Diagnostics (450+ Reviews)',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Nivedita Chauhan', 
+    specialty: 'Neuropsychiatry', 
+    details: 'MBBS, MD | Consultant Neuropsychiatrist · 8+ Years',
+    avatar: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Nivedita Chauhan is a leading expert in Neuropsychiatry, blending clinical neuroscience and mental health therapy to deliver lasting patient rehabilitation plans.',
+    education: 'MBBS, MD (Neuropsychiatry)',
+    experience: '8+ Years of Specialized Practice',
+    reviews: '99% Patient Satisfaction (320+ Reviews)',
+    timings: 'Monday to Saturday'
+  }
+];
+
+// Ten reasons families trust Raahat Hospital
+const trustReasons = [
+  {
+    title: 'Experienced Specialists',
+    desc: 'A trusted team of consultants across every major medical specialty.',
+    icon: Award,
+    color: 'bg-blue-50 text-blue-600'
+  },
+  {
+    title: 'Modern Infrastructure',
+    desc: 'Contemporary facilities designed for comfort, safety and healing.',
+    icon: Activity,
+    color: 'bg-emerald-50 text-emerald-600'
+  },
+  {
+    title: 'Advanced Diagnostics',
+    desc: 'In-house laboratory and imaging with fast, accurate reporting.',
+    icon: Stethoscope,
+    color: 'bg-indigo-50 text-indigo-600'
+  },
+  {
+    title: 'Affordable Healthcare',
+    desc: 'Transparent, ethical pricing that keeps quality care accessible.',
+    icon: HeartHandshake,
+    color: 'bg-pink-50 text-pink-600'
+  },
+  {
+    title: 'Personalized Treatment',
+    desc: 'Individual care plans built around each patient\'s unique needs.',
+    icon: Users,
+    color: 'bg-amber-50 text-amber-600'
+  },
+  {
+    title: '24 × 7 Emergency Care',
+    desc: 'Round-the-clock emergency response with a dedicated team.',
+    icon: Phone,
+    color: 'bg-rose-50 text-rose-600'
+  },
+  {
+    title: 'Dedicated Patient Support',
+    desc: 'A friendly team to help you at every step of your care journey.',
+    icon: Heart,
+    color: 'bg-teal-50 text-teal-600'
+  },
+  {
+    title: 'Safe & Hygienic Environment',
+    desc: 'Strict infection-control protocols across the entire hospital.',
+    icon: ShieldCheck,
+    color: 'bg-purple-50 text-purple-600'
+  },
+  {
+    title: 'Digital Appointment System',
+    desc: 'Book consultations online in under a minute.',
+    icon: Calendar,
+    color: 'bg-violet-50 text-violet-600'
+  },
+  {
+    title: 'Compassionate Care',
+    desc: 'Care delivered with warmth, dignity and respect.',
+    icon: Sparkles,
+    color: 'bg-sky-50 text-sky-600'
+  }
+];
+
+// Hospital Services
+const hospitalServices = [
+  {
+    title: "Emergency Care",
+    desc: "24 × 7 emergency response with rapid triage.",
+    icon: PhoneCall,
+    color: "bg-red-50 text-red-600 border-red-100"
+  },
+  {
+    title: "ICU",
+    desc: "Modern intensive care with expert critical care team.",
+    icon: Activity,
+    color: "bg-blue-50 text-blue-600 border-blue-100"
+  },
+  {
+    title: "Laboratory",
+    desc: "In-house diagnostic laboratory with fast reporting.",
+    icon: FlaskConical,
+    color: "bg-teal-50 text-teal-600 border-teal-100"
+  },
+  {
+    title: "Pharmacy",
+    desc: "In-hospital pharmacy stocked with essentials & specialty drugs.",
+    icon: Pill,
+    color: "bg-emerald-50 text-emerald-600 border-emerald-100"
+  },
+  {
+    title: "Radiology & Imaging",
+    desc: "Digital X-Ray, USG and advanced imaging.",
+    icon: Eye,
+    color: "bg-indigo-50 text-indigo-600 border-indigo-100"
+  },
+  {
+    title: "Ambulance",
+    desc: "On-call ambulance service for emergencies.",
+    icon: Truck,
+    color: "bg-rose-50 text-rose-600 border-rose-100"
+  },
+  {
+    title: "Health Check-up",
+    desc: "Preventive check-up packages for every stage of life.",
+    icon: Heart,
+    color: "bg-pink-50 text-pink-600 border-pink-100"
+  },
+  {
+    title: "Vaccination",
+    desc: "Adult and child immunization programs.",
+    icon: Syringe,
+    color: "bg-amber-50 text-amber-600 border-amber-100"
+  },
+  {
+    title: "Diabetes Care",
+    desc: "Complete diabetes evaluation and long-term management.",
+    icon: Stethoscope,
+    color: "bg-cyan-50 text-cyan-600 border-cyan-100"
+  },
+  {
+    title: "Surgery",
+    desc: "General and endo-laparoscopic surgical care.",
+    icon: Scissors,
+    color: "bg-violet-50 text-violet-600 border-violet-100"
+  },
+  {
+    title: "Women's Health",
+    desc: "Full-spectrum obstetrics and gynecology services.",
+    icon: HeartHandshake,
+    color: "bg-purple-50 text-purple-600 border-purple-100"
+  },
+  {
+    title: "Pediatric Care",
+    desc: "Newborn, infant and child health services.",
+    icon: Baby,
+    color: "bg-rose-50 text-rose-600 border-rose-100"
+  },
+  {
+    title: "Eye Care",
+    desc: "Vision, cataract and retinal services.",
+    icon: Eye,
+    color: "bg-sky-50 text-sky-600 border-sky-100"
+  },
+  {
+    title: "Skin Care",
+    desc: "Medical and cosmetic dermatology.",
+    icon: Sparkles,
+    color: "bg-teal-50 text-teal-600 border-teal-100"
+  }
+];
+
+// Frequently Asked Questions
+const faqs = [
+  {
+    question: "How do I book an appointment or get an OPD token?",
+    answer: "You can book online using our instant booking desk or call our helpline. Walk-in tokens are also issued at our registration counter starting at 8:30 AM daily."
+  },
+  {
+    question: "Is Raahat Hospital open 24x7 for emergencies?",
+    answer: "Yes, our 24x7 Emergency and Trauma Unit is active round-the-clock with dedicated critical care physicians, advanced life-support ambulances, and an on-duty surgery team."
+  },
+  {
+    question: "Where is Raahat Hospital located?",
+    answer: "We are located at Bhalukdubi, Goalpara, Assam - 783121, near the Goalpara Civil Hospital. It is easily accessible by main roads with ample vehicle parking."
+  },
+  {
+    question: "Do you offer ICU, NICU, and Dialysis facilities?",
+    answer: "Yes, we feature a state-of-the-art Intensive Care Unit (ICU), Neonatal ICU (NICU) for newborn care, modular operation theaters, and an advanced Dialysis wing."
+  },
+  {
+    question: "How long does it take to confirm an online booking?",
+    answer: "Online bookings are processed instantly. Our administration team will send you a confirmation SMS with your estimated token number and timing within 15 minutes."
+  }
+];
+
+export default function HospitalLandingPage() {
+  // Navigation & Screen States
+  const [activeTab, setActiveTab] = useState<'about' | 'mission-vision' | 'commitments' | 'values'>('about');
+  const [selectedDoctor, setSelectedDoctor] = useState<typeof doctors[0] | null>(null);
+  const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
+  const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [selectedDepartment, setSelectedDepartment] = useState<string>('All');
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+
+  // Form States
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    specialty: '',
+    doctor: '',
+    date: '',
+    timeSlot: 'Morning'
+  });
+  const [formSubmitted, setFormSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Handle appointment form change
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value,
+      ...(name === 'specialty' ? { doctor: '' } : {}) // reset doctor if specialty changes
+    }));
+  };
+
+  // Handle submit
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setTimeout(() => {
+      setSubmitting(false);
+      setFormSubmitted(true);
+    }, 1200);
+  };
+
+  const handleResetForm = () => {
+    setFormData({
+      name: '',
+      phone: '',
+      email: '',
+      specialty: '',
+      doctor: '',
+      date: '',
+      timeSlot: 'Morning'
+    });
+    setFormSubmitted(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50/50 font-sans text-slate-900 overflow-x-hidden selection:bg-blue-600 selection:text-white">
+      
+
+      {/* HEADER SECTION */}
+      <header className="px-6 py-4 border-b bg-white/90 backdrop-blur-md sticky top-0 z-40 transition-all shadow-sm">
+        <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <RaahatLogo size={52} className="drop-shadow-sm transition-transform hover:scale-105 duration-300" />
+            <div>
+              <div className="text-xl font-black text-slate-900 tracking-tight leading-none flex items-center gap-1.5 font-outfit">
+                RAAHAT <span className="text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded-full uppercase tracking-wider">Care 4 Cure</span>
+              </div>
+              <div className="text-[10px] text-slate-500 tracking-[0.25em] font-extrabold uppercase mt-0.5">HOSPITAL</div>
+            </div>
+          </div>
+
+          {/* Desktop Links */}
+          <nav className="hidden lg:flex items-center gap-8 font-semibold text-sm">
+            <a href="#home" className="text-slate-600 hover:text-blue-600 transition">Home</a>
+            <a href="#about" className="text-slate-600 hover:text-blue-600 transition">About Us</a>
+            <a href="#specialties" className="text-slate-600 hover:text-blue-600 transition">Departments</a>
+            <a href="#doctors" className="text-slate-600 hover:text-blue-600 transition">Doctors</a>
+            <a href="#services" className="text-slate-600 hover:text-blue-600 transition">Services</a>
+            <a href="#contact" className="text-slate-600 hover:text-blue-600 transition">Contact</a>
+          </nav>
+
+          {/* Action Button */}
+          <div className="hidden lg:flex items-center gap-3">
+            <button 
+              onClick={() => setIsAppointmentModalOpen(true)}
+              className="bg-blue-600 text-white px-6 py-2.5 rounded-full font-bold text-sm hover:bg-blue-700 shadow-md shadow-blue-100 hover:shadow-lg transition flex items-center gap-2"
+            >
+              <Calendar className="w-4 h-4" /> Book Appointment
+            </button>
+          </div>
+
+          {/* Mobile menu toggle */}
+          <button 
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            className="lg:hidden p-2 text-slate-700 hover:text-blue-600 transition focus:outline-none"
+          >
+            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
+      </header>
+
+      {/* MOBILE NAV DRAWER */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="lg:hidden fixed top-[73px] left-0 right-0 bg-white border-b shadow-xl z-30 p-6 space-y-4"
+          >
+            <nav className="flex flex-col space-y-4 font-semibold text-slate-700">
+              <a href="#home" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Home</a>
+              <a href="#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">About Us</a>
+              <a href="#specialties" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Departments</a>
+              <a href="#doctors" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Doctors</a>
+              <a href="#services" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Services</a>
+              <a href="#contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Contact</a>
+            </nav>
+            <div className="pt-4 border-t flex flex-col gap-3">
+              <button 
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsEmergencyModalOpen(true);
+                }}
+                className="w-full bg-rose-50 border border-rose-100 text-rose-600 font-bold py-3 rounded-full text-center hover:bg-rose-100 transition flex items-center justify-center gap-2"
+              >
+                <Phone className="w-4 h-4 animate-bounce" /> Emergency Call
+              </button>
+              <button 
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsAppointmentModalOpen(true);
+                }}
+                className="w-full bg-blue-600 text-white font-bold py-3 rounded-full text-center hover:bg-blue-700 shadow-md transition"
+              >
+                Book Appointment
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* HERO SECTION */}
+      <section id="home" className="relative px-6 py-20 md:py-32 overflow-hidden" suppressHydrationWarning={true}>
+        {/* Hospital building background wallpaper */}
+        <div className="absolute inset-0 -z-10 pointer-events-none">
+          <Image 
+            src={raahatHospitalBuilding} 
+            alt="Raahat Hospital and Research Centre Building" 
+            fill 
+            className="object-cover object-center" 
+            priority
+            referrerPolicy="no-referrer"
+          />
+          {/* Premium dark gradient overlay for majestic look and perfect text legibility */}
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/55 to-slate-950/10 hidden lg:block" />
+          <div className="absolute inset-0 bg-slate-950/60 lg:hidden" />
+        </div>
+
+        <div className="max-w-7xl mx-auto">
+          {/* Elegant left-aligned content with background wallpaper visible on the right */}
+          <div className="max-w-3xl space-y-6 text-left">
+            <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/20 px-4 py-1.5 rounded-full text-blue-300 text-xs md:text-sm font-semibold tracking-wide shadow-sm backdrop-blur-md">
+              <Heart className="w-4 h-4 fill-blue-400 text-blue-400 animate-pulse" />
+              <span>Multi-Specialty Hospital · Care 4 Cure</span>
+            </div>
+
+            <h1 className="text-4xl md:text-6xl font-black text-white leading-none tracking-tight font-outfit">
+              Compassion.<br />
+              Innovation.<br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">Excellence in Healthcare.</span>
+            </h1>
+
+            <p className="text-base md:text-lg text-slate-200 leading-relaxed max-w-2xl font-sans">
+              Delivering advanced, patient-centered healthcare with experienced specialists, 
+              modern medical technology, and compassionate care for every stage of life.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4 pt-2">
+              <button 
+                onClick={() => setIsAppointmentModalOpen(true)}
+                className="bg-blue-600 text-white px-8 py-4 rounded-full font-extrabold hover:bg-blue-700 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 hover:shadow-xl transition-all flex items-center justify-center gap-2 group text-base"
+              >
+                <Calendar className="w-5 h-5 group-hover:rotate-12 transition-transform" /> Book Appointment
+                <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
+              <a 
+                href="#doctors"
+                className="bg-white/10 border border-white/20 text-white px-8 py-4 rounded-full font-bold hover:bg-white/20 shadow-sm transition text-center flex items-center justify-center gap-2 backdrop-blur-md"
+              >
+                <Stethoscope className="w-5 h-5 text-blue-400" /> Meet Our Doctors
+              </a>
+              <button 
+                onClick={() => setIsEmergencyModalOpen(true)}
+                className="bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 px-8 py-4 rounded-full font-bold transition flex items-center justify-center gap-2 backdrop-blur-md"
+              >
+                <Phone className="w-5 h-5 animate-bounce" /> Emergency
+              </button>
+            </div>
+
+            {/* STATS LISTED */}
+            <div className="grid grid-cols-3 gap-4 pt-8 border-t border-white/10 w-full text-left max-w-md">
+              <div>
+                <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">35+</h4>
+                <p className="text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-wider mt-1">35+ YEARS OF TRUST</p>
+              </div>
+              <div>
+                <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">10</h4>
+                <p className="text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-wider mt-1">10 SPECIALTIES</p>
+              </div>
+              <div>
+                <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">12+</h4>
+                <p className="text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-wider mt-1">12+ EXPERT DOCTORS</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SPECIALTIES SECTION */}
+      <section id="specialties" className="px-6 py-20 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">SPECIALTIES</div>
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit">Every specialty, under one roof.</h2>
+            <p className="text-base text-slate-600 mt-4 leading-relaxed">
+              Ten expert departments delivering focused, patient-centered care backed by modern technology.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {specialties.map((spec, i) => (
+              <div 
+                key={i} 
+                className="bg-slate-50/50 p-8 rounded-3xl border border-slate-100 hover:border-slate-200 shadow-sm hover:shadow-md transition duration-300 group flex flex-col justify-between"
+              >
+                <div>
+                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-6 border ${spec.color} transition duration-300`}>
+                    <spec.icon className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-xl font-extrabold text-slate-900 mb-2 group-hover:text-blue-600 transition">{spec.title}</h4>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-6">{spec.desc}</p>
+                </div>
+                
+                <button 
+                  onClick={() => {
+                    setFormData(prev => ({ ...prev, specialty: spec.title }));
+                    setIsAppointmentModalOpen(true);
+                  }}
+                  className="text-blue-600 text-sm font-bold flex items-center hover:text-blue-800 transition pt-2 group/btn"
+                >
+                  Explore 
+                  <ChevronRight className="w-4 h-4 ml-1 group-hover/btn:translate-x-1 transition-transform" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ABOUT THE HOSPITAL COMPREHENSIVE SECTION */}
+      <section id="about" className="px-6 py-24 bg-slate-50 border-y border-slate-100">
+        <div className="max-w-5xl mx-auto space-y-20">
+          
+          {/* About Us & Lobby Image */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left Column: About Us */}
+            <div className="lg:col-span-7 space-y-6 text-left">
+              <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                ABOUT RAAHAT HOSPITAL
+              </div>
+              <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit tracking-tight leading-tight">
+                About Raahat Hospital
+              </h2>
+              <p className="text-base text-slate-600 leading-relaxed font-sans">
+                Raahat Hospital provides compassionate, affordable, and advanced healthcare through experienced doctors, modern technology, and patient-first medical services. Our commitment is to deliver quality treatment with trust, integrity, and clinical excellence.
+              </p>
+              <div>
+                <a 
+                  href="#why-choose-us" 
+                  className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm px-6 py-3 rounded-full transition shadow-md"
+                >
+                  Why Choose Us <ChevronRight className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Right Column: Lobby Image */}
+            <div className="lg:col-span-5">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl border bg-slate-100 aspect-[4/3] w-full group">
+                <Image 
+                  src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&h=600&q=80"
+                  alt="Raahat Hospital lobby interior"
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute inset-0 bg-slate-900/10 pointer-events-none" />
+                <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/20 text-center">
+                  <p className="text-xs font-bold text-slate-900">Raahat Hospital lobby interior</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Our Vision & Our Mission Dual Column */}
+          <div className="grid md:grid-cols-2 gap-12 pt-4">
+            
+            {/* Our Vision */}
+            <div className="space-y-6 bg-white p-8 rounded-3xl border border-slate-150 shadow-sm">
+              <div>
+                <div className="inline-block bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                  Our Vision
+                </div>
+                <h3 className="text-2xl font-black text-slate-900 font-outfit">Our Vision</h3>
+                <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">A healthier community through ethical, technology-driven care.</p>
+              </div>
+              <div className="space-y-4 text-sm md:text-base text-slate-600 leading-relaxed font-sans">
+                <p className="font-bold text-teal-800 bg-teal-50/50 p-3.5 rounded-2xl border border-teal-100/50">
+                  &ldquo;A healthier community through ethical, technology-driven care.&rdquo;
+                </p>
+                <p>
+                  To become one of the most trusted and leading multi-specialty healthcare institutions, recognized for clinical excellence, innovation, compassionate patient care, and continuous improvement in medical services. We strive to create a healthier community through accessible, ethical, and technology-driven healthcare.
+                </p>
+              </div>
+            </div>
+
+            {/* Our Mission */}
+            <div className="space-y-6 bg-white p-8 rounded-3xl border border-slate-150 shadow-sm">
+              <div>
+                <div className="inline-block bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                  Our Mission
+                </div>
+                <h3 className="text-2xl font-black text-slate-900 font-outfit">Our Mission</h3>
+                <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Our day-to-day commitments</p>
+              </div>
+              <ul className="space-y-3">
+                {[
+                  "Deliver high-quality healthcare with compassion and integrity.",
+                  "Provide advanced medical treatments using modern technology.",
+                  "Ensure affordable and accessible healthcare for everyone.",
+                  "Promote patient safety and satisfaction.",
+                  "Build long-term trust through ethical medical practices.",
+                  "Encourage continuous learning and medical innovation.",
+                  "Create a healing environment focused on dignity, respect, and excellence."
+                ].map((item, i) => (
+                  <li key={i} className="flex gap-3 items-start">
+                    <span className="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 border border-emerald-100">
+                      ✓
+                    </span>
+                    <span className="text-xs md:text-sm font-semibold text-slate-700 leading-relaxed">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+          </div>
+
+          {/* CORE VALUES Section */}
+          <div className="pt-12 border-t border-slate-200">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                CORE VALUES
+              </div>
+              <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit">What we stand for</h3>
+              <p className="text-sm text-slate-500 mt-2 max-w-xl mx-auto">
+                The principles that shape every interaction at Raahat Hospital.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+              {[
+                { title: "Compassion", icon: Heart, color: "bg-rose-50 text-rose-600 border-rose-100" },
+                { title: "Integrity", icon: ShieldCheck, color: "bg-emerald-50 text-emerald-600 border-emerald-100" },
+                { title: "Excellence", icon: Award, color: "bg-blue-50 text-blue-600 border-blue-100" },
+                { title: "Innovation", icon: Sparkles, color: "bg-indigo-50 text-indigo-600 border-indigo-100" },
+                { title: "Respect", icon: Users, color: "bg-amber-50 text-amber-600 border-amber-100" },
+                { title: "Accountability", icon: CheckCircle2, color: "bg-pink-50 text-pink-600 border-pink-100" },
+                { title: "Teamwork", icon: HeartHandshake, color: "bg-teal-50 text-teal-600 border-teal-100" },
+                { title: "Patient First", icon: Activity, color: "bg-cyan-50 text-cyan-600 border-cyan-100" },
+                { title: "Transparency", icon: Eye, color: "bg-purple-50 text-purple-600 border-purple-100" },
+                { title: "Continuous Improvement", icon: Layers, color: "bg-orange-50 text-orange-600 border-orange-100" }
+              ].map((value, i) => (
+                <div key={i} className="flex flex-col items-center text-center p-5 bg-white rounded-2xl border border-slate-100 hover:shadow-md hover:border-blue-200 transition duration-300">
+                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 mb-3 ${value.color} border`}>
+                    <value.icon className="w-5 h-5" />
+                  </span>
+                  <span className="text-sm font-bold text-slate-800 leading-tight">{value.title}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* WHY CHOOSE US Section */}
+          <div id="why-choose-us" className="pt-16 border-t border-slate-200">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <div className="inline-block bg-teal-50 text-teal-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                WHY CHOOSE US
+              </div>
+              <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit">Care built around patients</h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[
+                {
+                  title: "Experienced Specialists",
+                  desc: "A trusted team of consultants across every major medical specialty.",
+                  icon: Stethoscope,
+                  color: "bg-emerald-50 text-emerald-600 border-emerald-100"
+                },
+                {
+                  title: "Modern Infrastructure",
+                  desc: "Contemporary facilities designed for comfort, safety and healing.",
+                  icon: Layers,
+                  color: "bg-blue-50 text-blue-600 border-blue-100"
+                },
+                {
+                  title: "Advanced Diagnostics",
+                  desc: "In-house laboratory and imaging with fast, accurate reporting.",
+                  icon: Activity,
+                  color: "bg-indigo-50 text-indigo-600 border-indigo-100"
+                },
+                {
+                  title: "Affordable Healthcare",
+                  desc: "Transparent, ethical pricing that keeps quality care accessible.",
+                  icon: Award,
+                  color: "bg-pink-50 text-pink-600 border-pink-100"
+                },
+                {
+                  title: "Personalized Treatment",
+                  desc: "Individual care plans built around each patient's unique needs.",
+                  icon: HeartHandshake,
+                  color: "bg-amber-50 text-amber-600 border-amber-100"
+                },
+                {
+                  title: "24 × 7 Emergency Care",
+                  desc: "Round-the-clock emergency response with a dedicated team.",
+                  icon: PhoneCall,
+                  color: "bg-red-50 text-red-600 border-red-100 animate-pulse"
+                },
+                {
+                  title: "Dedicated Patient Support",
+                  desc: "A friendly team to help you at every step of your care journey.",
+                  icon: Users,
+                  color: "bg-teal-50 text-teal-600 border-teal-100"
+                },
+                {
+                  title: "Safe & Hygienic Environment",
+                  desc: "Strict infection-control protocols across the entire hospital.",
+                  icon: ShieldCheck,
+                  color: "bg-cyan-50 text-cyan-600 border-cyan-100"
+                },
+                {
+                  title: "Digital Appointment System",
+                  desc: "Book consultations online in under a minute.",
+                  icon: Calendar,
+                  color: "bg-purple-50 text-purple-600 border-purple-100"
+                },
+                {
+                  title: "Compassionate Care",
+                  desc: "Care delivered with warmth, dignity and respect.",
+                  icon: Heart,
+                  color: "bg-rose-50 text-rose-600 border-rose-100"
+                }
+              ].map((reason, i) => (
+                <div key={i} className="flex gap-4 p-6 bg-white rounded-3xl border border-slate-100 hover:shadow-md hover:border-slate-200 transition duration-300">
+                  <span className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${reason.color} border`}>
+                    <reason.icon className="w-6 h-6" />
+                  </span>
+                  <div>
+                    <h4 className="text-base font-extrabold text-slate-900 mb-1">{reason.title}</h4>
+                    <p className="text-xs md:text-sm text-slate-600 leading-relaxed">{reason.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* GALLERY SECTION */}
+      <section className="px-6 py-20 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">GALLERY</div>
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit">Inside Raahat Hospital</h2>
+            <p className="text-base text-slate-600 mt-4 leading-relaxed">
+              A glimpse of our facilities, care spaces, and modern infrastructure built for healing.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+            {[
+              { title: 'Hospital Exterior', desc: 'Raahat Hospital exterior view', id: '1586773860418-d37222d8fce3' },
+              { title: 'Reception Lobby', desc: 'Modern hospital reception lobby', id: '1519494026892-80bbd2d6fd0d' },
+              { title: 'Intensive Care Unit', desc: 'State-of-the-art intensive care unit', id: '1516549655169-df83a0774514' },
+              { title: 'Operation Theatre', desc: 'Advanced operation theatre', id: '1551076805-e1869033e561' },
+              { title: 'Patient Care', desc: 'Hospital patient care area', id: '1581594693702-fbdc51b2763b' }
+            ].map((img, i) => (
+              <div key={i} className="group relative rounded-3xl overflow-hidden h-72 shadow-md border bg-slate-100">
+                <Image 
+                  src={`https://images.unsplash.com/photo-${img.id}?auto=format&fit=crop&w=400&h=300&q=80`}
+                  alt={img.desc} 
+                  fill 
+                  className="object-cover transition-transform duration-700 group-hover:scale-110" 
+                  referrerPolicy="no-referrer" 
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent transition-opacity duration-300"></div>
+                
+                <div className="absolute bottom-6 left-6 right-6 text-white transform translate-y-2 group-hover:translate-y-0 transition duration-300">
+                  <h4 className="text-lg font-bold text-white leading-tight">{img.title}</h4>
+                  <p className="text-xs text-slate-300 mt-1">{img.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SERVICES SECTION */}
+      <section id="services" className="px-6 py-20 bg-slate-50 border-y border-slate-100">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+              SERVICES
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit">
+              A complete circle of hospital services.
+            </h2>
+            <p className="text-base text-slate-600 mt-4 leading-relaxed">
+              From 24×7 emergency care to specialty diagnostics and daily support — everything a modern hospital should offer, in one place.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {hospitalServices.map((service, i) => (
+              <div 
+                key={i} 
+                className="bg-white p-6 rounded-3xl border border-slate-100 hover:shadow-md hover:border-slate-200 transition duration-300 flex gap-4 items-start"
+              >
+                <span className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${service.color} border`}>
+                  <service.icon className="w-6 h-6" />
+                </span>
+                <div>
+                  <h4 className="text-base font-extrabold text-slate-900 mb-1">{service.title}</h4>
+                  <p className="text-xs md:text-sm text-slate-600 leading-relaxed">{service.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* OUR DOCTORS SECTION */}
+      <section id="doctors" className="px-6 py-24 bg-gradient-to-b from-white to-slate-50/40 relative">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.03),transparent)] pointer-events-none"></div>
+        <div className="max-w-7xl mx-auto relative z-10">
+          
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="inline-block bg-blue-50 text-blue-700 border border-blue-100 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Our Clinical Team</div>
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit">Meet the Specialists Behind Your Care</h2>
+            <p className="text-base text-slate-600 mt-4 leading-relaxed">
+              Our clinical department consultants possess multi-decade practice and a strong compassion-driven approach.
+            </p>
+          </div>
+
+          {/* DEPARTMENT FILTER CAPSULES */}
+          <div className="mb-12">
+            {/* Desktop and Tablet: Grid or Wrapped Flex layout */}
+            <div className="hidden md:flex flex-wrap items-center justify-center gap-2.5">
+              {['All', 'Medical Department', 'Orthopedics', 'General & Endo-Laparoscopic Surgery', 'Pediatrics & Neonatology', 'Gynecology & Obstetrics', 'General Surgery', 'Neurology', 'Neuropsychiatry'].map((dept) => (
+                <button
+                  key={dept}
+                  onClick={() => setSelectedDepartment(dept)}
+                  className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer ${
+                    selectedDepartment === dept
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100'
+                      : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  {dept}
+                </button>
+              ))}
+            </div>
+
+            {/* Mobile: Horizontal scrolling pills with indicator */}
+            <div className="md:hidden space-y-2">
+              <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest pl-1">Filter by Department</p>
+              <div className="flex overflow-x-auto pb-3 gap-2 scrollbar-none snap-x snap-mandatory -mx-6 px-6">
+                {['All', 'Medical Department', 'Orthopedics', 'General & Endo-Laparoscopic Surgery', 'Pediatrics & Neonatology', 'Gynecology & Obstetrics', 'General Surgery', 'Neurology', 'Neuropsychiatry'].map((dept) => (
+                  <button
+                    key={dept}
+                    onClick={() => setSelectedDepartment(dept)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap snap-start border shrink-0 transition-all ${
+                      selectedDepartment === dept
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                        : 'bg-white text-slate-600 border-slate-200/80'
+                    }`}
+                  >
+                    {dept}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* DOCTOR CARDS GRID */}
+          <motion.div 
+            layout 
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+          >
+            <AnimatePresence mode="popLayout">
+              {doctors
+                .filter(doc => selectedDepartment === 'All' || doc.specialty === selectedDepartment)
+                .map((doc, i) => (
+                  <motion.div 
+                    layout
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.2 }}
+                    key={doc.name} 
+                    className="bg-white border border-slate-200/60 p-8 rounded-3xl hover:border-blue-500/30 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between mb-6">
+                        <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-slate-100 bg-slate-50">
+                          <Image 
+                            src={doc.avatar} 
+                            alt={doc.name} 
+                            fill 
+                            className="object-cover" 
+                            referrerPolicy="no-referrer"
+                          />
+                          <div className="absolute bottom-0 right-0 bg-emerald-500 text-white rounded-full p-1 border-2 border-white">
+                            <Check className="w-2.5 h-2.5" />
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <span className="inline-block text-[10px] font-extrabold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full uppercase tracking-wider">
+                            Active Slot
+                          </span>
+                        </div>
+                      </div>
+
+                      <h4 className="text-xl font-extrabold text-slate-900 font-outfit tracking-tight group-hover:text-blue-600 transition duration-200">{doc.name}</h4>
+                      <p className="text-blue-600 text-xs font-bold uppercase tracking-widest mt-1 mb-2">{doc.specialty}</p>
+                      <p className="text-slate-500 text-xs font-medium leading-relaxed mb-6">{doc.details}</p>
+                    </div>
+                    
+                    <div className="space-y-4 pt-4 border-t border-slate-100">
+                      <div className="text-xs text-slate-600 flex items-center gap-1.5 font-semibold">
+                        <Clock className="w-3.5 h-3.5 text-blue-500" /> {doc.timings}
+                      </div>
+                      <div className="flex gap-3">
+                        <button 
+                          onClick={() => setSelectedDoctor(doc)}
+                          className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-full transition flex items-center justify-center gap-1 border border-slate-200/40"
+                        >
+                          Profile <ExternalLink className="w-3.5 h-3.5" />
+                        </button>
+                        <button 
+                          onClick={() => {
+                            setFormData(prev => ({ ...prev, specialty: doc.specialty, doctor: doc.name }));
+                            setIsAppointmentModalOpen(true);
+                          }}
+                          className="flex-1 bg-blue-600 text-white font-extrabold text-xs py-2.5 rounded-full hover:bg-blue-700 transition shadow-sm hover:shadow-md hover:shadow-blue-500/10"
+                        >
+                          Book Slot
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+            </AnimatePresence>
+          </motion.div>
+
+          <div className="text-center mt-12">
+            <button 
+              onClick={() => setIsAppointmentModalOpen(true)}
+              className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-bold px-8 py-3.5 rounded-full transition inline-flex items-center gap-2 text-sm"
+            >
+              <Users className="w-4 h-4 text-blue-600" /> Consult With Any Specialist Now
+            </button>
+          </div>
+        </div>
+      </section>
+
+
+
+      {/* FREQUENTLY ASKED QUESTIONS */}
+      <section id="faqs" className="px-6 py-24 bg-white border-b">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="inline-block bg-teal-50 text-teal-700 border border-teal-150 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+              FAQ Help Desk
+            </span>
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit tracking-tight">
+              Have questions? We&apos;re here to help.
+            </h2>
+            <p className="text-base text-slate-500 mt-4 leading-relaxed">
+              Find answers to common questions about appointments, emergency trauma services, location, and specialties.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {faqs.map((faq, index) => (
+              <div 
+                key={index}
+                className="border border-slate-200/80 rounded-2xl overflow-hidden transition-all duration-200 hover:border-slate-300 bg-slate-50/30"
+              >
+                <button
+                  onClick={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
+                  className="w-full px-6 py-5 flex items-center justify-between text-left focus:outline-none"
+                >
+                  <span className="font-extrabold text-slate-900 text-sm md:text-base pr-4">
+                    {faq.question}
+                  </span>
+                  <ChevronDown 
+                    className={`w-5 h-5 text-slate-500 flex-shrink-0 transition-transform duration-200 ${
+                      openFaqIndex === index ? 'rotate-180 text-blue-600' : ''
+                    }`}
+                  />
+                </button>
+                
+                <AnimatePresence initial={false}>
+                  {openFaqIndex === index && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <div className="px-6 pb-5 pt-1 text-slate-600 text-xs md:text-sm leading-relaxed border-t border-slate-100 bg-white">
+                        {faq.answer}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* BOOK APPOINTMENT CTA BANNER */}
+      <section className="px-6 py-20 bg-gradient-to-tr from-blue-600 to-indigo-700 text-white text-center relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.1),transparent)] pointer-events-none"></div>
+        <div className="max-w-4xl mx-auto relative z-10 space-y-6">
+          <h2 className="text-3xl md:text-5xl font-black font-outfit">Your health, one appointment away.</h2>
+          <p className="text-base md:text-lg text-blue-100 max-w-2xl mx-auto leading-relaxed">
+            Pick a clinic department, choose your preferred specialist and select a date — our reception team will confirm your slot shortly via SMS.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+            <button 
+              onClick={() => setIsAppointmentModalOpen(true)}
+              className="bg-white text-blue-700 px-8 py-4 rounded-full font-extrabold hover:bg-slate-100 shadow-xl transition-all flex items-center justify-center gap-2"
+            >
+              <Calendar className="w-5 h-5 text-blue-600" /> Book Consultation Online
+            </button>
+            <button 
+              onClick={() => setIsEmergencyModalOpen(true)}
+              className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-4 rounded-full font-bold transition flex items-center justify-center gap-2 border border-rose-400/30"
+            >
+              <PhoneCall className="w-5 h-5" /> Emergency Support Hotline
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT INFO / LOCATION MAP STRIP */}
+      <section id="contact" className="px-6 py-12 bg-white border-b">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+              <MapPin className="w-6 h-6" />
+            </div>
+            <div>
+              <h5 className="font-extrabold text-slate-900">Hospital Address</h5>
+              <p className="text-sm text-slate-600 mt-1">Bhalukdubi, Near Goalpara Civil Hospital, Goalpara, Assam - 783121</p>
+              <a 
+                href="https://maps.google.com/?q=Raahat+Hospital+Goalpara" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1 mt-1.5"
+              >
+                Get Directions <ChevronRight className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center flex-shrink-0">
+              <Phone className="w-6 h-6" />
+            </div>
+            <div>
+              <h5 className="font-extrabold text-slate-900">Patient Helpline</h5>
+              <p className="text-sm text-slate-600 mt-1">Direct Booking: +91 94350 48892</p>
+              <p className="text-xs text-slate-500 mt-0.5">Emergency Trauma Line: +91 88110 93425</p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center flex-shrink-0">
+              <Clock3 className="w-6 h-6" />
+            </div>
+            <div>
+              <h5 className="font-extrabold text-slate-900">Operating Hours</h5>
+              <p className="text-sm text-slate-600 mt-1">Outpatient (OPD): 9:00 AM — 8:00 PM</p>
+              <p className="text-xs text-slate-500 mt-0.5">In-patient & Emergency Care: 24 Hours Active</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="px-6 py-16 bg-slate-900 text-slate-400 border-t border-slate-800">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+          
+          {/* Column 1: Raahat Hospital Info */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <RaahatLogo size={52} className="drop-shadow-md" />
+              <div>
+                <div className="text-xl font-black text-white tracking-tight leading-none font-outfit">
+                  Raahat Hospital
+                </div>
+                <div className="text-[10px] text-teal-400 tracking-widest font-extrabold uppercase mt-0.5">
+                  CARE 4 CURE
+                </div>
+              </div>
+            </div>
+            <p className="text-sm leading-relaxed text-slate-400">
+              Compassion. Innovation. Excellence in Healthcare. Delivering advanced, patient-centered medical care every day.
+            </p>
+          </div>
+
+          {/* Column 2: Explore */}
+          <div>
+            <h5 className="font-bold text-white mb-4 uppercase tracking-wider text-xs">Explore</h5>
+            <ul className="space-y-2 text-sm">
+              <li><a href="#home" className="hover:text-white transition">Home</a></li>
+              <li><a href="#about" className="hover:text-white transition">About Us</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Departments</a></li>
+              <li><a href="#doctors" className="hover:text-white transition">Doctors</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Services</a></li>
+              <li><button onClick={() => setIsAppointmentModalOpen(true)} className="hover:text-white text-left transition">Book Appointment</button></li>
+              <li><a href="#contact" className="hover:text-white transition">Contact</a></li>
+            </ul>
+          </div>
+
+          {/* Column 3: Departments */}
+          <div>
+            <h5 className="font-bold text-white mb-4 uppercase tracking-wider text-xs">Departments</h5>
+            <ul className="space-y-2 text-sm">
+              <li><a href="#specialties" className="hover:text-white transition">Medical Department</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Orthopedics</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">General & Endo-Laparoscopic Surgery</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Pediatrics & Neonatology</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Dermatology</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Gynecology & Obstetrics</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Urology</a></li>
+            </ul>
+          </div>
+
+          {/* Column 4: Contact */}
+          <div>
+            <h5 className="font-bold text-white mb-4 uppercase tracking-wider text-xs">Contact</h5>
+            <div className="space-y-3 text-sm">
+              <p className="text-slate-300 font-semibold">Raahat Hospital, India</p>
+              <p className="text-slate-300 font-semibold">+91 00000 00000</p>
+              <p className="text-slate-300 font-semibold">info@raahathospital.com</p>
+              <p className="text-slate-400 text-xs">24 x 7 Emergency • OPD: 9:00 AM – 8:00 PM</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto pt-12 mt-12 border-t border-slate-800 text-center text-xs text-slate-500 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p>© 2026 Raahat Hospital. All rights reserved.</p>
+          <div className="flex gap-6">
+            <a href="#" className="hover:text-slate-300 transition">Privacy Policy</a>
+            <a href="#" className="hover:text-slate-300 transition">Terms of Care</a>
+          </div>
+        </div>
+      </footer>
+
+      {/* APPOINTMENT BOOKING MODAL */}
+      <AnimatePresence>
+        {isAppointmentModalOpen && (
+          <div className="fixed inset-0 z-50 overflow-y-auto">
+            <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+              
+              {/* Overlay background */}
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsAppointmentModalOpen(false)}
+                className="fixed inset-0 transition-opacity bg-slate-950/60 backdrop-blur-sm"
+              ></motion.div>
+
+              <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+              {/* Modal Box */}
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                className="inline-block w-full max-w-lg p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl"
+              >
+                
+                {/* Close Button */}
+                <button 
+                  onClick={() => {
+                    setIsAppointmentModalOpen(false);
+                    setTimeout(handleResetForm, 300);
+                  }}
+                  className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                {!formSubmitted ? (
+                  <div>
+                    <div className="mb-6 flex items-center gap-3">
+                      <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center">
+                        <Calendar className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-extrabold text-slate-900 font-outfit">Book Appointment</h3>
+                        <p className="text-xs text-slate-500">Pick details and submit slot details instantly</p>
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleFormSubmit} className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Your Full Name</label>
+                        <input 
+                          type="text" 
+                          name="name"
+                          required
+                          value={formData.name}
+                          onChange={handleInputChange}
+                          placeholder="e.g. Rahul Sharma" 
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mobile Phone</label>
+                          <input 
+                            type="tel" 
+                            name="phone"
+                            required
+                            value={formData.phone}
+                            onChange={handleInputChange}
+                            placeholder="+91 XXXXX XXXXX" 
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Email (Optional)</label>
+                          <input 
+                            type="email" 
+                            name="email"
+                            value={formData.email}
+                            onChange={handleInputChange}
+                            placeholder="name@gmail.com" 
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Select Clinical Specialty</label>
+                        <select 
+                          name="specialty"
+                          required
+                          value={formData.specialty}
+                          onChange={handleInputChange}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                        >
+                          <option value="">-- Select Specialty --</option>
+                          {specialties.map((s, idx) => (
+                            <option key={idx} value={s.title}>{s.title}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {formData.specialty && (
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Choose Doctor</label>
+                          <select 
+                            name="doctor"
+                            required
+                            value={formData.doctor}
+                            onChange={handleInputChange}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          >
+                            <option value="">-- Select Consultant --</option>
+                            {doctors
+                              .filter(d => d.specialty.toUpperCase() === formData.specialty.toUpperCase() || formData.specialty === '')
+                              .map((doc, idx) => (
+                                <option key={idx} value={doc.name}>{doc.name} ({doc.details.split('|')[1]})</option>
+                              ))
+                            }
+                            <option value="Any Specialist">Any On-Duty Consultant</option>
+                          </select>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Appointment Date</label>
+                          <input 
+                            type="date" 
+                            name="date"
+                            required
+                            min={new Date().toISOString().split('T')[0]}
+                            value={formData.date}
+                            onChange={handleInputChange}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Preferred Timing</label>
+                          <select 
+                            name="timeSlot"
+                            value={formData.timeSlot}
+                            onChange={handleInputChange}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          >
+                            <option value="Morning">Morning (9:00 AM - 12:00 PM)</option>
+                            <option value="Afternoon">Afternoon (1:00 PM - 4:00 PM)</option>
+                            <option value="Evening">Evening (5:00 PM - 8:00 PM)</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <button 
+                        type="submit"
+                        disabled={submitting}
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm transition shadow-md shadow-blue-100 mt-6 flex items-center justify-center gap-2"
+                      >
+                        {submitting ? (
+                          <>
+                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                            Processing Slot Request...
+                          </>
+                        ) : (
+                          <>
+                            Confirm Appointment <ChevronRight className="w-4 h-4" />
+                          </>
+                        )}
+                      </button>
+                    </form>
+                  </div>
+                ) : (
+                  <motion.div 
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="text-center py-6 space-y-4"
+                  >
+                    <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-emerald-50">
+                      <Check className="w-8 h-8 font-black" />
+                    </div>
+                    <h3 className="text-2xl font-black text-slate-900 font-outfit">Appointment Submitted!</h3>
+                    <div className="bg-slate-50 border p-5 rounded-2xl text-left space-y-2 text-sm max-w-sm mx-auto">
+                      <p className="text-slate-500">A verification SMS has been sent to <span className="font-bold text-slate-900">{formData.phone}</span>. Please review details:</p>
+                      <div className="pt-2 space-y-1 border-t border-slate-200/60 text-xs">
+                        <p><span className="text-slate-400 font-bold uppercase">PATIENT:</span> {formData.name}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">SPECIALTY:</span> {formData.specialty}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">DOCTOR:</span> {formData.doctor || 'Any Specialist'}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">DATE & SLOT:</span> {formData.date} ({formData.timeSlot})</p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-slate-400 pt-2 leading-relaxed">
+                      Our OPD administration desk will confirm the finalized token number within 15 minutes. No diagnostic fee is required beforehand.
+                    </p>
+                    <button 
+                      onClick={() => {
+                        setIsAppointmentModalOpen(false);
+                        setTimeout(handleResetForm, 300);
+                      }}
+                      className="bg-blue-600 text-white font-bold text-xs px-6 py-2.5 rounded-full hover:bg-blue-700 transition inline-block shadow-md"
+                    >
+                      Done, Close Panel
+                    </button>
+                  </motion.div>
+                )}
+
+              </motion.div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* EMERGENCY SUPPORT MODAL */}
+      <AnimatePresence>
+        {isEmergencyModalOpen && (
+          <div className="fixed inset-0 z-50 overflow-y-auto">
+            <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+              
+              {/* Overlay background */}
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsEmergencyModalOpen(false)}
+                className="fixed inset-0 transition-opacity bg-red-950/40 backdrop-blur-sm"
+              ></motion.div>
+
+              <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+              {/* Modal Box */}
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="inline-block w-full max-w-md p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white border border-red-100 shadow-2xl rounded-3xl"
+              >
+                
+                {/* Close Button */}
+                <button 
+                  onClick={() => setIsEmergencyModalOpen(false)}
+                  className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center animate-bounce">
+                      <PhoneCall className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-black text-rose-600 font-outfit">24×7 Trauma Helpline</h3>
+                      <p className="text-xs text-slate-500">Immediate clinical response & ambulance dispatch</p>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-rose-50 border border-rose-100 rounded-2xl space-y-3">
+                    <p className="text-xs text-rose-700 font-semibold leading-relaxed">
+                      If you are facing a severe health event, cardiac pain, breathing crisis, or an accident trauma, please contact our on-duty supervisors instantly:
+                    </p>
+                    <div className="space-y-2">
+                      <a 
+                        href="tel:+919435048892" 
+                        className="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-center py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow"
+                      >
+                        <Phone className="w-4 h-4 fill-current text-white" /> Dial Helpline: +91 94350 48892
+                      </a>
+                      <a 
+                        href="tel:+918811093425" 
+                        className="w-full bg-white hover:bg-slate-50 border border-rose-200 text-rose-600 font-bold text-center py-3 rounded-xl flex items-center justify-center gap-2 text-xs transition"
+                      >
+                        Ambulance Dispatch Desk: +91 88110 93425
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h5 className="font-bold text-slate-900 text-sm">Emergency Readiness Protocols:</h5>
+                    <ul className="space-y-2 text-xs text-slate-600">
+                      <li className="flex gap-2">
+                        <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                        <span>Dedicated triage area staffed with anesthetists & trauma specialists.</span>
+                      </li>
+                      <li className="flex gap-2">
+                        <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                        <span>Advanced cardiac life support (ACLS) ambulance vehicles standing by.</span>
+                      </li>
+                      <li className="flex gap-2">
+                        <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                        <span>Immediate blood storage & fully operative surgery theatres.</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-100 flex justify-end">
+                    <button 
+                      onClick={() => setIsEmergencyModalOpen(false)}
+                      className="bg-slate-100 text-slate-700 font-bold text-xs px-5 py-2.5 rounded-full hover:bg-slate-200 transition"
+                    >
+                      Dismiss Notification
+                    </button>
+                  </div>
+                </div>
+
+              </motion.div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* DOCTOR BIO PROFILE DRAWER MODAL */}
+      <AnimatePresence>
+        {selectedDoctor && (
+          <div className="fixed inset-0 z-50 overflow-y-auto">
+            <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+              
+              {/* Overlay background */}
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setSelectedDoctor(null)}
+                className="fixed inset-0 transition-opacity bg-slate-950/60 backdrop-blur-sm"
+              ></motion.div>
+
+              <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+              {/* Modal Box */}
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="inline-block w-full max-w-lg p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border"
+              >
+                
+                {/* Close Button */}
+                <button 
+                  onClick={() => setSelectedDoctor(null)}
+                  className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                <div className="space-y-6">
+                  <div className="flex items-center gap-4">
+                    <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-blue-500 bg-slate-100 flex-shrink-0">
+                      <Image 
+                        src={selectedDoctor.avatar} 
+                        alt={selectedDoctor.name} 
+                        fill 
+                        className="object-cover" 
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                    <div>
+                      <h3 className="text-2xl font-black text-slate-900 font-outfit">{selectedDoctor.name}</h3>
+                      <p className="text-blue-600 text-xs font-bold tracking-widest uppercase mt-0.5">{selectedDoctor.specialty}</p>
+                      <p className="text-slate-500 text-xs mt-1">{selectedDoctor.details.split('|')[0]}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">About Doctor</h5>
+                      <p className="text-sm text-slate-600 leading-relaxed">{selectedDoctor.bio}</p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                      <div>
+                        <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">Education</h5>
+                        <p className="text-xs text-slate-700 leading-tight font-semibold">{selectedDoctor.education}</p>
+                      </div>
+                      <div>
+                        <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">Experience</h5>
+                        <p className="text-xs text-slate-700 leading-tight font-semibold">{selectedDoctor.experience}</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 pt-2">
+                      <div>
+                        <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">OPD Hours</h5>
+                        <p className="text-xs text-slate-700 leading-tight font-semibold">{selectedDoctor.timings}</p>
+                      </div>
+                      <div>
+                        <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">Satisfaction</h5>
+                        <p className="text-xs text-emerald-600 leading-tight font-semibold">{selectedDoctor.reviews}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-6 border-t border-slate-100 flex gap-3">
+                    <button 
+                      onClick={() => setSelectedDoctor(null)}
+                      className="flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-200 transition text-sm text-center"
+                    >
+                      Dismiss Bio
+                    </button>
+                    <button 
+                      onClick={() => {
+                        const docName = selectedDoctor.name;
+                        const docSpec = selectedDoctor.specialty;
+                        setSelectedDoctor(null);
+                        setTimeout(() => {
+                          setFormData(prev => ({ ...prev, specialty: docSpec, doctor: docName }));
+                          setIsAppointmentModalOpen(true);
+                        }, 200);
+                      }}
+                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl transition text-sm text-center shadow-md shadow-blue-100"
+                    >
+                      Book Appointment
+                    </button>
+                  </div>
+                </div>
+
+              </motion.div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+    </div>
+  );
+}
