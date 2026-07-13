@@ -1,33 +1,40 @@
 'use client'
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { db } from '../lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
-import { X, ChevronRight, ChevronLeft, Bell } from 'lucide-react';
+import { X, Bell, Calendar, ShieldAlert, AlertTriangle, Info, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 const DEFAULT_NOTICES = [
   {
     id: 'default-1',
-    content: "🏥 Welcome to Raahat Multi-Specialty Hospital & Research Centre. We are open 24/7 providing premier medical care.",
+    title: "Hospital Operations Update",
+    content: "🏥 Welcome to Raahat Multi-Specialty Hospital & Research Centre. We are open 24/7 providing premier medical care, fully staffed ICU, and round-the-clock diagnostic services.",
+    priority: "General",
     createdAt: new Date().toISOString()
   },
   {
     id: 'default-2',
-    content: "🚨 24/7 Emergency Trauma & Ambulance Service Active. Helplines: +91 94152 23220, +91 94152 23321.",
+    title: "Ambulance Hotline",
+    content: "🚨 24/7 Emergency Trauma & Ambulance Service Active. Direct Helplines: +91 94152 23220, +91 94152 23321. Reach us anytime for immediate assistance.",
+    priority: "Emergency",
     createdAt: new Date(Date.now() - 60000).toISOString()
   },
   {
     id: 'default-3',
-    content: "🌟 Free Multi-Specialty Health Checkup Camp scheduled for this coming Sunday (9:00 AM to 2:00 PM). Register at desk.",
+    title: "Free Health Camp",
+    content: "🌟 Free Multi-Specialty Health Checkup Camp scheduled for this coming Sunday (9:00 AM to 2:00 PM). Complete examinations, sugar tests, and consultations. Register at front desk.",
+    priority: "Important",
     createdAt: new Date(Date.now() - 120000).toISOString()
   }
 ];
 
 export default function PublicNotices() {
   const [notices, setNotices] = useState<any[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedNotice, setSelectedNotice] = useState<any | null>(null);
   const [isVisible, setIsVisible] = useState(true);
+  const tickerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const getLocalNotices = () => {
@@ -89,84 +96,204 @@ export default function PublicNotices() {
     };
   }, []);
 
-  // Auto-scroll notices if there are multiple
-  useEffect(() => {
-    if (notices.length <= 1) return;
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % notices.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [notices]);
+  if (!isVisible) return null;
 
-  if (!isVisible || notices.length === 0) return null;
+  const formatDate = (dateStr: string) => {
+    try {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    } catch {
+      return dateStr;
+    }
+  };
+
+  const getPriorityStyles = (priority: string) => {
+    switch (priority?.toLowerCase()) {
+      case 'emergency':
+        return {
+          bg: 'bg-rose-50 border border-rose-200 text-rose-600',
+          dot: 'bg-rose-500',
+          icon: <ShieldAlert className="w-3 h-3 inline mr-1 text-rose-500" />
+        };
+      case 'important':
+        return {
+          bg: 'bg-amber-50 border border-amber-200 text-amber-700',
+          dot: 'bg-amber-500',
+          icon: <AlertTriangle className="w-3 h-3 inline mr-1 text-amber-500" />
+        };
+      default:
+        return {
+          bg: 'bg-blue-50 border border-blue-200 text-blue-600',
+          dot: 'bg-blue-500',
+          icon: <Info className="w-3 h-3 inline mr-1 text-blue-500" />
+        };
+    }
+  };
+
+  // Duplicate items for seamless loop marquee
+  const tickerItems = [...notices, ...notices, ...notices];
+  const speedSec = Math.max(notices.length * 15, 25);
 
   return (
-    <div className="bg-white border-2 border-red-500/20 text-slate-900 py-3 px-5 shadow-md rounded-2xl relative z-30 animate-fade-in backdrop-blur-md">
-      <div className="flex flex-col md:flex-row items-center justify-between gap-3 font-sans">
+    <>
+      <div className="relative bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden flex items-stretch h-14 z-20">
         
-        {/* Left side: Alert Badge + Notice Box */}
-        <div className="flex items-center gap-3 w-full md:flex-1">
-          {/* Pulse alert badge */}
-          <span className="flex items-center gap-1.5 bg-red-50 border border-red-200 text-red-600 px-3 py-1.5 rounded-xl font-black text-xs uppercase tracking-wider shrink-0 shadow-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
-            </span>
-            <span>NOTICE BOARD</span>
-          </span>
-
-          {/* Styled Notice Box */}
-          <div className="flex-1 bg-slate-50 border border-slate-200/60 shadow-inner px-4 py-2 rounded-xl flex items-center min-w-0">
-            <div className="relative min-h-[24px] flex-1 min-w-0 flex items-center">
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={currentIndex}
-                  initial={{ y: 14, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -14, opacity: 0 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="whitespace-normal text-xs md:text-sm font-bold text-black font-sans leading-relaxed"
-                >
-                  {notices[currentIndex]?.content}
-                </motion.p>
-              </AnimatePresence>
-            </div>
+        {/* Left Side Static Label: Notice Board */}
+        <div className="bg-red-50 border-r border-red-100 px-4 md:px-5 flex items-center gap-2 shrink-0 select-none z-30 shadow-[4px_0_12px_rgba(0,0,0,0.03)]">
+          <div className="relative flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
           </div>
+          <span className="text-red-700 font-extrabold text-xs md:text-sm tracking-wider uppercase flex items-center gap-1.5 font-sans">
+            <Bell className="w-4 h-4 text-red-600 animate-bounce" />
+            NOTICE BOARD
+          </span>
         </div>
-        
-        {/* Navigation & Close */}
-        <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto justify-end">
-          {notices.length > 1 && (
-            <div className="flex items-center gap-1 bg-slate-100 text-slate-800 px-2 py-1 rounded-xl shadow-sm border border-slate-200">
-              <button 
-                onClick={() => setCurrentIndex((prev) => (prev - 1 + notices.length) % notices.length)}
-                className="p-1 hover:bg-slate-200 rounded-lg transition cursor-pointer text-slate-600 hover:text-black"
-                title="Previous Bulletin"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <span className="text-[10px] font-mono font-bold min-w-[24px] text-center text-slate-700">
-                {currentIndex + 1}/{notices.length}
-              </span>
-              <button 
-                onClick={() => setCurrentIndex((prev) => (prev + 1) % notices.length)}
-                className="p-1 hover:bg-slate-200 rounded-lg transition cursor-pointer text-slate-600 hover:text-black"
-                title="Next Bulletin"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+
+        {/* Center: Marquee Scrolling Track */}
+        <div className="flex-1 overflow-hidden relative flex items-center bg-white cursor-pointer group">
+          
+          {notices.length === 0 ? (
+            <div className="w-full text-center text-slate-500 text-sm font-semibold italic flex items-center justify-center gap-1.5 select-none">
+              <Clock className="w-4 h-4 text-slate-400" />
+              No active notices.
+            </div>
+          ) : (
+            <div 
+              ref={tickerRef}
+              className="flex items-center whitespace-nowrap animate-marquee"
+              style={{
+                animationDuration: `${speedSec}s`
+              }}
+            >
+              {tickerItems.map((item, idx) => {
+                const priorityInfo = getPriorityStyles(item.priority || 'General');
+                return (
+                  <div 
+                    key={`${item.id}-${idx}`}
+                    onClick={() => setSelectedNotice(item)}
+                    className="inline-flex items-center gap-3.5 px-6 py-2 border-r border-slate-100 hover:bg-slate-50 transition-colors duration-200 group-hover:pause"
+                  >
+                    {/* Compact priority badge */}
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider flex items-center select-none ${priorityInfo.bg}`}>
+                      {priorityInfo.icon}
+                      {item.priority || 'General'}
+                    </span>
+
+                    {/* Notice Content / Title (Fully visible in black, bold text) */}
+                    <span className="text-sm font-bold text-slate-900 flex items-center gap-1">
+                      📢 <span className="underline decoration-blue-500/30 group-hover:decoration-blue-600 transition-colors">{item.title || "Hospital Announcement"}</span>
+                    </span>
+
+                    {/* Notice message preview */}
+                    <span className="text-xs text-slate-500 font-medium max-w-[200px] truncate">
+                      {item.content}
+                    </span>
+
+                    {/* Notice Date */}
+                    <span className="text-[10px] text-slate-400 font-mono font-bold flex items-center gap-1 bg-slate-50 border px-1.5 py-0.5 rounded-md select-none">
+                      <Calendar className="w-3 h-3 text-slate-400" />
+                      {formatDate(item.createdAt)}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           )}
+
+          {/* Fade overlays on scroll ends */}
+          <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-white to-transparent pointer-events-none z-10"></div>
+          <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent pointer-events-none z-10"></div>
+        </div>
+
+        {/* Right side Close Button */}
+        <div className="flex items-center px-3 border-l border-slate-100 bg-white z-30">
           <button 
             onClick={() => setIsVisible(false)}
-            className="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-black rounded-xl transition cursor-pointer shadow-sm border border-slate-200"
-            title="Dismiss Announcement"
+            className="p-1.5 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-lg transition-colors duration-150 cursor-pointer"
+            title="Dismiss Notices"
           >
-            <X className="w-3.5 h-3.5 font-bold" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
       </div>
-    </div>
+
+      {/* Styled Inline Keyframes Style block */}
+      <style>{`
+        @keyframes marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-33.333%); }
+        }
+        .animate-marquee {
+          display: flex;
+          width: max-content;
+          animation: marquee linear infinite;
+        }
+        .animate-marquee:hover {
+          animation-play-state: paused;
+        }
+      `}</style>
+
+      {/* Detail Modal Dialog */}
+      <AnimatePresence>
+        {selectedNotice && (
+          <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+            <motion.div 
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 350 }}
+              className="bg-white rounded-3xl shadow-xl border border-slate-100 max-w-xl w-full overflow-hidden"
+            >
+              {/* Modal Header */}
+              <div className="border-b border-slate-100 p-5 flex items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${getPriorityStyles(selectedNotice.priority || 'General').bg}`}>
+                      {selectedNotice.priority || 'General'}
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-mono font-bold flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5" />
+                      {formatDate(selectedNotice.createdAt)}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-black text-slate-900 leading-snug">
+                    📢 {selectedNotice.title || "Hospital Announcement"}
+                  </h3>
+                </div>
+                <button 
+                  onClick={() => setSelectedNotice(null)}
+                  className="p-2 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-xl transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div className="p-6 space-y-4">
+                <div className="bg-slate-50/70 border border-slate-100 rounded-2xl p-4 text-slate-800 text-sm font-medium leading-relaxed font-sans whitespace-pre-line">
+                  {selectedNotice.content}
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="bg-slate-50 px-6 py-4 flex justify-end gap-3 border-t border-slate-100">
+                <button 
+                  onClick={() => setSelectedNotice(null)}
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-all duration-200 shadow-sm cursor-pointer"
+                >
+                  Close Bulletin
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

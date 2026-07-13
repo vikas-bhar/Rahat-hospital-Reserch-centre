@@ -12,6 +12,8 @@ interface AdminPanelProps {
 
 export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [notice, setNotice] = useState('');
+  const [noticeTitle, setNoticeTitle] = useState('');
+  const [noticePriority, setNoticePriority] = useState('General');
   const [imageUrl, setImageUrl] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -250,12 +252,17 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     if (!notice) return;
     setAddingNotice(true);
     setErrorMessage('');
+    const finalTitle = noticeTitle.trim() || 'Raahat Notice';
     try {
       await addDoc(collection(db, 'notices'), {
-        content: notice,
+        title: finalTitle,
+        content: notice.trim(),
+        priority: noticePriority,
         createdAt: new Date().toISOString()
       });
       setNotice('');
+      setNoticeTitle('');
+      setNoticePriority('General');
       setSuccessMessage('Notice successfully added to public feed!');
       setTimeout(() => setSuccessMessage(''), 4000);
     } catch (e: any) {
@@ -264,7 +271,9 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         const localNotices = JSON.parse(localStorage.getItem('raahat_local_notices') || '[]');
         const newNotice = {
           id: 'local-' + Date.now(),
-          content: notice,
+          title: finalTitle,
+          content: notice.trim(),
+          priority: noticePriority,
           createdAt: new Date().toISOString()
         };
         localNotices.unshift(newNotice);
@@ -274,6 +283,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         window.dispatchEvent(new Event('raahat_notices_updated'));
         
         setNotice('');
+        setNoticeTitle('');
+        setNoticePriority('General');
         setSuccessMessage('Notice successfully added (stored locally for preview)!');
         setTimeout(() => setSuccessMessage(''), 4000);
       } catch (err) {
@@ -517,28 +528,58 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       <div className="space-y-6">
         
         {/* Publish Notice Form */}
-        <form onSubmit={handleAddNotice} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-3.5">
+        <form onSubmit={handleAddNotice} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
           <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
             <FileText className="w-4 h-4 text-blue-600" />
             <span>Publish Public Notice</span>
           </div>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={notice}
-              onChange={(e) => setNotice(e.target.value)}
-              placeholder="e.g. Dr. Ariful Hoque is available till 6:00 PM today..."
-              className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
-              required
-            />
-            <button 
-              type="submit" 
-              disabled={addingNotice}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm transition shadow flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              {addingNotice ? <Loader2 className="w-4 h-4 animate-spin" /> : <PlusCircle className="w-4 h-4" />}
-              Publish
-            </button>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Notice Title</label>
+              <input
+                type="text"
+                value={noticeTitle}
+                onChange={(e) => setNoticeTitle(e.target.value)}
+                placeholder="e.g. Cardiology OPD Update"
+                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-bold"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Priority Level</label>
+              <select
+                value={noticePriority}
+                onChange={(e) => setNoticePriority(e.target.value)}
+                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-bold text-slate-700"
+              >
+                <option value="General">General</option>
+                <option value="Important">Important</option>
+                <option value="Emergency">Emergency</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Notice Message Details</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={notice}
+                onChange={(e) => setNotice(e.target.value)}
+                placeholder="e.g. Dr. Ariful Hoque is available till 6:00 PM today..."
+                className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-medium"
+                required
+              />
+              <button 
+                type="submit" 
+                disabled={addingNotice}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs tracking-wider uppercase transition shadow flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {addingNotice ? <Loader2 className="w-4 h-4 animate-spin" /> : <PlusCircle className="w-4 h-4" />}
+                Publish
+              </button>
+            </div>
           </div>
         </form>
 
@@ -736,20 +777,41 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           {existingNotices.length === 0 ? (
             <p className="text-xs text-slate-400 italic text-center py-4">No active notices published yet.</p>
           ) : (
-            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-              {existingNotices.map((n) => (
-                <div key={n.id} className="flex items-center justify-between gap-3 bg-white p-3 border rounded-xl shadow-xs">
-                  <p className="text-xs text-slate-700 line-clamp-2 flex-1 font-medium">{n.content}</p>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteNotice(n.id)}
-                    className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer shrink-0"
-                    title="Delete Notice"
-                  >
-                    <Trash2 className="w-4.5 h-4.5" />
-                  </button>
-                </div>
-              ))}
+            <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+              {existingNotices.map((n) => {
+                let badgeColor = "bg-blue-50 text-blue-600 border border-blue-100";
+                if (n.priority === 'Emergency') badgeColor = "bg-rose-50 text-rose-600 border border-rose-100";
+                else if (n.priority === 'Important') badgeColor = "bg-amber-50 text-amber-700 border border-amber-100";
+                
+                return (
+                  <div key={n.id} className="flex items-start justify-between gap-3 bg-white p-3.5 border border-slate-150 rounded-2xl shadow-xs hover:border-slate-300 transition duration-150">
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${badgeColor}`}>
+                          {n.priority || 'General'}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-semibold">
+                          {n.createdAt ? new Date(n.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : 'Recent'}
+                        </span>
+                      </div>
+                      <h4 className="text-xs font-bold text-slate-900 truncate">
+                        📢 {n.title || 'Announcement'}
+                      </h4>
+                      <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                        {n.content}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteNotice(n.id)}
+                      className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer shrink-0 mt-0.5"
+                      title="Delete Notice"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
