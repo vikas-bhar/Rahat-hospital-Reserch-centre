@@ -65,59 +65,71 @@ export default function PublicNotices() {
   if (!isVisible || notices.length === 0) return null;
 
   return (
-    <div className="bg-slate-900 border-b border-slate-800 text-slate-100 text-[11px] py-1.5 px-4 shadow-sm relative z-50">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 font-sans font-semibold">
-        <div className="flex items-center gap-2 overflow-hidden flex-1">
-          {/* Sleek amber pulsing notification badge */}
-          <span className="flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-md font-extrabold text-[9px] uppercase tracking-wider shrink-0 shadow-sm">
-            <Bell className="w-3 h-3 text-amber-400 animate-bounce" /> Bulletin
+    <div className="bg-[#a20a0a] border-b border-red-800 text-white py-2.5 px-4 shadow-md relative z-50 animate-fade-in">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 font-sans">
+        
+        {/* Left side: Alert Badge + Notice Box */}
+        <div className="flex items-center gap-3 w-full md:flex-1 overflow-hidden">
+          {/* Pulse alert badge */}
+          <span className="flex items-center gap-1.5 bg-red-950 text-red-200 px-3 py-1.5 rounded-xl font-black text-[10px] uppercase tracking-widest shrink-0 shadow-inner">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+            </span>
+            <span>ALERT</span>
           </span>
-          <div className="relative h-4 overflow-hidden flex-1">
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={currentIndex}
-                initial={{ y: 12, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -12, opacity: 0 }}
-                transition={{ duration: 0.25, ease: "easeOut" }}
-                className="truncate text-slate-200"
-              >
-                {notices[currentIndex]?.content}
-              </motion.p>
-            </AnimatePresence>
+
+          {/* Styled Notice Box */}
+          <div className="flex-1 bg-white text-slate-950 border border-red-200/40 shadow-sm px-4 py-2.5 rounded-2xl flex items-center min-w-0">
+            <div className="relative h-5 overflow-hidden flex-1 min-w-0">
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={currentIndex}
+                  initial={{ y: 14, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -14, opacity: 0 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className="truncate text-xs font-black leading-5 pr-2 text-slate-900"
+                >
+                  {notices[currentIndex]?.content}
+                </motion.p>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
         
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Navigation & Close */}
+        <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto justify-end">
           {notices.length > 1 && (
-            <div className="flex items-center gap-1 bg-slate-800 border border-slate-700/60 px-1 py-0.5 rounded-lg">
+            <div className="flex items-center gap-1 bg-red-950 text-white px-2 py-1 rounded-xl shadow-sm border border-red-800">
               <button 
                 onClick={() => setCurrentIndex((prev) => (prev - 1 + notices.length) % notices.length)}
-                className="p-0.5 hover:bg-slate-700 hover:text-white rounded transition cursor-pointer text-slate-400"
+                className="p-1 hover:bg-white/15 rounded-lg transition cursor-pointer text-red-200 hover:text-white"
                 title="Previous Bulletin"
               >
-                <ChevronLeft className="w-3 h-3" />
+                <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <span className="text-[9px] text-slate-300 font-mono font-bold min-w-[20px] text-center">
+              <span className="text-[10px] font-mono font-bold min-w-[24px] text-center text-red-100">
                 {currentIndex + 1}/{notices.length}
               </span>
               <button 
                 onClick={() => setCurrentIndex((prev) => (prev + 1) % notices.length)}
-                className="p-0.5 hover:bg-slate-700 hover:text-white rounded transition cursor-pointer text-slate-400"
+                className="p-1 hover:bg-white/15 rounded-lg transition cursor-pointer text-red-200 hover:text-white"
                 title="Next Bulletin"
               >
-                <ChevronRight className="w-3 h-3" />
+                <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
           <button 
             onClick={() => setIsVisible(false)}
-            className="p-1 hover:bg-slate-800 text-slate-400 hover:text-slate-100 rounded-full transition cursor-pointer"
+            className="p-1.5 bg-red-700 hover:bg-red-800 text-white rounded-xl transition cursor-pointer shadow-sm border border-red-500/20"
             title="Dismiss Announcement"
           >
-            <X className="w-3 h-3" />
+            <X className="w-3.5 h-3.5 font-bold" />
           </button>
         </div>
+
       </div>
     </div>
   );

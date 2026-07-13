@@ -401,7 +401,6 @@ const faqs = [
 
 import AdminPanel from '../components/AdminPanel';
 import PublicNotices from '../components/PublicNotices';
-import PublicNoticeBoard from '../components/PublicNoticeBoard';
 import { db } from '../lib/firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 
@@ -561,7 +560,6 @@ export default function HospitalLandingPage() {
           <nav className="hidden lg:flex items-center gap-8 font-semibold text-sm">
             <a href="#home" className="text-slate-600 hover:text-blue-600 transition">Home</a>
             <a href="#about" className="text-slate-600 hover:text-blue-600 transition">About Us</a>
-            <a href="#notices" className="text-slate-600 hover:text-blue-600 transition">Notice Board</a>
             <a href="#specialties" className="text-slate-600 hover:text-blue-600 transition">Departments</a>
             <a href="#doctors" className="text-slate-600 hover:text-blue-600 transition">Doctors</a>
             <a href="#services" className="text-slate-600 hover:text-blue-600 transition">Services</a>
@@ -606,7 +604,6 @@ export default function HospitalLandingPage() {
             <nav className="flex flex-col space-y-4 font-semibold text-slate-700">
               <a href="#home" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Home</a>
               <a href="#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">About Us</a>
-              <a href="#notices" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Notice Board</a>
               <a href="#specialties" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Departments</a>
               <a href="#doctors" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Doctors</a>
               <a href="#services" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Services</a>
@@ -723,9 +720,6 @@ export default function HospitalLandingPage() {
           </div>
         </div>
       </section>
-
-      {/* DEDICATED ANNOUNCEMENTS & PUBLIC NOTICE BOARD */}
-      <PublicNoticeBoard />
 
       {/* SPECIALTIES SECTION */}
       <section id="specialties" className="px-6 py-20 bg-white">
@@ -1377,7 +1371,6 @@ export default function HospitalLandingPage() {
             <ul className="space-y-2 text-sm">
               <li><a href="#home" className="hover:text-white transition">Home</a></li>
               <li><a href="#about" className="hover:text-white transition">About Us</a></li>
-              <li><a href="#notices" className="hover:text-white transition">Notice Board</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Departments</a></li>
               <li><a href="#doctors" className="hover:text-white transition">Doctors</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Services</a></li>

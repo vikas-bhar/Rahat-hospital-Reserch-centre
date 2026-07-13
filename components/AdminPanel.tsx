@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { db, auth } from '../lib/firebase';
-import { collection, addDoc } from 'firebase/firestore';
+import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebase/auth';
-import { Lock, Mail, LogOut, PlusCircle, Image as ImageIcon, FileText, CheckCircle2, AlertCircle, Loader2, Upload, X, FileImage, Link } from 'lucide-react';
+import { Lock, Mail, LogOut, PlusCircle, Image as ImageIcon, FileText, CheckCircle2, AlertCircle, Loader2, Upload, X, FileImage, Link, Trash2 } from 'lucide-react';
 
 interface AdminPanelProps {
   onClose?: () => void;
@@ -28,6 +28,10 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [uploadMode, setUploadMode] = useState<'file' | 'url'>('file');
+
+  // Existing content management states
+  const [existingImages, setExistingImages] = useState<any[]>([]);
+  const [existingNotices, setExistingNotices] = useState<any[]>([]);
 
   // Client-side high-quality image compressor helper
   const compressImage = (file: File): Promise<string> => {
@@ -136,7 +140,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       }
     }
 
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
       } else {
@@ -146,7 +150,62 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         }
       }
     });
-    return () => unsubscribe();
+
+    const getLocalImages = () => {
+      try {
+        return JSON.parse(localStorage.getItem('raahat_local_images') || '[]');
+      } catch {
+        return [];
+      }
+    };
+
+    const getLocalNotices = () => {
+      try {
+        return JSON.parse(localStorage.getItem('raahat_local_notices') || '[]');
+      } catch {
+        return [];
+      }
+    };
+
+    // Listen to Firestore images
+    const qImages = query(collection(db, 'images'), orderBy('createdAt', 'desc'));
+    const unsubscribeImages = onSnapshot(qImages, (snapshot) => {
+      const fetchedImages = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const local = getLocalImages();
+      const combined = [...fetchedImages, ...local].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setExistingImages(combined);
+    }, (error) => {
+      console.warn("Firestore images subscription failed. Using local images.", error);
+      setExistingImages(getLocalImages());
+    });
+
+    // Listen to Firestore notices
+    const qNotices = query(collection(db, 'notices'), orderBy('createdAt', 'desc'));
+    const unsubscribeNotices = onSnapshot(qNotices, (snapshot) => {
+      const fetchedNotices = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const local = getLocalNotices();
+      const combined = [...fetchedNotices, ...local].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setExistingNotices(combined);
+    }, (error) => {
+      console.warn("Firestore notices subscription failed. Using local notices.", error);
+      setExistingNotices(getLocalNotices());
+    });
+
+    // Sync state on local updates (dispatched from admin forms)
+    const handleLocalUpdate = () => {
+      setExistingImages(getLocalImages());
+      setExistingNotices(getLocalNotices());
+    };
+    window.addEventListener('raahat_images_updated', handleLocalUpdate);
+    window.addEventListener('raahat_notices_updated', handleLocalUpdate);
+
+    return () => {
+      unsubscribeAuth();
+      unsubscribeImages();
+      unsubscribeNotices();
+      window.removeEventListener('raahat_images_updated', handleLocalUpdate);
+      window.removeEventListener('raahat_notices_updated', handleLocalUpdate);
+    };
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -294,6 +353,48 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       }
     } finally {
       setAddingImage(false);
+    }
+  };
+
+  const handleDeleteImage = async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this image from the public gallery?')) return;
+    try {
+      if (id.startsWith('local-')) {
+        const local = JSON.parse(localStorage.getItem('raahat_local_images') || '[]');
+        const updated = local.filter((img: any) => img.id !== id);
+        localStorage.setItem('raahat_local_images', JSON.stringify(updated));
+        window.dispatchEvent(new Event('raahat_images_updated'));
+        setSuccessMessage('Image removed successfully.');
+        setTimeout(() => setSuccessMessage(''), 3000);
+      } else {
+        await deleteDoc(doc(db, 'images', id));
+        setSuccessMessage('Image successfully deleted from gallery!');
+        setTimeout(() => setSuccessMessage(''), 3000);
+      }
+    } catch (err: any) {
+      setErrorMessage('Failed to delete image: ' + err.message);
+      setTimeout(() => setErrorMessage(''), 4000);
+    }
+  };
+
+  const handleDeleteNotice = async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this notice?')) return;
+    try {
+      if (id.startsWith('local-')) {
+        const local = JSON.parse(localStorage.getItem('raahat_local_notices') || '[]');
+        const updated = local.filter((item: any) => item.id !== id);
+        localStorage.setItem('raahat_local_notices', JSON.stringify(updated));
+        window.dispatchEvent(new Event('raahat_notices_updated'));
+        setSuccessMessage('Notice removed successfully.');
+        setTimeout(() => setSuccessMessage(''), 3000);
+      } else {
+        await deleteDoc(doc(db, 'notices', id));
+        setSuccessMessage('Notice successfully deleted!');
+        setTimeout(() => setSuccessMessage(''), 3000);
+      }
+    } catch (err: any) {
+      setErrorMessage('Failed to delete notice: ' + err.message);
+      setTimeout(() => setErrorMessage(''), 4000);
     }
   };
 
@@ -589,6 +690,69 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
             )}
           </button>
         </form>
+
+        {/* Manage Gallery Images */}
+        <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+          <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+            <ImageIcon className="w-4 h-4 text-emerald-600" />
+            <span>Manage Gallery ({existingImages.length})</span>
+          </div>
+
+          {existingImages.length === 0 ? (
+            <p className="text-xs text-slate-400 italic text-center py-4">No gallery images uploaded yet.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 max-h-64 overflow-y-auto pr-1">
+              {existingImages.map((img) => (
+                <div key={img.id} className="group relative bg-white border rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
+                  <div className="relative aspect-video w-full bg-slate-100">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteImage(img.id)}
+                      className="absolute top-1.5 right-1.5 bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-lg shadow-md hover:scale-105 transition duration-150 cursor-pointer"
+                      title="Delete Image"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="p-2 bg-slate-50/50">
+                    <p className="text-[10px] font-bold text-slate-800 truncate" title={img.title}>{img.title || 'Untitled Image'}</p>
+                    <p className="text-[9px] text-slate-400 truncate" title={img.desc}>{img.desc || 'No description'}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Manage Notices */}
+        <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+          <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+            <FileText className="w-4 h-4 text-blue-600" />
+            <span>Manage Notices ({existingNotices.length})</span>
+          </div>
+
+          {existingNotices.length === 0 ? (
+            <p className="text-xs text-slate-400 italic text-center py-4">No active notices published yet.</p>
+          ) : (
+            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+              {existingNotices.map((n) => (
+                <div key={n.id} className="flex items-center justify-between gap-3 bg-white p-3 border rounded-xl shadow-xs">
+                  <p className="text-xs text-slate-700 line-clamp-2 flex-1 font-medium">{n.content}</p>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteNotice(n.id)}
+                    className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer shrink-0"
+                    title="Delete Notice"
+                  >
+                    <Trash2 className="w-4.5 h-4.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
       </div>
     </div>
