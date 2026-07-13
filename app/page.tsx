@@ -7,6 +7,8 @@ import hospitalBuildingExterior from '../src/assets/images/hospital_building_ext
 import raahatHospitalBuilding from '../src/assets/images/hospital_facade_no_hindi_1783870065397.jpg';
 import medicalWallpaperBackground from '../src/assets/images/medical_wallpaper_background_1783836025739.jpg';
 import realHospitalLobby from '../src/assets/images/real_hospital_lobby_1783866042243.jpg';
+import hospitalOwnerAward from '../src/assets/images/hospital_owner_award_1783917418457.jpg';
+import raahatMedicalLogo from '../src/assets/images/raahat_medical_logo_1783917719996.jpg';
 import { 
   Heart, 
   Stethoscope, 
@@ -399,8 +401,60 @@ const faqs = [
 
 import AdminPanel from '../components/AdminPanel';
 import PublicNotices from '../components/PublicNotices';
+import PublicNoticeBoard from '../components/PublicNoticeBoard';
+import { db } from '../lib/firebase';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 
 export default function HospitalLandingPage() {
+  // Dynamic Gallery Images state
+  const [galleryImages, setGalleryImages] = useState<any[]>([]);
+
+  useEffect(() => {
+    const getLocalImages = () => {
+      try {
+        const stored = JSON.parse(localStorage.getItem('raahat_local_images') || '[]');
+        return stored.map((img: any) => ({
+          title: 'Raahat Care Facility',
+          desc: 'Uploaded hospital gallery view',
+          ...img
+        }));
+      } catch {
+        return [];
+      }
+    };
+
+    setGalleryImages(getLocalImages());
+
+    const q = query(collection(db, 'images'), orderBy('createdAt', 'desc'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const fetchedImages = snapshot.docs.map(doc => ({
+        id: doc.id,
+        url: doc.data().url,
+        createdAt: doc.data().createdAt,
+        title: 'Raahat Care Facility',
+        desc: 'Raahat clinical facility update'
+      }));
+      const local = getLocalImages();
+      const combined = [...fetchedImages, ...local].sort((a, b) => {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+      setGalleryImages(combined);
+    }, (error) => {
+      console.warn("Firestore image subscription failed. Using local images fallback.", error);
+      setGalleryImages(getLocalImages());
+    });
+
+    const handleLocalImagesUpdate = () => {
+      setGalleryImages(getLocalImages());
+    };
+    window.addEventListener('raahat_images_updated', handleLocalImagesUpdate);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('raahat_images_updated', handleLocalImagesUpdate);
+    };
+  }, []);
+
   // Navigation & Screen States
   const [activeTab, setActiveTab] = useState<'about' | 'mission-vision' | 'commitments' | 'values'>('about');
   const [selectedDoctor, setSelectedDoctor] = useState<typeof doctors[0] | null>(null);
@@ -486,6 +540,15 @@ export default function HospitalLandingPage() {
       <header className="px-6 py-4 border-b bg-white/90 backdrop-blur-md sticky top-0 z-40 transition-all shadow-sm">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
           <div className="flex items-center gap-3">
+            <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-100 shadow-sm flex-shrink-0 bg-white">
+              <Image 
+                src={raahatMedicalLogo} 
+                alt="Raahat Hospital Logo" 
+                fill 
+                className="object-contain p-1"
+                referrerPolicy="no-referrer"
+              />
+            </div>
             <div>
               <div className="text-xl font-black text-slate-900 tracking-tight leading-none flex items-center gap-1.5 font-outfit">
                 RAAHAT <span className="text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded-full uppercase tracking-wider">Care 4 Cure</span>
@@ -498,6 +561,7 @@ export default function HospitalLandingPage() {
           <nav className="hidden lg:flex items-center gap-8 font-semibold text-sm">
             <a href="#home" className="text-slate-600 hover:text-blue-600 transition">Home</a>
             <a href="#about" className="text-slate-600 hover:text-blue-600 transition">About Us</a>
+            <a href="#notices" className="text-slate-600 hover:text-blue-600 transition">Notice Board</a>
             <a href="#specialties" className="text-slate-600 hover:text-blue-600 transition">Departments</a>
             <a href="#doctors" className="text-slate-600 hover:text-blue-600 transition">Doctors</a>
             <a href="#services" className="text-slate-600 hover:text-blue-600 transition">Services</a>
@@ -542,6 +606,7 @@ export default function HospitalLandingPage() {
             <nav className="flex flex-col space-y-4 font-semibold text-slate-700">
               <a href="#home" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Home</a>
               <a href="#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">About Us</a>
+              <a href="#notices" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Notice Board</a>
               <a href="#specialties" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Departments</a>
               <a href="#doctors" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Doctors</a>
               <a href="#services" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Services</a>
@@ -658,6 +723,9 @@ export default function HospitalLandingPage() {
           </div>
         </div>
       </section>
+
+      {/* DEDICATED ANNOUNCEMENTS & PUBLIC NOTICE BOARD */}
+      <PublicNoticeBoard />
 
       {/* SPECIALTIES SECTION */}
       <section id="specialties" className="px-6 py-20 bg-white">
@@ -799,6 +867,51 @@ export default function HospitalLandingPage() {
 
           </div>
 
+          {/* LEADERSHIP & RECOGNITION Section */}
+          <div className="pt-16 border-t border-slate-200">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              {/* Left Column: Owner with Award Image */}
+              <div className="lg:col-span-5 order-2 lg:order-1">
+                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/3] w-full group">
+                  <Image 
+                    src={hospitalOwnerAward} 
+                    alt="Dr. A. K. Khan receiving the Healthcare Excellence and Lifetime Achievement Award"
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    placeholder="blur"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/10 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md px-5 py-3.5 rounded-2xl border border-slate-100 text-left shadow-lg">
+                    <p className="text-xs font-black text-blue-700 uppercase tracking-wider mb-0.5">Award & Recognition</p>
+                    <p className="text-sm font-bold text-slate-900 leading-tight">Healthcare Excellence & Leadership Award</p>
+                    <p className="text-[11px] text-slate-500 mt-1">Presented to Dr. A. K. Khan for outstanding contribution to affordable multi-specialty care.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Message & Bio */}
+              <div className="lg:col-span-7 space-y-6 text-left order-1 lg:order-2">
+                <div className="inline-block bg-amber-50 text-amber-800 border border-amber-200/60 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                  FOUNDER & CHAIRMAN
+                </div>
+                <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit tracking-tight leading-tight">
+                  Visionary Leadership, Proven Excellence
+                </h3>
+                <p className="text-base text-slate-600 leading-relaxed font-sans">
+                  Under the visionary leadership of our Founder & Chairman, <strong className="text-slate-950 font-bold">Dr. A. K. Khan</strong>, Raahat Hospital has grown from a humble clinic to a premier multi-specialty healthcare institution. Dr. Khan’s relentless pursuit of clinical excellence and community welfare has earned him several national healthcare leadership awards.
+                </p>
+                <div className="p-6 bg-blue-50/40 rounded-2xl border border-blue-100/50 relative">
+                  <span className="absolute top-2 left-3 text-4xl text-blue-200/50 font-serif leading-none">&ldquo;</span>
+                  <p className="text-sm italic text-slate-700 font-medium pl-3 relative z-10">
+                    &ldquo;Healthcare is not a business; it is a sacred responsibility. Every single recognition we receive belongs to our entire staff of doctors, nurses, and support personnel who work around the clock to provide premium quality healing to every patient who walks through our doors.&rdquo;
+                  </p>
+                  <p className="text-xs font-bold text-slate-900 mt-3 pl-3">— Dr. A. K. Khan, Founder & Managing Director</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* CORE VALUES Section */}
           <div className="pt-12 border-t border-slate-200">
             <div className="text-center max-w-3xl mx-auto mb-12">
@@ -911,17 +1024,18 @@ export default function HospitalLandingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {[
-              { title: 'Hospital Exterior', desc: 'Raahat Hospital exterior view', id: '1586773860418-d37222d8fce3' },
-              { title: 'Reception Lobby', desc: 'Modern hospital reception lobby', id: '1519494026892-80bbd2d6fd0d' },
-              { title: 'Intensive Care Unit', desc: 'State-of-the-art intensive care unit', id: '1516549655169-df83a0774514' },
-              { title: 'Operation Theatre', desc: 'Advanced operation theatre', id: '1551076805-e1869033e561' },
-              { title: 'Patient Care', desc: 'Hospital patient care area', id: '1581594693702-fbdc51b2763b' }
+              ...galleryImages,
+              { title: 'Hospital Exterior', desc: 'Raahat Hospital exterior view', url: 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=600&h=450&q=80' },
+              { title: 'Reception Lobby', desc: 'Modern hospital reception lobby', url: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&h=450&q=80' },
+              { title: 'Intensive Care Unit', desc: 'State-of-the-art intensive care unit', url: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=600&h=450&q=80' },
+              { title: 'Operation Theatre', desc: 'Advanced operation theatre', url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=600&h=450&q=80' },
+              { title: 'Patient Care', desc: 'Hospital patient care area', url: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=600&h=450&q=80' }
             ].map((img, i) => (
               <div key={i} className="group relative rounded-3xl overflow-hidden h-72 shadow-md border bg-slate-100">
                 <Image 
-                  src={`https://images.unsplash.com/photo-${img.id}?auto=format&fit=crop&w=400&h=300&q=80`}
+                  src={img.url}
                   alt={img.desc} 
                   fill 
                   className="object-cover transition-transform duration-700 group-hover:scale-110" 
@@ -1234,6 +1348,15 @@ export default function HospitalLandingPage() {
           {/* Column 1: Raahat Hospital Info */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
+              <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-700 shadow-sm flex-shrink-0 bg-white">
+                <Image 
+                  src={raahatMedicalLogo} 
+                  alt="Raahat Hospital Logo" 
+                  fill 
+                  className="object-contain p-1"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
               <div>
                 <div className="text-xl font-black text-white tracking-tight leading-none font-outfit">
                   Raahat Hospital
@@ -1254,6 +1377,7 @@ export default function HospitalLandingPage() {
             <ul className="space-y-2 text-sm">
               <li><a href="#home" className="hover:text-white transition">Home</a></li>
               <li><a href="#about" className="hover:text-white transition">About Us</a></li>
+              <li><a href="#notices" className="hover:text-white transition">Notice Board</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Departments</a></li>
               <li><a href="#doctors" className="hover:text-white transition">Doctors</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Services</a></li>
