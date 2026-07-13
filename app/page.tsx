@@ -5,10 +5,8 @@ import { RaahatLogo } from './components/RaahatLogo';
 import Image from 'next/image';
 import hospitalBuildingExterior from '../src/assets/images/hospital_building_exterior_1783836010507.jpg';
 import raahatHospitalBuilding from '../src/assets/images/hospital_facade_no_hindi_1783870065397.jpg';
-import medicalWallpaperBackground from '../src/assets/images/medical_wallpaper_background_1783836025739.jpg';
 import realHospitalLobby from '../src/assets/images/real_hospital_lobby_1783866042243.jpg';
-import hospitalOwnerAward from '../src/assets/images/hospital_owner_award_1783917418457.jpg';
-import raahatMedicalLogo from '../src/assets/images/raahat_medical_logo_1783917719996.jpg';
+import healthcareExcellenceAward from '../src/assets/images/healthcare_excellence_award_1783931161840.jpg';
 import { 
   Heart, 
   Stethoscope, 
@@ -532,21 +530,12 @@ export default function HospitalLandingPage() {
   return (
     <div className="min-h-screen bg-slate-50/50 font-sans text-slate-900 overflow-x-hidden selection:bg-blue-600 selection:text-white">
       
-      {/* PUBLIC ANNOUNCEMENTS BANNER */}
-      <PublicNotices />
-
       {/* HEADER SECTION */}
       <header className="px-6 py-4 border-b bg-white/90 backdrop-blur-md sticky top-0 z-40 transition-all shadow-sm">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-100 shadow-sm flex-shrink-0 bg-white">
-              <Image 
-                src={raahatMedicalLogo} 
-                alt="Raahat Hospital Logo" 
-                fill 
-                className="object-contain p-1"
-                referrerPolicy="no-referrer"
-              />
+          <div className="flex items-center gap-3 group">
+            <div className="flex-shrink-0">
+              <RaahatLogo className="w-12 h-12 bg-white rounded-xl border border-slate-100 p-1 shadow-sm group-hover:scale-105 transition-transform duration-300" size={48} />
             </div>
             <div>
               <div className="text-xl font-black text-slate-900 tracking-tight leading-none flex items-center gap-1.5 font-outfit">
@@ -705,12 +694,12 @@ export default function HospitalLandingPage() {
             {/* STATS LISTED */}
             <div className="grid grid-cols-3 gap-4 pt-8 border-t border-white/10 w-full text-left max-w-md">
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">35+</h4>
-                <p className="text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-wider mt-1">35+ YEARS OF TRUST</p>
+                <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">4+</h4>
+                <p className="text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-wider mt-1">4+ YEARS OF TRUST</p>
               </div>
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">10</h4>
-                <p className="text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-wider mt-1">10 SPECIALTIES</p>
+                <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">30+</h4>
+                <p className="text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-wider mt-1">30+ SPECIALTIES</p>
               </div>
               <div>
                 <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">12+</h4>
@@ -720,6 +709,13 @@ export default function HospitalLandingPage() {
           </div>
         </div>
       </section>
+
+      {/* PUBLIC NOTICES / BULLETINS BOARD */}
+      <div className="bg-slate-50 border-y border-slate-100 py-6 px-6">
+        <div className="max-w-7xl mx-auto">
+          <PublicNotices />
+        </div>
+      </div>
 
       {/* SPECIALTIES SECTION */}
       <section id="specialties" className="px-6 py-20 bg-white">
@@ -868,8 +864,8 @@ export default function HospitalLandingPage() {
               <div className="lg:col-span-5 order-2 lg:order-1">
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/3] w-full group">
                   <Image 
-                    src={hospitalOwnerAward} 
-                    alt="Dr. A. K. Khan receiving the Healthcare Excellence and Lifetime Achievement Award"
+                    src={healthcareExcellenceAward} 
+                    alt="Healthcare Excellence and Leadership Award Trophy"
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     placeholder="blur"
@@ -1341,15 +1337,9 @@ export default function HospitalLandingPage() {
           
           {/* Column 1: Raahat Hospital Info */}
           <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-700 shadow-sm flex-shrink-0 bg-white">
-                <Image 
-                  src={raahatMedicalLogo} 
-                  alt="Raahat Hospital Logo" 
-                  fill 
-                  className="object-contain p-1"
-                  referrerPolicy="no-referrer"
-                />
+            <div className="flex items-center gap-3 group">
+              <div className="flex-shrink-0">
+                <RaahatLogo className="w-12 h-12 bg-white rounded-xl border border-slate-700 p-1 shadow-sm group-hover:scale-105 transition-transform duration-300" size={48} />
               </div>
               <div>
                 <div className="text-xl font-black text-white tracking-tight leading-none font-outfit">
@@ -1398,15 +1388,21 @@ export default function HospitalLandingPage() {
             <h5 className="font-bold text-white mb-4 uppercase tracking-wider text-xs">Contact</h5>
             <div className="space-y-3 text-sm">
               <p className="text-slate-300 font-semibold">Raahat Hospital, India</p>
-              <p className="text-slate-300 font-semibold">+91 00000 00000</p>
-              <p className="text-slate-300 font-semibold">info@raahathospital.com</p>
+              <p className="text-slate-300 font-semibold">+91 86383 38913</p>
+              <p className="text-slate-300 font-semibold">raahathosp2022@gmail.com</p>
               <p className="text-slate-400 text-xs">24 x 7 Emergency • OPD: 9:00 AM – 8:00 PM</p>
             </div>
           </div>
         </div>
 
         <div className="max-w-7xl mx-auto pt-12 mt-12 border-t border-slate-800 text-center text-xs text-slate-500 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p>© 2026 Raahat Hospital. All rights reserved.</p>
+          <div className="flex flex-col md:flex-row items-center gap-2 md:gap-4 text-center md:text-left">
+            <p>© 2026 Raahat Hospital. All rights reserved.</p>
+            <span className="hidden md:inline text-slate-700">|</span>
+            <p className="text-slate-500">
+              Powered by <span className="text-slate-400 font-medium">The next vision</span>
+            </p>
+          </div>
           <div className="flex gap-6">
             <a href="#" className="hover:text-slate-300 transition">Privacy Policy</a>
             <a href="#" className="hover:text-slate-300 transition">Terms of Care</a>
