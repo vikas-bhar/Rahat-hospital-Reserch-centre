@@ -533,17 +533,9 @@ export default function HospitalLandingPage() {
       {/* HEADER SECTION */}
       <header className="px-6 py-4 border-b bg-white/90 backdrop-blur-md sticky top-0 z-40 transition-all shadow-sm">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-          <div className="flex items-center gap-3 group">
-            <div className="flex-shrink-0">
-              <RaahatLogo className="w-12 h-12 bg-white rounded-xl border border-slate-100 p-1 shadow-sm group-hover:scale-105 transition-transform duration-300" size={48} />
-            </div>
-            <div>
-              <div className="text-xl font-black text-slate-900 tracking-tight leading-none flex items-center gap-1.5 font-outfit">
-                RAAHAT <span className="text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded-full uppercase tracking-wider">Care 4 Cure</span>
-              </div>
-              <div className="text-[10px] text-slate-500 tracking-[0.25em] font-extrabold uppercase mt-0.5">HOSPITAL</div>
-            </div>
-          </div>
+          <a href="/" className="flex items-center cursor-pointer select-none" title="Raahat Hospital Home">
+            <RaahatLogo className="h-[55px] w-[55px] md:h-[70px] md:w-[70px] transition-transform duration-300 hover:scale-105" />
+          </a>
 
           {/* Desktop Links */}
           <nav className="hidden lg:flex items-center gap-8 font-semibold text-sm">
