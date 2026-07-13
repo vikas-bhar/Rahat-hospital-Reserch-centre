@@ -221,6 +221,66 @@ const doctors = [
   }
 ];
 
+// Team Gallery Images
+const teamGalleryImages = [
+  {
+    title: 'Multi-Disciplinary Medical Case Review',
+    role: 'Medical Board & Consultants',
+    category: 'Clinical',
+    url: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&h=450&q=80',
+    desc: 'Dr. Ariful Hoque and team reviewing complex patient diagnostic files.'
+  },
+  {
+    title: 'Neonatal & Pediatrics Ward rounds',
+    role: 'Pediatric Care Team',
+    category: 'Nursing',
+    url: 'https://images.unsplash.com/photo-1502740479091-635887520276?auto=format&fit=crop&w=600&h=450&q=80',
+    desc: 'Our specialized neonatal care nurses monitoring vitals of a newborn.'
+  },
+  {
+    title: 'Post-Operative Rehabilitation',
+    role: 'Physiotherapy & Rehab Unit',
+    category: 'Clinical',
+    url: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=600&h=450&q=80',
+    desc: 'Therapists guiding patients through post-surgical orthopedics rehabilitation.'
+  },
+  {
+    title: 'Pathology & Diagnostics Laboratory',
+    role: 'Advanced Pathology Lab',
+    category: 'Diagnostics',
+    url: 'https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=600&h=450&q=80',
+    desc: 'Radiology and pathology technicians processing high-accuracy diagnostic labs.'
+  },
+  {
+    title: 'Surgical Instrument Calibration',
+    role: 'Operation Theatre Staff',
+    category: 'Diagnostics',
+    url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=600&h=450&q=80',
+    desc: 'Pre-surgery preparation in our sterile, high-end laparoscopy theatre.'
+  },
+  {
+    title: '24/7 Golden Hour Triage Response',
+    role: 'Emergency & Ambulance Desk',
+    category: 'Emergency',
+    url: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=600&h=450&q=80',
+    desc: 'Paramedic dispatch team during emergency rapid mobilization rounds.'
+  },
+  {
+    title: 'Compassionate Inpatient Nursing',
+    role: 'General Ward Staff',
+    category: 'Nursing',
+    url: 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=600&h=450&q=80',
+    desc: 'Nurses conducting bedside checks to provide warm, comfortable healing support.'
+  },
+  {
+    title: 'Continuous Medical Education Program',
+    role: 'Clinical Research Unit',
+    category: 'Clinical',
+    url: 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=600&h=450&q=80',
+    desc: 'Our staff participating in monthly continuous education & quality seminars.'
+  }
+];
+
 // Ten reasons families trust Raahat Hospital
 const trustReasons = [
   {
@@ -461,6 +521,7 @@ export default function HospitalLandingPage() {
   const [selectedDepartment, setSelectedDepartment] = useState<string>('All');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const [selectedTeamCategory, setSelectedTeamCategory] = useState<string>('All');
 
   // Form States
   const [formData, setFormData] = useState({
@@ -533,8 +594,16 @@ export default function HospitalLandingPage() {
       {/* HEADER SECTION */}
       <header className="px-6 py-4 border-b bg-white/90 backdrop-blur-md sticky top-0 z-40 transition-all shadow-sm">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-          <a href="/" className="flex items-center cursor-pointer select-none" title="Raahat Hospital Home">
-            <RaahatLogo className="h-[55px] w-[55px] md:h-[70px] md:w-[70px] transition-transform duration-300 hover:scale-105" />
+          <a href="/" className="flex items-center gap-3.5 cursor-pointer select-none group" title="Raahat Hospital Home">
+            <RaahatLogo className="h-[55px] w-[55px] md:h-[65px] md:w-[65px] transition-transform duration-300 group-hover:scale-105" />
+            <div className="flex flex-col">
+              <span className="font-black text-[#0B4DA2] tracking-tight text-lg md:text-2xl font-outfit leading-none">
+                Raahat Hospital
+              </span>
+              <span className="font-bold text-[#1DB554] text-[10px] md:text-xs tracking-wider uppercase mt-1 font-sans">
+                &amp; Research Center
+              </span>
+            </div>
           </a>
 
           {/* Desktop Links */}
@@ -543,6 +612,7 @@ export default function HospitalLandingPage() {
             <a href="#about" className="text-slate-600 hover:text-blue-600 transition">About Us</a>
             <a href="#specialties" className="text-slate-600 hover:text-blue-600 transition">Departments</a>
             <a href="#doctors" className="text-slate-600 hover:text-blue-600 transition">Doctors</a>
+            <a href="#team-gallery" className="text-slate-600 hover:text-blue-600 transition">Team Gallery</a>
             <a href="#services" className="text-slate-600 hover:text-blue-600 transition">Services</a>
             <a href="#contact" className="text-slate-600 hover:text-blue-600 transition">Contact</a>
             <button 
@@ -587,6 +657,7 @@ export default function HospitalLandingPage() {
               <a href="#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">About Us</a>
               <a href="#specialties" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Departments</a>
               <a href="#doctors" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Doctors</a>
+              <a href="#team-gallery" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Team Gallery</a>
               <a href="#services" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Services</a>
               <a href="#contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Contact</a>
               <button 
@@ -1198,6 +1269,102 @@ export default function HospitalLandingPage() {
 
 
 
+      {/* RAAHAT HEALTHCARE HEROES & TEAM GALLERY */}
+      <section id="team-gallery" className="px-6 py-24 bg-gradient-to-b from-slate-50 to-white relative border-b border-slate-150">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(29,181,84,0.03),transparent)] pointer-events-none"></div>
+        <div className="max-w-7xl mx-auto relative z-10">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="inline-block bg-emerald-50 text-emerald-700 border border-emerald-100 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+              Team Gallery
+            </span>
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit tracking-tight">
+              Our Healthcare Heroes in Action
+            </h2>
+            <p className="text-base text-slate-600 mt-4 leading-relaxed font-sans">
+              Experience the dedication, clinical teamwork, and patient-first commitment that defines daily life at Raahat Hospital.
+            </p>
+          </div>
+
+          {/* TEAM GALLERY CATEGORY CAPSULES */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
+            {[
+              { id: 'All', label: 'All Moments' },
+              { id: 'Clinical', label: 'Clinical & Case Reviews' },
+              { id: 'Nursing', label: 'Nursing & Patient Ward' },
+              { id: 'Diagnostics', label: 'Diagnostics & Lab' },
+              { id: 'Emergency', label: 'Emergency Mobilization' }
+            ].map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedTeamCategory(cat.id)}
+                className={`px-5 py-2.5 rounded-full text-xs font-bold cursor-pointer transition-all duration-200 border ${
+                  selectedTeamCategory === cat.id
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100'
+                    : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {/* TEAM GALLERY CARDS GRID */}
+          <motion.div 
+            layout 
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          >
+            <AnimatePresence mode="popLayout">
+              {teamGalleryImages
+                .filter(img => selectedTeamCategory === 'All' || img.category === selectedTeamCategory)
+                .map((img) => (
+                  <motion.div
+                    layout
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.3 }}
+                    key={img.title}
+                    className="group relative rounded-3xl overflow-hidden h-80 bg-slate-900 border border-slate-150 shadow-sm hover:shadow-xl hover:border-blue-500/20 transition-all duration-300 flex flex-col justify-end"
+                  >
+                    <Image 
+                      src={img.url}
+                      alt={img.desc}
+                      fill
+                      className="object-cover transition-transform duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-90"
+                      referrerPolicy="no-referrer"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent transition-opacity duration-300"></div>
+                    
+                    {/* Role badge */}
+                    <div className="absolute top-4 left-4 z-10">
+                      <span className="bg-blue-600/90 text-white backdrop-blur-sm text-[9px] font-black tracking-wider uppercase px-2.5 py-1 rounded-full">
+                        {img.role}
+                      </span>
+                    </div>
+
+                    {/* Image details */}
+                    <div className="p-6 relative z-10 transform translate-y-3 group-hover:translate-y-0 transition-transform duration-300">
+                      <span className="text-[10px] text-emerald-400 font-extrabold uppercase tracking-widest block mb-1">
+                        {img.category} Unit
+                      </span>
+                      <h4 className="text-base font-bold text-white font-sans leading-snug">
+                        {img.title}
+                      </h4>
+                      <p className="text-xs text-slate-300 mt-2 line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 leading-relaxed font-sans">
+                        {img.desc}
+                      </p>
+                    </div>
+                  </motion.div>
+                ))}
+            </AnimatePresence>
+          </motion.div>
+
+        </div>
+      </section>
+
+
+
       {/* FREQUENTLY ASKED QUESTIONS */}
       <section id="faqs" className="px-6 py-24 bg-white border-b">
         <div className="max-w-4xl mx-auto">
@@ -1305,8 +1472,8 @@ export default function HospitalLandingPage() {
             </div>
             <div>
               <h5 className="font-extrabold text-slate-900">Patient Helpline</h5>
-              <p className="text-sm text-slate-600 mt-1">Direct Booking: +91 94350 48892</p>
-              <p className="text-xs text-slate-500 mt-0.5">Emergency Trauma Line: +91 88110 93425</p>
+              <p className="text-sm text-slate-600 mt-1">Direct Helpline: +91 86383 38913</p>
+              <p className="text-xs text-slate-500 mt-0.5">Emergency Trauma support available 24/7</p>
             </div>
           </div>
 
@@ -1337,8 +1504,8 @@ export default function HospitalLandingPage() {
                 <div className="text-xl font-black text-white tracking-tight leading-none font-outfit">
                   Raahat Hospital
                 </div>
-                <div className="text-[10px] text-teal-400 tracking-widest font-extrabold uppercase mt-0.5">
-                  CARE 4 CURE
+                <div className="text-[10px] text-teal-400 tracking-widest font-extrabold uppercase mt-1 font-sans">
+                  &amp; Research Center
                 </div>
               </div>
             </div>
@@ -1355,6 +1522,7 @@ export default function HospitalLandingPage() {
               <li><a href="#about" className="hover:text-white transition">About Us</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Departments</a></li>
               <li><a href="#doctors" className="hover:text-white transition">Doctors</a></li>
+              <li><a href="#team-gallery" className="hover:text-white transition">Team Gallery</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Services</a></li>
               <li><button onClick={() => setIsAppointmentModalOpen(true)} className="hover:text-white text-left transition">Book Appointment</button></li>
               <li><a href="#contact" className="hover:text-white transition">Contact</a></li>
@@ -1679,16 +1847,10 @@ export default function HospitalLandingPage() {
                     </p>
                     <div className="space-y-2">
                       <a 
-                        href="tel:+919435048892" 
+                        href="tel:+918638338913" 
                         className="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-center py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow"
                       >
-                        <Phone className="w-4 h-4 fill-current text-white" /> Dial Helpline: +91 94350 48892
-                      </a>
-                      <a 
-                        href="tel:+918811093425" 
-                        className="w-full bg-white hover:bg-slate-50 border border-rose-200 text-rose-600 font-bold text-center py-3 rounded-xl flex items-center justify-center gap-2 text-xs transition"
-                      >
-                        Ambulance Dispatch Desk: +91 88110 93425
+                        <Phone className="w-4 h-4 fill-current text-white" /> Dial Helpline: +91 86383 38913
                       </a>
                     </div>
                   </div>
