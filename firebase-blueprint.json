@@ -9,12 +9,25 @@
         "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
       },
       "required": ["content", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Settings for the site",
+      "type": "object",
+      "properties": {
+        "logoUrl": { "type": "string", "description": "URL of the logo" }
+      },
+      "required": ["logoUrl"]
     }
   },
   "firestore": {
     "/notices/{noticeId}": {
       "schema": { "$ref": "#/entities/Notice" },
       "description": "Public notices"
+    },
+    "/site_settings/logo": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Site logo settings"
     }
   }
 }

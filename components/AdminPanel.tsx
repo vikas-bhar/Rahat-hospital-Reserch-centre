@@ -15,7 +15,7 @@ interface AdminPanelProps {
 }
 
 export default function AdminPanel({ onClose }: AdminPanelProps) {
-  const [activeTab, setActiveTab] = useState<'appointments' | 'gallery' | 'notices'>('appointments');
+  const [activeTab, setActiveTab] = useState<'appointments' | 'gallery' | 'notices' | 'settings'>('appointments');
   const [notice, setNotice] = useState('');
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticePriority, setNoticePriority] = useState('General');
@@ -46,6 +46,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [existingTeamImages, setExistingTeamImages] = useState<any[]>([]);
   const [existingNotices, setExistingNotices] = useState<any[]>([]);
   const [existingAppointments, setExistingAppointments] = useState<any[]>([]);
+  const [siteSettings, setSiteSettings] = useState<any>(null);
+  const [logoUrlInput, setLogoUrlInput] = useState('');
 
   // Individual loading state for confirming/cancelling appointments
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
@@ -245,6 +247,13 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       console.warn("Firestore appointments subscription failed. Using local appointments.", error);
       setExistingAppointments(getLocalAppointments());
     });
+    
+    // Fetch site settings
+    const unsubscribeSettings = onSnapshot(doc(db, 'site_settings', 'logo'), (docSnapshot) => {
+      if (docSnapshot.exists()) {
+        setSiteSettings(docSnapshot.data());
+      }
+    });
 
     // Sync state on local updates (dispatched from admin forms or other triggers)
     const handleLocalUpdate = () => {
@@ -264,12 +273,58 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       unsubscribeTeamImages();
       unsubscribeNotices();
       unsubscribeAppointments();
+      unsubscribeSettings();
       window.removeEventListener('raahat_images_updated', handleLocalUpdate);
       window.removeEventListener('raahat_team_images_updated', handleLocalUpdate);
       window.removeEventListener('raahat_notices_updated', handleLocalUpdate);
       window.removeEventListener('raahat_appointments_updated', handleLocalUpdate);
     };
   }, []);
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      if (!file.type.startsWith('image/')) {
+        setErrorMessage('Unsupported file format. Please select a valid image file.');
+        return;
+      }
+      try {
+        setLoading(true);
+        const compressed = await compressImage(file);
+        
+        await updateDoc(doc(db, 'site_settings', 'logo'), {
+          logoUrl: compressed
+        });
+        
+        setSuccessMessage('Logo updated successfully!');
+        setTimeout(() => setSuccessMessage(''), 3000);
+      } catch (err: any) {
+        setErrorMessage(err.message || 'Error updating logo.');
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleLogoUrlUpdate = async () => {
+    if (!logoUrlInput) {
+        setErrorMessage('Please enter a valid URL.');
+        return;
+    }
+    try {
+        setLoading(true);
+        await updateDoc(doc(db, 'site_settings', 'logo'), {
+            logoUrl: logoUrlInput
+        });
+        setSuccessMessage('Logo updated successfully!');
+        setLogoUrlInput('');
+        setTimeout(() => setSuccessMessage(''), 3000);
+    } catch (err: any) {
+        setErrorMessage(err.message || 'Error updating logo.');
+    } finally {
+        setLoading(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -703,6 +758,17 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         >
           <FileText className="w-4 h-4 text-indigo-500" />
           <span>Public Notices</span>
+        </button>
+        <button
+          onClick={() => { setActiveTab('settings'); setErrorMessage(''); setSuccessMessage(''); }}
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'settings'
+              ? 'border-blue-600 text-blue-600 font-black'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <span className="w-4 h-4 text-slate-500">⚙️</span>
+          <span>Site Settings</span>
         </button>
       </div>
 
@@ -1235,6 +1301,53 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
               )}
             </div>
 
+          </div>
+        )}
+
+        {activeTab === 'settings' && (
+          <div className="space-y-6">
+            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+              <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                <span className="text-sm">⚙️</span>
+                <span>Update Site Logo</span>
+              </div>
+              
+              <div className="space-y-2">
+                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Current Logo</label>
+                 <div className="flex items-center gap-4">
+                     {siteSettings?.logoUrl ? (
+                         <img src={siteSettings.logoUrl} alt="Logo" className="w-16 h-16 object-contain border border-slate-200 rounded-xl" />
+                     ) : (
+                         <div className="w-16 h-16 bg-slate-100 flex items-center justify-center rounded-xl text-xs text-slate-400">No Logo</div>
+                     )}
+                 </div>
+              </div>
+
+              <div className="space-y-2">
+                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Upload New Logo (Image File)</label>
+                 <input type="file" onChange={handleLogoUpload} className="w-full text-xs" />
+              </div>
+
+              <div className="space-y-2">
+                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Or Enter Logo URL</label>
+                 <div className="flex gap-2">
+                    <input 
+                        type="url" 
+                        value={logoUrlInput} 
+                        onChange={(e) => setLogoUrlInput(e.target.value)}
+                        placeholder="https://example.com/logo.png"
+                        className="w-full text-xs p-2 border border-slate-200 rounded-lg"
+                    />
+                    <button 
+                        onClick={handleLogoUrlUpdate}
+                        disabled={loading}
+                        className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                    >
+                        {loading ? 'Updating...' : 'Update'}
+                    </button>
+                 </div>
+              </div>
+            </div>
           </div>
         )}
 
