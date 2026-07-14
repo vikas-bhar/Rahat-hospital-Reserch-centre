@@ -23,7 +23,7 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
     return () => unsub();
   }, []);
 
-  const src = logoUrl || "/logo.svg";
+  const src = logoUrl || "https://i.ibb.co/0VjzQJJv/Whats-App-Image-2026-07-12-at-23-44-59.jpg";
 
   return (
     <img 

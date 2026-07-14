@@ -7,7 +7,7 @@ import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebas
 import { 
   Lock, Mail, LogOut, PlusCircle, Image as ImageIcon, FileText, CheckCircle2, 
   AlertCircle, Loader2, Upload, X, FileImage, Link, Trash2, Calendar, Check, 
-  XCircle, Clock, User, Phone, CheckCircle, Briefcase, ChevronRight
+  XCircle, Clock, User, Phone, CheckCircle, Briefcase, ChevronRight, Stethoscope
 } from 'lucide-react';
 
 interface AdminPanelProps {
@@ -15,7 +15,7 @@ interface AdminPanelProps {
 }
 
 export default function AdminPanel({ onClose }: AdminPanelProps) {
-  const [activeTab, setActiveTab] = useState<'appointments' | 'gallery' | 'notices' | 'settings'>('appointments');
+  const [activeTab, setActiveTab] = useState<'appointments' | 'gallery' | 'notices' | 'settings' | 'doctors'>('appointments');
   const [notice, setNotice] = useState('');
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticePriority, setNoticePriority] = useState('General');
@@ -48,6 +48,20 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [existingAppointments, setExistingAppointments] = useState<any[]>([]);
   const [siteSettings, setSiteSettings] = useState<any>(null);
   const [logoUrlInput, setLogoUrlInput] = useState('');
+
+  // Doctor management states
+  const [existingDoctors, setExistingDoctors] = useState<any[]>([]);
+  const [doctorName, setDoctorName] = useState('');
+  const [doctorSpecialty, setDoctorSpecialty] = useState('');
+  const [doctorDetails, setDoctorDetails] = useState('');
+  const [doctorAvatar, setDoctorAvatar] = useState('');
+  const [doctorBio, setDoctorBio] = useState('');
+  const [doctorEducation, setDoctorEducation] = useState('');
+  const [doctorExperience, setDoctorExperience] = useState('');
+  const [doctorReviews, setDoctorReviews] = useState('99% Patient Satisfaction');
+  const [doctorTimings, setDoctorTimings] = useState('Monday to Saturday');
+  const [editingDoctorId, setEditingDoctorId] = useState<string | null>(null);
+  const [doctorFileLoading, setDoctorFileLoading] = useState(false);
 
   // Individual loading state for confirming/cancelling appointments
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
@@ -255,6 +269,15 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       }
     });
 
+    // Listen to Firestore doctors
+    const qDoctors = query(collection(db, 'doctors'), orderBy('createdAt', 'asc'));
+    const unsubscribeDoctors = onSnapshot(qDoctors, (snapshot) => {
+      const fetchedDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setExistingDoctors(fetchedDocs);
+    }, (error) => {
+      console.warn("Firestore doctors subscription failed in AdminPanel.", error);
+    });
+
     // Sync state on local updates (dispatched from admin forms or other triggers)
     const handleLocalUpdate = () => {
       setExistingImages(getLocalImages());
@@ -274,6 +297,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       unsubscribeNotices();
       unsubscribeAppointments();
       unsubscribeSettings();
+      unsubscribeDoctors();
       window.removeEventListener('raahat_images_updated', handleLocalUpdate);
       window.removeEventListener('raahat_team_images_updated', handleLocalUpdate);
       window.removeEventListener('raahat_notices_updated', handleLocalUpdate);
@@ -324,6 +348,120 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     } finally {
         setLoading(false);
     }
+  };
+
+  const handleDoctorAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      if (!file.type.startsWith('image/')) {
+        setErrorMessage('Unsupported file format. Please select a valid image file.');
+        return;
+      }
+      try {
+        setDoctorFileLoading(true);
+        setErrorMessage('');
+        const compressed = await compressImage(file);
+        setDoctorAvatar(compressed);
+        setSuccessMessage('Doctor image loaded & compressed successfully!');
+        setTimeout(() => setSuccessMessage(''), 3000);
+      } catch (err: any) {
+        setErrorMessage(err.message || 'Error loading doctor image.');
+      } finally {
+        setDoctorFileLoading(false);
+      }
+    }
+  };
+
+  const handleSaveDoctor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!doctorName || !doctorSpecialty || !doctorDetails) {
+      setErrorMessage('Please fill in at least Doctor Name, Specialty, and Qualification/Details.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setErrorMessage('');
+      const docData = {
+        name: doctorName,
+        specialty: doctorSpecialty,
+        details: doctorDetails,
+        avatar: doctorAvatar || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80',
+        bio: doctorBio,
+        education: doctorEducation,
+        experience: doctorExperience,
+        reviews: doctorReviews || '99% Patient Satisfaction',
+        timings: doctorTimings || 'Monday to Saturday',
+        createdAt: new Date().toISOString()
+      };
+
+      if (editingDoctorId) {
+        await updateDoc(doc(db, 'doctors', editingDoctorId), docData);
+        setSuccessMessage('Doctor info updated successfully!');
+      } else {
+        await addDoc(collection(db, 'doctors'), docData);
+        setSuccessMessage('New doctor added successfully!');
+      }
+
+      setDoctorName('');
+      setDoctorSpecialty('');
+      setDoctorDetails('');
+      setDoctorAvatar('');
+      setDoctorBio('');
+      setDoctorEducation('');
+      setDoctorExperience('');
+      setDoctorReviews('99% Patient Satisfaction');
+      setDoctorTimings('Monday to Saturday');
+      setEditingDoctorId(null);
+      setTimeout(() => setSuccessMessage(''), 3000);
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Error saving doctor info.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEditDoctor = (docItem: any) => {
+    setEditingDoctorId(docItem.id);
+    setDoctorName(docItem.name || '');
+    setDoctorSpecialty(docItem.specialty || '');
+    setDoctorDetails(docItem.details || '');
+    setDoctorAvatar(docItem.avatar || '');
+    setDoctorBio(docItem.bio || '');
+    setDoctorEducation(docItem.education || '');
+    setDoctorExperience(docItem.experience || '');
+    setDoctorReviews(docItem.reviews || '99% Patient Satisfaction');
+    setDoctorTimings(docItem.timings || 'Monday to Saturday');
+    setErrorMessage('');
+    setSuccessMessage('');
+  };
+
+  const handleDeleteDoctor = async (doctorId: string) => {
+    if (!window.confirm('Are you sure you want to remove this doctor profile?')) return;
+    try {
+      setLoading(true);
+      setErrorMessage('');
+      await deleteDoc(doc(db, 'doctors', doctorId));
+      setSuccessMessage('Doctor profile removed successfully!');
+      setTimeout(() => setSuccessMessage(''), 3000);
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Error removing doctor profile.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancelDoctorEdit = () => {
+    setEditingDoctorId(null);
+    setDoctorName('');
+    setDoctorSpecialty('');
+    setDoctorDetails('');
+    setDoctorAvatar('');
+    setDoctorBio('');
+    setDoctorEducation('');
+    setDoctorExperience('');
+    setDoctorReviews('99% Patient Satisfaction');
+    setDoctorTimings('Monday to Saturday');
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -769,6 +907,17 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         >
           <span className="w-4 h-4 text-slate-500">⚙️</span>
           <span>Site Settings</span>
+        </button>
+        <button
+          onClick={() => { setActiveTab('doctors'); setErrorMessage(''); setSuccessMessage(''); }}
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'doctors'
+              ? 'border-indigo-600 text-indigo-600 font-black'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Stethoscope className="w-4 h-4 text-indigo-500" />
+          <span>Manage Doctors</span>
         </button>
       </div>
 
@@ -1347,6 +1496,223 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                     </button>
                  </div>
               </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'doctors' && (
+          <div className="space-y-6">
+            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                  <Stethoscope className="w-4 h-4 text-indigo-600" />
+                  <span>{editingDoctorId ? 'Edit Doctor Profile' : 'Add New Consultant'}</span>
+                </div>
+                {editingDoctorId && (
+                  <button 
+                    onClick={handleCancelDoctorEdit}
+                    className="text-xs text-rose-600 hover:underline font-bold"
+                  >
+                    Cancel Editing
+                  </button>
+                )}
+              </div>
+
+              <form onSubmit={handleSaveDoctor} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Doctor Name</label>
+                    <input 
+                      type="text"
+                      required
+                      value={doctorName}
+                      onChange={(e) => setDoctorName(e.target.value)}
+                      placeholder="Dr. Rajesh Kumar"
+                      className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Specialty / Department</label>
+                    <select
+                      required
+                      value={doctorSpecialty}
+                      onChange={(e) => setDoctorSpecialty(e.target.value)}
+                      className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    >
+                      <option value="">-- Select Specialty --</option>
+                      <option value="Medical Department">Medical Department</option>
+                      <option value="Orthopedics">Orthopedics</option>
+                      <option value="General & Endo-Laparoscopic Surgery">General & Endo-Laparoscopic Surgery</option>
+                      <option value="Pediatrics & Neonatology">Pediatrics & Neonatology</option>
+                      <option value="Dermatology">Dermatology</option>
+                      <option value="Gynecology & Obstetrics">Gynecology & Obstetrics</option>
+                      <option value="Urology">Urology</option>
+                      <option value="Ophthalmology">Ophthalmology</option>
+                      <option value="Internal Medicine">Internal Medicine</option>
+                      <option value="Urogynecology">Urogynecology</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Qualifications & Short Bio (Details)</label>
+                  <input 
+                    type="text"
+                    required
+                    value={doctorDetails}
+                    onChange={(e) => setDoctorDetails(e.target.value)}
+                    placeholder="MBBS, MD (Medicine) | Senior Consultant Physician · 12+ Years Exp."
+                    className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">OPD Timings / Availability</label>
+                    <input 
+                      type="text"
+                      value={doctorTimings}
+                      onChange={(e) => setDoctorTimings(e.target.value)}
+                      placeholder="e.g. Mon to Sat (10:00 AM - 4:00 PM)"
+                      className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Patient Approval Rate</label>
+                    <input 
+                      type="text"
+                      value={doctorReviews}
+                      onChange={(e) => setDoctorReviews(e.target.value)}
+                      placeholder="e.g. 98% Patient Satisfaction (500+ reviews)"
+                      className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-1 md:col-span-2">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Profile Photo (Uploader / URL)</label>
+                    <div className="flex gap-2 items-center">
+                      <input 
+                        type="file"
+                        accept="image/*"
+                        onChange={handleDoctorAvatarUpload}
+                        className="text-xs max-w-[150px]"
+                      />
+                      <span className="text-[10px] font-bold text-slate-400">OR</span>
+                      <input 
+                        type="url"
+                        value={doctorAvatar}
+                        onChange={(e) => setDoctorAvatar(e.target.value)}
+                        placeholder="https://example.com/photo.jpg"
+                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none"
+                      />
+                    </div>
+                    {doctorFileLoading && <div className="text-[10px] text-indigo-600 animate-pulse font-bold mt-1">Compressing image...</div>}
+                  </div>
+
+                  <div className="flex flex-col items-center justify-center p-2 border border-slate-200 rounded-xl bg-white h-20 w-20 self-end mx-auto md:mx-0">
+                    {doctorAvatar ? (
+                      <img src={doctorAvatar} alt="Doctor preview" className="w-full h-full object-cover rounded-lg" />
+                    ) : (
+                      <span className="text-[9px] text-slate-400 text-center font-bold">No Photo</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Long Biography (Optional)</label>
+                  <textarea 
+                    value={doctorBio}
+                    onChange={(e) => setDoctorBio(e.target.value)}
+                    placeholder="Provide a comprehensive profile overview..."
+                    rows={2}
+                    className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Education History (Optional)</label>
+                    <input 
+                      type="text"
+                      value={doctorEducation}
+                      onChange={(e) => setDoctorEducation(e.target.value)}
+                      placeholder="e.g. AIIMS New Delhi, MD Internal Medicine"
+                      className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Experience Details (Optional)</label>
+                    <input 
+                      type="text"
+                      value={doctorExperience}
+                      onChange={(e) => setDoctorExperience(e.target.value)}
+                      placeholder="e.g. Formerly Senior Resident at Safdarjung Hospital"
+                      className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || doctorFileLoading}
+                  className="w-full py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 disabled:opacity-50 flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer"
+                >
+                  {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : editingDoctorId ? 'Update Doctor Profile' : 'Add Doctor to Roster'}
+                </button>
+              </form>
+            </div>
+
+            {/* Doctors List */}
+            <div className="space-y-3">
+              <div className="text-xs font-bold text-slate-700 uppercase tracking-wider">Active Consultants ({existingDoctors.length})</div>
+              {existingDoctors.length === 0 ? (
+                <div className="text-center p-6 bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-xs text-slate-500 font-medium">
+                  No doctors found in the database. Go to the public website page or add your first doctor above to automatically seed the list!
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 max-h-[350px] overflow-y-auto pr-1">
+                  {existingDoctors.map((docItem) => (
+                    <div key={docItem.id} className="p-3 bg-white border border-slate-150 rounded-2xl flex items-center justify-between gap-3 shadow-sm hover:border-indigo-100 transition">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img 
+                          src={docItem.avatar} 
+                          alt={docItem.name} 
+                          className="w-12 h-12 rounded-full object-cover border border-slate-100 shrink-0"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80';
+                          }}
+                        />
+                        <div className="min-w-0">
+                          <h5 className="text-xs font-bold text-slate-800 truncate">{docItem.name}</h5>
+                          <p className="text-[10px] text-indigo-600 font-bold uppercase tracking-wider truncate">{docItem.specialty}</p>
+                          <p className="text-[10px] text-slate-500 truncate">{docItem.details}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button 
+                          onClick={() => handleEditDoctor(docItem)}
+                          className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-slate-50 rounded-lg transition text-xs font-bold"
+                          title="Edit Info"
+                        >
+                          ⚙️
+                        </button>
+                        <button 
+                          onClick={() => handleDeleteDoctor(docItem.id)}
+                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-slate-50 rounded-lg transition"
+                          title="Delete Doctor"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}

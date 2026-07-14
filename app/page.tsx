@@ -4,9 +4,10 @@ import React, { useState, useEffect } from 'react';
 import { RaahatLogo } from './components/RaahatLogo';
 import Image from 'next/image';
 import hospitalBuildingExterior from '../src/assets/images/hospital_building_exterior_1783836010507.jpg';
-import raahatHospitalBuilding from '../src/assets/images/hospital_facade_no_hindi_1783870065397.jpg';
+import raahatHospitalBuilding from '../src/assets/images/raahat_hospital_building_1784042731776.jpg';
 import realHospitalLobby from '../src/assets/images/real_hospital_lobby_1783866042243.jpg';
 import healthcareExcellenceAward from '../src/assets/images/healthcare_excellence_award_1783931161840.jpg';
+import raahatMedicalLogo from '../src/assets/images/raahat_medical_logo_1783931445903.jpg';
 import { 
   Heart, 
   Stethoscope, 
@@ -218,7 +219,39 @@ const doctors = [
     experience: '8+ Years of Specialized Practice',
     reviews: '99% Patient Satisfaction (320+ Reviews)',
     timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. S.M.A. Zakaria', 
+    specialty: 'Gynecology & Obstetrics', 
+    details: 'MBBS, MS (O&G) | Consultant Gynaecologist & Obstetrician',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. S.M.A. Zakaria is an esteemed Consultant Gynaecologist and Obstetrician, dedicated to providing complete prenatal, postnatal, and advanced maternity care.',
+    education: 'MBBS, MS (O&G)',
+    experience: '10+ Years of Comprehensive Gynaecological Practice',
+    reviews: '99% Patient Approval (480+ Reviews)',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Noushim Akram Huda', 
+    specialty: 'Urology', 
+    details: 'MBBS, MS, MCh | Consultant Urology Specialist · 12+ Years',
+    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Noushim Akram Huda is a premier Consultant Urology Specialist, treating complex kidney, urinary tract, and advanced male reproductive wellness conditions with state-of-the-art procedures.',
+    education: 'MBBS, MS, MCh (Urology)',
+    experience: '12+ Years of Advanced Surgical Practice',
+    reviews: '98% Patient Trust (520+ Reviews)',
+    timings: 'Monday to Saturday'
   }
+];
+
+// Our Dedicated Staff Gallery Images
+const staffGalleryImages = [
+  { title: 'Clinical Board & Consultants', desc: 'Dr. Ariful Hoque and team reviewing complex patient diagnostic files.', url: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&h=450&q=80' },
+  { title: 'Specialized Neonatal Care Team', desc: 'Our dedicated pediatric nurses monitoring vitals of newborns.', url: 'https://images.unsplash.com/photo-1502740479091-635887520276?auto=format&fit=crop&w=600&h=450&q=80' },
+  { title: 'Physiotherapy & Rehabilitation Unit', desc: 'Therapists guiding patients through post-surgical orthopedics rehabilitation.', url: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=600&h=450&q=80' },
+  { title: 'Pathology & Diagnostic Technicians', desc: 'Lab specialists processing high-accuracy diagnostic and blood analysis.', url: 'https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=600&h=450&q=80' },
+  { title: 'Emergency Response & Triage', desc: 'Paramedics and response staff prepared 24/7 for golden-hour dispatch.', url: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=600&h=450&q=80' },
+  { title: 'Continuous Professional Education', desc: 'Healthcare staff participating in monthly training and clinical quality seminars.', url: 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=600&h=450&q=80' }
 ];
 
 // Team Gallery Images
@@ -460,12 +493,13 @@ const faqs = [
 import AdminPanel from '../components/AdminPanel';
 import PublicNotices from '../components/PublicNotices';
 import { db } from '../lib/firebase';
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, addDoc } from 'firebase/firestore';
 
 export default function HospitalLandingPage() {
   // Dynamic Gallery Images state
   const [galleryImages, setGalleryImages] = useState<any[]>([]);
   const [dynamicTeamImages, setDynamicTeamImages] = useState<any[]>([]);
+  const [dynamicDoctors, setDynamicDoctors] = useState<any[]>([]);
 
   useEffect(() => {
     // 1. Hospital gallery
@@ -545,9 +579,38 @@ export default function HospitalLandingPage() {
     };
     window.addEventListener('raahat_team_images_updated', handleLocalTeamUpdate);
 
+    // 3. Doctors subscription and auto-seeding
+    const qDoctors = query(collection(db, 'doctors'), orderBy('createdAt', 'asc'));
+    const unsubscribeDoctors = onSnapshot(qDoctors, async (snapshot) => {
+      if (snapshot.empty) {
+        // Seed doctors collection with static doctors
+        for (let i = 0; i < doctors.length; i++) {
+          const docData = {
+            ...doctors[i],
+            createdAt: new Date(Date.now() + i * 1000).toISOString()
+          };
+          try {
+            await addDoc(collection(db, 'doctors'), docData);
+          } catch (e) {
+            console.error("Error seeding doctor:", e);
+          }
+        }
+      } else {
+        const fetchedDocs = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setDynamicDoctors(fetchedDocs);
+      }
+    }, (error) => {
+      console.warn("Firestore doctors subscription failed. Using local fallback.", error);
+      setDynamicDoctors(doctors);
+    });
+
     return () => {
       unsubscribe();
       unsubscribeTeam();
+      unsubscribeDoctors();
       window.removeEventListener('raahat_images_updated', handleLocalImagesUpdate);
       window.removeEventListener('raahat_team_images_updated', handleLocalTeamUpdate);
     };
@@ -555,7 +618,7 @@ export default function HospitalLandingPage() {
 
   // Navigation & Screen States
   const [activeTab, setActiveTab] = useState<'about' | 'mission-vision' | 'commitments' | 'values'>('about');
-  const [selectedDoctor, setSelectedDoctor] = useState<typeof doctors[0] | null>(null);
+  const [selectedDoctor, setSelectedDoctor] = useState<any | null>(null);
   const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -563,6 +626,7 @@ export default function HospitalLandingPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [selectedTeamCategory, setSelectedTeamCategory] = useState<string>('All');
+  const [activeGalleryTab, setActiveGalleryTab] = useState<'infrastructure' | 'staff'>('infrastructure');
 
   // Form States
   const [formData, setFormData] = useState({
@@ -578,6 +642,8 @@ export default function HospitalLandingPage() {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const displayDoctors = dynamicDoctors.length > 0 ? dynamicDoctors : doctors;
+
   // Handle appointment form change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -589,13 +655,13 @@ export default function HospitalLandingPage() {
       
       if (name === 'specialty') {
         // Reset doctor if it doesn't match the new specialty
-        const currentDoc = doctors.find(d => d.name === prev.doctor);
+        const currentDoc = displayDoctors.find(d => d.name === prev.doctor);
         if (currentDoc && currentDoc.specialty !== value && value !== '') {
           updated.doctor = '';
         }
       } else if (name === 'doctor') {
         // If a specific doctor is selected, auto-populate their specialty!
-        const selectedDoc = doctors.find(d => d.name === value);
+        const selectedDoc = displayDoctors.find(d => d.name === value);
         if (selectedDoc) {
           updated.specialty = selectedDoc.specialty;
         }
@@ -772,7 +838,7 @@ export default function HospitalLandingPage() {
         {/* Hospital building background wallpaper */}
         <div className="absolute inset-0 -z-10 pointer-events-none">
           <Image 
-            src={raahatHospitalBuilding} 
+            src="https://i.ibb.co/0yVNXvms/Whats-App-Image-2026-07-14-at-21-32-52.jpg" 
             alt="Raahat Hospital and Research Centre Building" 
             fill 
             className="object-cover object-center" 
@@ -1000,18 +1066,17 @@ export default function HospitalLandingPage() {
               <div className="lg:col-span-5 order-2 lg:order-1">
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/3] w-full group">
                   <Image 
-                    src={healthcareExcellenceAward} 
-                    alt="Healthcare Excellence and Leadership Award Trophy"
+                    src="https://i.ibb.co/0VjzQJJv/Whats-App-Image-2026-07-12-at-23-44-59.jpg" 
+                    alt="Raahat Hospital Official Logo"
                     fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    placeholder="blur"
+                    className="object-contain p-6 bg-white transition-transform duration-500 group-hover:scale-105"
                     referrerPolicy="no-referrer"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/10 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-slate-950/5 pointer-events-none" />
                   <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md px-5 py-3.5 rounded-2xl border border-slate-100 text-left shadow-lg">
-                    <p className="text-xs font-black text-blue-700 uppercase tracking-wider mb-0.5">Award & Recognition</p>
-                    <p className="text-sm font-bold text-slate-900 leading-tight">Healthcare Excellence & Leadership Award</p>
-                    <p className="text-[11px] text-slate-500 mt-1">Presented to Dr. A. K. Khan for outstanding contribution to affordable multi-specialty care.</p>
+                    <p className="text-xs font-black text-blue-700 uppercase tracking-wider mb-0.5">Official Emblem</p>
+                    <p className="text-sm font-bold text-slate-900 leading-tight">Raahat Hospital & Research Center</p>
+                    <p className="text-[11px] text-slate-500 mt-1">The official registered seal representing our commitment to compassionate, affordable, and high-quality multi-specialty care.</p>
                   </div>
                 </div>
               </div>
@@ -1142,39 +1207,103 @@ export default function HospitalLandingPage() {
       {/* GALLERY SECTION */}
       <section className="px-6 py-20 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-10">
             <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">GALLERY</div>
             <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit">Inside Raahat Hospital</h2>
             <p className="text-base text-slate-600 mt-4 leading-relaxed">
-              A glimpse of our facilities, care spaces, and modern infrastructure built for healing.
+              Explore our facilities, care spaces, and advanced medical infrastructure designed for superior healing.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {[
-              ...galleryImages,
-              { title: 'Hospital Exterior', desc: 'Raahat Hospital exterior view', url: 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=600&h=450&q=80' },
-              { title: 'Reception Lobby', desc: 'Modern hospital reception lobby', url: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&h=450&q=80' },
-              { title: 'Intensive Care Unit', desc: 'State-of-the-art intensive care unit', url: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=600&h=450&q=80' },
-              { title: 'Operation Theatre', desc: 'Advanced operation theatre', url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=600&h=450&q=80' },
-              { title: 'Patient Care', desc: 'Hospital patient care area', url: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=600&h=450&q=80' }
-            ].map((img, i) => (
-              <div key={i} className="group relative rounded-3xl overflow-hidden h-72 shadow-md border bg-slate-100">
-                <Image 
-                  src={img.url}
-                  alt={img.desc} 
-                  fill 
-                  className="object-cover transition-transform duration-700 group-hover:scale-110" 
-                  referrerPolicy="no-referrer" 
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent transition-opacity duration-300"></div>
-                
-                <div className="absolute bottom-6 left-6 right-6 text-white transform translate-y-2 group-hover:translate-y-0 transition duration-300">
-                  <h4 className="text-lg font-bold text-white leading-tight">{img.title}</h4>
-                  <p className="text-xs text-slate-300 mt-1">{img.desc}</p>
-                </div>
-              </div>
-            ))}
+          {/* GALLERY TAB SWITCHER */}
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
+            <button
+              onClick={() => setActiveGalleryTab('infrastructure')}
+              className={`px-5 py-2.5 rounded-full text-xs font-extrabold cursor-pointer transition-all duration-300 border ${
+                activeGalleryTab === 'infrastructure'
+                  ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100/80'
+                  : 'bg-white text-slate-600 border-slate-200/80 hover:bg-slate-50 hover:border-slate-300'
+              }`}
+            >
+              🏢 Infrastructure & Care Spaces
+            </button>
+            <button
+              onClick={() => setActiveGalleryTab('staff')}
+              className={`px-5 py-2.5 rounded-full text-xs font-extrabold cursor-pointer transition-all duration-300 border ${
+                activeGalleryTab === 'staff'
+                  ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100/80'
+                  : 'bg-white text-slate-600 border-slate-200/80 hover:bg-slate-50 hover:border-slate-300'
+              }`}
+            >
+              👩‍⚕️ Our Dedicated Staff
+            </button>
+          </div>
+
+          <div className="relative min-h-[350px]">
+            <AnimatePresence mode="wait">
+              {activeGalleryTab === 'infrastructure' ? (
+                <motion.div
+                  key="infra-gallery"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  transition={{ duration: 0.2 }}
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                >
+                  {[
+                    ...galleryImages,
+                    { title: 'Hospital Exterior', desc: 'Raahat Hospital exterior view', url: 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=600&h=450&q=80' },
+                    { title: 'Reception Lobby', desc: 'Modern hospital reception lobby', url: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&h=450&q=80' },
+                    { title: 'Intensive Care Unit', desc: 'State-of-the-art intensive care unit', url: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=600&h=450&q=80' },
+                    { title: 'Operation Theatre', desc: 'Advanced operation theatre', url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=600&h=450&q=80' },
+                    { title: 'Patient Care', desc: 'Hospital patient care area', url: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=600&h=450&q=80' }
+                  ].map((img, i) => (
+                    <div key={i} className="group relative rounded-3xl overflow-hidden h-72 shadow-md border bg-slate-100">
+                      <Image 
+                        src={img.url}
+                        alt={img.desc} 
+                        fill 
+                        className="object-cover transition-transform duration-700 group-hover:scale-110" 
+                        referrerPolicy="no-referrer" 
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent transition-opacity duration-300"></div>
+                      
+                      <div className="absolute bottom-6 left-6 right-6 text-white transform translate-y-2 group-hover:translate-y-0 transition duration-300">
+                        <h4 className="text-lg font-bold text-white leading-tight">{img.title}</h4>
+                        <p className="text-xs text-slate-300 mt-1">{img.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="staff-gallery"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  transition={{ duration: 0.2 }}
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                >
+                  {staffGalleryImages.map((img, i) => (
+                    <div key={i} className="group relative rounded-3xl overflow-hidden h-72 shadow-md border bg-slate-100">
+                      <Image 
+                        src={img.url}
+                        alt={img.desc} 
+                        fill 
+                        className="object-cover transition-transform duration-700 group-hover:scale-110" 
+                        referrerPolicy="no-referrer" 
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent transition-opacity duration-300"></div>
+                      
+                      <div className="absolute bottom-6 left-6 right-6 text-white transform translate-y-2 group-hover:translate-y-0 transition duration-300">
+                        <h4 className="text-lg font-bold text-white leading-tight">{img.title}</h4>
+                        <p className="text-xs text-slate-300 mt-1">{img.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </section>
@@ -1228,7 +1357,7 @@ export default function HospitalLandingPage() {
           <div className="mb-12">
             {/* Desktop and Tablet: Grid or Wrapped Flex layout */}
             <div className="hidden md:flex flex-wrap items-center justify-center gap-2.5">
-              {['All', 'Medical Department', 'Orthopedics', 'General & Endo-Laparoscopic Surgery', 'Pediatrics & Neonatology', 'Gynecology & Obstetrics', 'General Surgery', 'Neurology', 'Neuropsychiatry'].map((dept) => (
+              {['All', 'Medical Department', 'Orthopedics', 'General & Endo-Laparoscopic Surgery', 'Pediatrics & Neonatology', 'Gynecology & Obstetrics', 'Urology', 'General Surgery', 'Neurology', 'Neuropsychiatry'].map((dept) => (
                 <button
                   key={dept}
                   onClick={() => setSelectedDepartment(dept)}
@@ -1247,7 +1376,7 @@ export default function HospitalLandingPage() {
             <div className="md:hidden space-y-2">
               <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest pl-1">Filter by Department</p>
               <div className="flex overflow-x-auto pb-3 gap-2 scrollbar-none snap-x snap-mandatory -mx-6 px-6">
-                {['All', 'Medical Department', 'Orthopedics', 'General & Endo-Laparoscopic Surgery', 'Pediatrics & Neonatology', 'Gynecology & Obstetrics', 'General Surgery', 'Neurology', 'Neuropsychiatry'].map((dept) => (
+                {['All', 'Medical Department', 'Orthopedics', 'General & Endo-Laparoscopic Surgery', 'Pediatrics & Neonatology', 'Gynecology & Obstetrics', 'Urology', 'General Surgery', 'Neurology', 'Neuropsychiatry'].map((dept) => (
                   <button
                     key={dept}
                     onClick={() => setSelectedDepartment(dept)}
@@ -1270,7 +1399,7 @@ export default function HospitalLandingPage() {
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
           >
             <AnimatePresence mode="popLayout">
-              {doctors
+              {displayDoctors
                 .filter(doc => selectedDepartment === 'All' || doc.specialty === selectedDepartment)
                 .map((doc, i) => (
                   <motion.div 
@@ -1279,7 +1408,7 @@ export default function HospitalLandingPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.2 }}
-                    key={doc.name} 
+                    key={doc.id || doc.name} 
                     className="bg-white border border-slate-200/60 p-8 rounded-3xl hover:border-blue-500/30 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between"
                   >
                     <div>
@@ -1361,7 +1490,7 @@ export default function HospitalLandingPage() {
           
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="inline-block bg-emerald-50 text-emerald-700 border border-emerald-100 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
-              Team Gallery
+              Our Work
             </span>
             <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit tracking-tight">
               Our Healthcare Heroes in Action
@@ -1785,7 +1914,7 @@ export default function HospitalLandingPage() {
                           className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                         >
                           <option value="">-- Select Consultant --</option>
-                          {doctors
+                          {displayDoctors
                             .filter(d => d.specialty.toUpperCase() === formData.specialty.toUpperCase() || formData.specialty === '')
                             .map((doc, idx) => (
                               <option key={idx} value={doc.name}>{doc.name} ({doc.details.split('|')[1]?.trim() || doc.specialty})</option>

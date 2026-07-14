@@ -27,5 +27,8 @@ service cloud.firestore {
       allow read: if true;
       allow write: if true; // Local admin login bypasses Firebase auth
     }
+    match /doctors/{doctorId} {
+      allow read, write: if true;
+    }
   }
 }
