@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" width="100%" height="100%">
+  <defs>
+    <!-- Vibrant Green Radial Gradient for the inner circle background -->
+    <radialGradient id="greenGrad" cx="50%" cy="45%" r="55%" fx="50%" fy="30%">
+      <stop offset="0%" stop-color="#46d372" />
+      <stop offset="70%" stop-color="#009640" />
+      <stop offset="100%" stop-color="#006c2c" />
+    </radialGradient>
+
+    <!-- Clip Path to cleanly slice the bottom of the main circular arch along the curve of the green sweep -->
+    <clipPath id="archClip">
+      <path d="M -10,-10 L 610,-10 L 610,365 Q 300,325 -10,365 Z" />
+    </clipPath>
+
+    <!-- Circular path used to align and curve the main "RAAHAT HOSPITAL" text -->
+    <path id="textPath" d="M 142,240 A 158,158 0 0,1 458,240" fill="none" />
+  </defs>
+
+  <!-- Main Logo Arch & Inner Circle (Clipped smoothly at the bottom) -->
+  <g clip-path="url(#archClip)">
+    <!-- Outer Royal Blue Arch -->
+    <circle cx="300" cy="240" r="182" fill="#15479e" />
+
+    <!-- Inner Green Gradient Circle -->
+    <circle cx="300" cy="240" r="135" fill="url(#greenGrad)" />
+
+    <!-- Curved White Text: RAAHAT HOSPITAL -->
+    <text font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+          font-weight="900"
+          font-size="33"
+          fill="#ffffff"
+          letter-spacing="4.5">
+      <textPath href="#textPath" startOffset="50%" text-anchor="middle">RAAHAT HOSPITAL</textPath>
+    </text>
+  </g>
+
+  <!-- Bottom Tapered Green Sweep/Hill -->
+  <path d="M 20,365 Q 300,325 580,365 Q 300,338 20,365" fill="#009245" />
+
+  <!-- Stylized Blue Figures Forming a Heart (with clean white borders) -->
+  <g>
+    <!-- Left Stylized Figure -->
+    <circle cx="242" cy="155" r="15" fill="#15479e" stroke="#ffffff" stroke-width="3.5" />
+    <path d="M 242,175
+             C 220,175 200,200 205,235
+             C 210,270 245,310 300,333
+             C 275,300 245,260 238,230
+             C 232,205 238,185 242,175 Z"
+          fill="#15479e"
+          stroke="#ffffff"
+          stroke-width="3.5"
+          stroke-linejoin="round" />
+
+    <!-- Right Stylized Figure (overlapped neatly on top) -->
+    <circle cx="320" cy="132" r="18" fill="#15479e" stroke="#ffffff" stroke-width="3.5" />
+    <path d="M 320,152
+             C 345,152 370,180 365,220
+             C 360,260 325,305 300,333
+             C 315,300 330,250 320,215
+             C 312,185 285,180 270,205
+             C 280,185 305,155 320,152 Z"
+          fill="#15479e"
+          stroke="#ffffff"
+          stroke-width="3.5"
+          stroke-linejoin="round" />
+  </g>
+
+  <!-- Red ECG Heartbeat Line with thick White Outline backing -->
+  <g>
+    <!-- White backing path for contrast outline -->
+    <path d="M 130,280
+             L 210,280
+             L 215,288
+             L 222,270
+             L 228,280
+             L 278,280
+             L 284,315
+             L 295,150
+             L 306,350
+             L 314,280
+             L 345,280
+             Q 360,255 375,280
+             T 405,280
+             L 470,280"
+          fill="none"
+          stroke="#ffffff"
+          stroke-width="10"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+
+    <!-- Red foreground path -->
+    <path d="M 130,280
+             L 210,280
+             L 215,288
+             L 222,270
+             L 228,280
+             L 278,280
+             L 284,315
+             L 295,150
+             L 306,350
+             L 314,280
+             L 345,280
+             Q 360,255 375,280
+             T 405,280
+             L 470,280"
+          fill="none"
+          stroke="#e31b23"
+          stroke-width="4.5"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+  </g>
+
+  <!-- Slogan Section (Text & Curved Accent Line) -->
+  <g>
+    <!-- Serif Slogan Text -->
+    <text x="300" y="412"
+          text-anchor="middle"
+          fill="#1b365d"
+          font-family="'Georgia', 'Times New Roman', serif"
+          font-weight="bold"
+          font-size="28"
+          letter-spacing="5">CARE 4 CURE</text>
+
+    <!-- Bottom Dark Blue Accent Swoosh -->
+    <path d="M 170,425 Q 300,436 430,425 Q 300,430 170,425" fill="#1b365d" />
+  </g>
+</svg>
