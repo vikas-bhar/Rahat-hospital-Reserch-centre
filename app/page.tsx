@@ -465,8 +465,10 @@ import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 export default function HospitalLandingPage() {
   // Dynamic Gallery Images state
   const [galleryImages, setGalleryImages] = useState<any[]>([]);
+  const [dynamicTeamImages, setDynamicTeamImages] = useState<any[]>([]);
 
   useEffect(() => {
+    // 1. Hospital gallery
     const getLocalImages = () => {
       try {
         const stored = JSON.parse(localStorage.getItem('raahat_local_images') || '[]');
@@ -506,9 +508,48 @@ export default function HospitalLandingPage() {
     };
     window.addEventListener('raahat_images_updated', handleLocalImagesUpdate);
 
+    // 2. Team gallery
+    const getLocalTeamImages = () => {
+      try {
+        return JSON.parse(localStorage.getItem('raahat_local_team_images') || '[]');
+      } catch {
+        return [];
+      }
+    };
+
+    setDynamicTeamImages(getLocalTeamImages());
+
+    const qTeam = query(collection(db, 'team_gallery'), orderBy('createdAt', 'desc'));
+    const unsubscribeTeam = onSnapshot(qTeam, (snapshot) => {
+      const fetchedTeam = snapshot.docs.map(doc => ({
+        id: doc.id,
+        url: doc.data().url,
+        createdAt: doc.data().createdAt,
+        title: doc.data().title || 'Team Excellence',
+        desc: doc.data().desc || 'Raahat medical experts',
+        role: doc.data().role || 'Clinical Staff',
+        category: doc.data().category || 'Clinical'
+      }));
+      const localTeam = getLocalTeamImages();
+      const combinedTeam = [...fetchedTeam, ...localTeam].sort((a, b) => {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+      setDynamicTeamImages(combinedTeam);
+    }, (error) => {
+      console.warn("Firestore team image subscription failed. Using local fallback.", error);
+      setDynamicTeamImages(getLocalTeamImages());
+    });
+
+    const handleLocalTeamUpdate = () => {
+      setDynamicTeamImages(getLocalTeamImages());
+    };
+    window.addEventListener('raahat_team_images_updated', handleLocalTeamUpdate);
+
     return () => {
       unsubscribe();
+      unsubscribeTeam();
       window.removeEventListener('raahat_images_updated', handleLocalImagesUpdate);
+      window.removeEventListener('raahat_team_images_updated', handleLocalTeamUpdate);
     };
   }, []);
 
@@ -565,13 +606,45 @@ export default function HospitalLandingPage() {
   };
 
   // Handle submit
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    setTimeout(() => {
+
+    const appointmentData = {
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      email: formData.email.trim(),
+      specialty: formData.specialty,
+      service: formData.service,
+      doctor: formData.doctor || 'Any Specialist',
+      date: formData.date,
+      timeSlot: formData.timeSlot,
+      status: 'Pending',
+      createdAt: new Date().toISOString()
+    };
+
+    try {
+      const { addDoc, collection } = await import('firebase/firestore');
+      await addDoc(collection(db, 'appointments'), appointmentData);
       setSubmitting(false);
       setFormSubmitted(true);
-    }, 1200);
+    } catch (error) {
+      console.warn('Failed to save appointment to Firestore, falling back to LocalStorage...', error);
+      try {
+        const local = JSON.parse(localStorage.getItem('raahat_local_appointments') || '[]');
+        local.unshift({
+          id: 'local-' + Date.now(),
+          ...appointmentData
+        });
+        localStorage.setItem('raahat_local_appointments', JSON.stringify(local));
+        window.dispatchEvent(new Event('raahat_appointments_updated'));
+        setSubmitting(false);
+        setFormSubmitted(true);
+      } catch (err) {
+        setSubmitting(false);
+        alert('Failed to submit appointment. Please check your network connection and try again.');
+      }
+    }
   };
 
   const handleResetForm = () => {
@@ -1210,27 +1283,33 @@ export default function HospitalLandingPage() {
                     className="bg-white border border-slate-200/60 p-8 rounded-3xl hover:border-blue-500/30 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-start justify-between mb-6">
-                        <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-slate-100 bg-slate-50">
-                          <Image 
-                            src={doc.avatar} 
-                            alt={doc.name} 
-                            fill 
-                            className="object-cover" 
-                            referrerPolicy="no-referrer"
-                          />
-                          <div className="absolute bottom-0 right-0 bg-emerald-500 text-white rounded-full p-1 border-2 border-white">
-                            <Check className="w-2.5 h-2.5" />
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <span className="inline-block text-[10px] font-extrabold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full uppercase tracking-wider">
+                      <div 
+                        onClick={() => setSelectedDoctor(doc)}
+                        className="relative w-full h-[280px] rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-6 group-hover:shadow-md transition-all duration-500 shrink-0"
+                      >
+                        <Image 
+                          src={doc.avatar} 
+                          alt={doc.name} 
+                          fill 
+                          className="object-cover transition-transform duration-500 group-hover:scale-105" 
+                          referrerPolicy="no-referrer"
+                        />
+                        <div className="absolute top-4 right-4 z-10">
+                          <span className="inline-block text-[10px] font-extrabold bg-blue-600/95 text-white backdrop-blur-sm px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow-sm">
                             Active Slot
                           </span>
                         </div>
+                        <div className="absolute bottom-4 right-4 bg-emerald-500 text-white rounded-full p-1.5 border-2 border-white shadow-md">
+                          <Check className="w-3.5 h-3.5" />
+                        </div>
                       </div>
 
-                      <h4 className="text-xl font-extrabold text-slate-900 font-outfit tracking-tight group-hover:text-blue-600 transition duration-200">{doc.name}</h4>
+                      <h4 
+                        onClick={() => setSelectedDoctor(doc)}
+                        className="text-xl font-extrabold text-slate-900 font-outfit tracking-tight hover:text-blue-600 cursor-pointer transition duration-200"
+                      >
+                        {doc.name}
+                      </h4>
                       <p className="text-blue-600 text-xs font-bold uppercase tracking-widest mt-1 mb-2">{doc.specialty}</p>
                       <p className="text-slate-500 text-xs font-medium leading-relaxed mb-6">{doc.details}</p>
                     </div>
@@ -1240,6 +1319,12 @@ export default function HospitalLandingPage() {
                         <Clock className="w-3.5 h-3.5 text-blue-500" /> {doc.timings}
                       </div>
                       <div className="flex gap-3">
+                        <button 
+                          onClick={() => setSelectedDoctor(doc)}
+                          className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-full transition text-center cursor-pointer"
+                        >
+                          View Profile
+                        </button>
                         <button 
                           onClick={() => {
                             setFormData(prev => ({ ...prev, specialty: doc.specialty, doctor: doc.name }));
@@ -1315,16 +1400,16 @@ export default function HospitalLandingPage() {
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
           >
             <AnimatePresence mode="popLayout">
-              {teamGalleryImages
+              {[...dynamicTeamImages, ...teamGalleryImages]
                 .filter(img => selectedTeamCategory === 'All' || img.category === selectedTeamCategory)
-                .map((img) => (
+                .map((img, idx) => (
                   <motion.div
                     layout
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.3 }}
-                    key={img.title}
+                    key={img.id || img.title || idx}
                     className="group relative rounded-3xl overflow-hidden h-80 bg-slate-900 border border-slate-150 shadow-sm hover:shadow-xl hover:border-blue-500/20 transition-all duration-300 flex flex-col justify-end"
                   >
                     <Image 
@@ -1923,8 +2008,8 @@ export default function HospitalLandingPage() {
                 </button>
 
                 <div className="space-y-6">
-                  <div className="flex items-center gap-4">
-                    <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-blue-500 bg-slate-100 flex-shrink-0">
+                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+                    <div className="relative w-32 h-32 md:w-36 md:h-36 rounded-3xl overflow-hidden border-4 border-slate-50 shadow-md bg-slate-50 flex-shrink-0">
                       <Image 
                         src={selectedDoctor.avatar} 
                         alt={selectedDoctor.name} 
@@ -1933,7 +2018,7 @@ export default function HospitalLandingPage() {
                         referrerPolicy="no-referrer"
                       />
                     </div>
-                    <div>
+                    <div className="pt-2">
                       <h3 className="text-2xl font-black text-slate-900 font-outfit">{selectedDoctor.name}</h3>
                       <p className="text-blue-600 text-xs font-bold tracking-widest uppercase mt-0.5">{selectedDoctor.specialty}</p>
                       <p className="text-slate-500 text-xs mt-1">{selectedDoctor.details.split('|')[0]}</p>

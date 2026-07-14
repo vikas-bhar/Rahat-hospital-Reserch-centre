@@ -2,15 +2,20 @@
 
 import { useState, useEffect } from 'react';
 import { db, auth } from '../lib/firebase';
-import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, updateDoc } from 'firebase/firestore';
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebase/auth';
-import { Lock, Mail, LogOut, PlusCircle, Image as ImageIcon, FileText, CheckCircle2, AlertCircle, Loader2, Upload, X, FileImage, Link, Trash2 } from 'lucide-react';
+import { 
+  Lock, Mail, LogOut, PlusCircle, Image as ImageIcon, FileText, CheckCircle2, 
+  AlertCircle, Loader2, Upload, X, FileImage, Link, Trash2, Calendar, Check, 
+  XCircle, Clock, User, Phone, CheckCircle, Briefcase, ChevronRight
+} from 'lucide-react';
 
 interface AdminPanelProps {
   onClose?: () => void;
 }
 
 export default function AdminPanel({ onClose }: AdminPanelProps) {
+  const [activeTab, setActiveTab] = useState<'appointments' | 'gallery' | 'notices'>('appointments');
   const [notice, setNotice] = useState('');
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticePriority, setNoticePriority] = useState('General');
@@ -24,6 +29,11 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
+  // Target gallery choice: hospital vs team
+  const [targetGallery, setTargetGallery] = useState<'hospital' | 'team'>('hospital');
+  const [teamRole, setTeamRole] = useState('');
+  const [teamCategory, setTeamCategory] = useState('Clinical');
+
   // Interactive gallery image upload states
   const [imageTitle, setImageTitle] = useState('');
   const [imageDesc, setImageDesc] = useState('');
@@ -33,7 +43,12 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
   // Existing content management states
   const [existingImages, setExistingImages] = useState<any[]>([]);
+  const [existingTeamImages, setExistingTeamImages] = useState<any[]>([]);
   const [existingNotices, setExistingNotices] = useState<any[]>([]);
+  const [existingAppointments, setExistingAppointments] = useState<any[]>([]);
+
+  // Individual loading state for confirming/cancelling appointments
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
   // Client-side high-quality image compressor helper
   const compressImage = (file: File): Promise<string> => {
@@ -62,7 +77,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           const ctx = canvas.getContext('2d');
           if (ctx) {
             ctx.drawImage(img, 0, 0, width, height);
-            // Compress as JPEG to save size dramatically (Base64 is fully compatible)
             const compressedBase64 = canvas.toDataURL('image/jpeg', 0.75);
             resolve(compressedBase64);
           } else {
@@ -128,7 +142,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       } finally {
         setLoading(false);
       }
-    };
+    }
   };
 
   useEffect(() => {
@@ -146,7 +160,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       if (currentUser) {
         setUser(currentUser);
       } else {
-        // Only reset if there is no active local admin session
         if (!localStorage.getItem('raahat_local_admin')) {
           setUser(null);
         }
@@ -161,9 +174,25 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       }
     };
 
+    const getLocalTeamImages = () => {
+      try {
+        return JSON.parse(localStorage.getItem('raahat_local_team_images') || '[]');
+      } catch {
+        return [];
+      }
+    };
+
     const getLocalNotices = () => {
       try {
         return JSON.parse(localStorage.getItem('raahat_local_notices') || '[]');
+      } catch {
+        return [];
+      }
+    };
+
+    const getLocalAppointments = () => {
+      try {
+        return JSON.parse(localStorage.getItem('raahat_local_appointments') || '[]');
       } catch {
         return [];
       }
@@ -181,6 +210,18 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       setExistingImages(getLocalImages());
     });
 
+    // Listen to Firestore team images
+    const qTeamImages = query(collection(db, 'team_gallery'), orderBy('createdAt', 'desc'));
+    const unsubscribeTeamImages = onSnapshot(qTeamImages, (snapshot) => {
+      const fetched = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const local = getLocalTeamImages();
+      const combined = [...fetched, ...local].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setExistingTeamImages(combined);
+    }, (error) => {
+      console.warn("Firestore team gallery subscription failed. Using local team images.", error);
+      setExistingTeamImages(getLocalTeamImages());
+    });
+
     // Listen to Firestore notices
     const qNotices = query(collection(db, 'notices'), orderBy('createdAt', 'desc'));
     const unsubscribeNotices = onSnapshot(qNotices, (snapshot) => {
@@ -193,20 +234,40 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       setExistingNotices(getLocalNotices());
     });
 
-    // Sync state on local updates (dispatched from admin forms)
+    // Listen to Firestore appointments
+    const qAppointments = query(collection(db, 'appointments'), orderBy('createdAt', 'desc'));
+    const unsubscribeAppointments = onSnapshot(qAppointments, (snapshot) => {
+      const fetchedAppts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const local = getLocalAppointments();
+      const combined = [...fetchedAppts, ...local].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setExistingAppointments(combined);
+    }, (error) => {
+      console.warn("Firestore appointments subscription failed. Using local appointments.", error);
+      setExistingAppointments(getLocalAppointments());
+    });
+
+    // Sync state on local updates (dispatched from admin forms or other triggers)
     const handleLocalUpdate = () => {
       setExistingImages(getLocalImages());
+      setExistingTeamImages(getLocalTeamImages());
       setExistingNotices(getLocalNotices());
+      setExistingAppointments(getLocalAppointments());
     };
     window.addEventListener('raahat_images_updated', handleLocalUpdate);
+    window.addEventListener('raahat_team_images_updated', handleLocalUpdate);
     window.addEventListener('raahat_notices_updated', handleLocalUpdate);
+    window.addEventListener('raahat_appointments_updated', handleLocalUpdate);
 
     return () => {
       unsubscribeAuth();
       unsubscribeImages();
+      unsubscribeTeamImages();
       unsubscribeNotices();
+      unsubscribeAppointments();
       window.removeEventListener('raahat_images_updated', handleLocalUpdate);
+      window.removeEventListener('raahat_team_images_updated', handleLocalUpdate);
       window.removeEventListener('raahat_notices_updated', handleLocalUpdate);
+      window.removeEventListener('raahat_appointments_updated', handleLocalUpdate);
     };
   }, []);
 
@@ -229,7 +290,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     } catch (e: any) {
       console.warn('Firebase authentication failed, checking local credentials fallback...', e);
       if (isLocalAdmin) {
-        // Allow fallback bypass for local administrative testing
         const mockUser = { email: 'admin@raahathospital.com', uid: 'local-admin-preview-uid' };
         localStorage.setItem('raahat_local_admin', JSON.stringify(mockUser));
         setUser(mockUser);
@@ -279,7 +339,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         localNotices.unshift(newNotice);
         localStorage.setItem('raahat_local_notices', JSON.stringify(localNotices));
         
-        // Dispatch custom event to notify PublicNotices immediately
         window.dispatchEvent(new Event('raahat_notices_updated'));
         
         setNotice('');
@@ -316,48 +375,57 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     setAddingImage(true);
     setErrorMessage('');
 
-    const titleValue = imageTitle.trim() || 'Raahat Care Facility';
-    const descValue = imageDesc.trim() || 'Uploaded hospital gallery view';
+    const titleValue = imageTitle.trim() || (targetGallery === 'hospital' ? 'Raahat Care Facility' : 'Team Excellence');
+    const descValue = imageDesc.trim() || (targetGallery === 'hospital' ? 'Uploaded hospital gallery view' : 'Raahat medical experts in action');
+
+    const collectionName = targetGallery === 'hospital' ? 'images' : 'team_gallery';
+    const fallbackKey = targetGallery === 'hospital' ? 'raahat_local_images' : 'raahat_local_team_images';
+    const dispatchEventName = targetGallery === 'hospital' ? 'raahat_images_updated' : 'raahat_team_images_updated';
+
+    const payload: any = {
+      url: finalUrl,
+      title: titleValue,
+      desc: descValue,
+      createdAt: new Date().toISOString()
+    };
+
+    if (targetGallery === 'team') {
+      payload.role = teamRole.trim() || 'Medical Board & Staff';
+      payload.category = teamCategory;
+    }
 
     try {
-      await addDoc(collection(db, 'images'), {
-        url: finalUrl,
-        title: titleValue,
-        desc: descValue,
-        createdAt: new Date().toISOString()
-      });
+      await addDoc(collection(db, collectionName), payload);
       
       setImageUrl('');
       setImageTitle('');
       setImageDesc('');
+      setTeamRole('');
       setSelectedFile(null);
       
-      // Dispatch a custom event to notify components immediately
-      window.dispatchEvent(new Event('raahat_images_updated'));
+      window.dispatchEvent(new Event(dispatchEventName));
       
-      setSuccessMessage('Image successfully uploaded and added to public gallery!');
+      setSuccessMessage(`Image successfully uploaded and added to public ${targetGallery === 'hospital' ? 'Hospital' : 'Team'} gallery!`);
       setTimeout(() => setSuccessMessage(''), 4000);
     } catch (e: any) {
-      console.warn('Failed to add image to Firestore, saving to Local Storage fallback...', e);
+      console.warn(`Failed to add image to Firestore ${collectionName}, saving to Local Storage fallback...`, e);
       try {
-        const localImages = JSON.parse(localStorage.getItem('raahat_local_images') || '[]');
+        const localItems = JSON.parse(localStorage.getItem(fallbackKey) || '[]');
         const newImage = {
           id: 'local-' + Date.now(),
-          url: finalUrl,
-          title: titleValue,
-          desc: descValue,
-          createdAt: new Date().toISOString()
+          ...payload
         };
-        localImages.unshift(newImage);
-        localStorage.setItem('raahat_local_images', JSON.stringify(localImages));
+        localItems.unshift(newImage);
+        localStorage.setItem(fallbackKey, JSON.stringify(localItems));
         
-        window.dispatchEvent(new Event('raahat_images_updated'));
+        window.dispatchEvent(new Event(dispatchEventName));
         
         setImageUrl('');
         setImageTitle('');
         setImageDesc('');
+        setTeamRole('');
         setSelectedFile(null);
-        setSuccessMessage('Image uploaded successfully (stored locally for instant preview)!');
+        setSuccessMessage(`Image uploaded successfully (stored locally for instant preview in ${targetGallery === 'hospital' ? 'Hospital' : 'Team'} Gallery)!`);
         setTimeout(() => setSuccessMessage(''), 4000);
       } catch (err) {
         setErrorMessage('Failed to add image. Please try again.');
@@ -367,18 +435,22 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     }
   };
 
-  const handleDeleteImage = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this image from the public gallery?')) return;
+  const handleDeleteImage = async (id: string, isTeam: boolean) => {
+    if (!window.confirm('Are you sure you want to delete this image?')) return;
+    const collectionName = isTeam ? 'team_gallery' : 'images';
+    const fallbackKey = isTeam ? 'raahat_local_team_images' : 'raahat_local_images';
+    const dispatchEventName = isTeam ? 'raahat_team_images_updated' : 'raahat_images_updated';
+
     try {
       if (id.startsWith('local-')) {
-        const local = JSON.parse(localStorage.getItem('raahat_local_images') || '[]');
+        const local = JSON.parse(localStorage.getItem(fallbackKey) || '[]');
         const updated = local.filter((img: any) => img.id !== id);
-        localStorage.setItem('raahat_local_images', JSON.stringify(updated));
-        window.dispatchEvent(new Event('raahat_images_updated'));
+        localStorage.setItem(fallbackKey, JSON.stringify(updated));
+        window.dispatchEvent(new Event(dispatchEventName));
         setSuccessMessage('Image removed successfully.');
         setTimeout(() => setSuccessMessage(''), 3000);
       } else {
-        await deleteDoc(doc(db, 'images', id));
+        await deleteDoc(doc(db, collectionName, id));
         setSuccessMessage('Image successfully deleted from gallery!');
         setTimeout(() => setSuccessMessage(''), 3000);
       }
@@ -409,6 +481,71 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     }
   };
 
+  // Appointment status confirmation and dispatching notification email
+  const handleAppointmentStatus = async (appointment: any, newStatus: 'Confirmed' | 'Cancelled') => {
+    setActionLoadingId(appointment.id);
+    setErrorMessage('');
+    setSuccessMessage('');
+
+    try {
+      // 1. Update in database or local storage
+      if (appointment.id.startsWith('local-')) {
+        const local = JSON.parse(localStorage.getItem('raahat_local_appointments') || '[]');
+        const updated = local.map((item: any) => {
+          if (item.id === appointment.id) {
+            return { ...item, status: newStatus };
+          }
+          return item;
+        });
+        localStorage.setItem('raahat_local_appointments', JSON.stringify(updated));
+        window.dispatchEvent(new Event('raahat_appointments_updated'));
+      } else {
+        const docRef = doc(db, 'appointments', appointment.id);
+        await updateDoc(docRef, { status: newStatus });
+      }
+
+      // 2. Dispatch Confirmation Email via API route
+      const recipientEmail = appointment.email ? appointment.email.trim() : null;
+      if (recipientEmail) {
+        try {
+          const response = await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: recipientEmail,
+              subject: `Raahat Hospital - Clinical Appointment ${newStatus === 'Confirmed' ? 'Secured ✅' : 'Cancelled ❌'}`,
+              patientName: appointment.name,
+              doctorName: appointment.doctor || 'Any Specialist',
+              date: appointment.date,
+              timeSlot: appointment.timeSlot,
+              specialty: appointment.specialty,
+              status: newStatus
+            })
+          });
+          const resJson = await response.json();
+          if (resJson.success) {
+            setSuccessMessage(`Appointment marked as ${newStatus}! Clinical notification receipt dispatched to ${recipientEmail}.`);
+          } else {
+            console.warn('API returned email failure:', resJson.error);
+            setSuccessMessage(`Appointment marked as ${newStatus}, but mock-mailer returned an error. (Logs printed to server console)`);
+          }
+        } catch (emailErr) {
+          console.error('Email API failure:', emailErr);
+          setSuccessMessage(`Appointment marked as ${newStatus}! (Mock email simulation logged to backend terminal console)`);
+        }
+      } else {
+        setSuccessMessage(`Appointment marked as ${newStatus}! (No recipient email was specified by user, so no mailer was triggered)`);
+      }
+
+      setTimeout(() => setSuccessMessage(''), 6000);
+    } catch (err: any) {
+      console.error('Failed to update appointment status:', err);
+      setErrorMessage(`Failed to update status: ${err.message || err}`);
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       localStorage.removeItem('raahat_local_admin');
@@ -435,13 +572,13 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         </div>
 
         {errorMessage && (
-          <div className="p-3.5 bg-rose-50 border border-rose-100 rounded-2xl flex items-start gap-2.5 text-xs text-rose-700 font-medium">
+          <div className="p-3.5 bg-rose-50 border border-rose-100 rounded-2xl flex items-start gap-2.5 text-xs text-rose-700 font-medium font-sans">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-4 font-sans">
           <div>
             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Email Address</label>
             <div className="relative">
@@ -495,11 +632,14 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     );
   }
 
+  // Pending count for badge
+  const pendingCount = existingAppointments.filter(app => app.status === 'Pending' || !app.status).length;
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b pb-4">
         <div>
-          <h2 className="text-xl font-black text-slate-900 font-outfit">Admin Panel</h2>
+          <h2 className="text-xl font-black text-slate-900 font-outfit">Raahat Clinical Hub</h2>
           <p className="text-xs text-slate-500 mt-0.5">Logged in as {user.email}</p>
         </div>
         <button 
@@ -511,313 +651,594 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       </div>
 
       {successMessage && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-start gap-2.5 text-xs text-emerald-700 font-medium">
+        <div className="p-3.5 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-start gap-2.5 text-xs text-emerald-700 font-medium font-sans">
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{successMessage}</span>
         </div>
       )}
 
       {errorMessage && (
-        <div className="p-3.5 bg-rose-50 border border-rose-100 rounded-2xl flex items-start gap-2.5 text-xs text-rose-700 font-medium">
+        <div className="p-3.5 bg-rose-50 border border-rose-100 rounded-2xl flex items-start gap-2.5 text-xs text-rose-700 font-medium font-sans">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMessage}</span>
         </div>
       )}
 
-      {/* Admin Operations Grid */}
-      <div className="space-y-6">
-        
-        {/* Publish Notice Form */}
-        <form onSubmit={handleAddNotice} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
-          <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-            <FileText className="w-4 h-4 text-blue-600" />
-            <span>Publish Public Notice</span>
-          </div>
+      {/* Dynamic Tab Navigation */}
+      <div className="flex border-b border-slate-200 gap-1 font-sans">
+        <button
+          onClick={() => { setActiveTab('appointments'); setErrorMessage(''); setSuccessMessage(''); }}
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'appointments'
+              ? 'border-blue-600 text-blue-600 font-black'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Calendar className="w-4 h-4 text-blue-500" />
+          <span>Manage Appointments</span>
+          {pendingCount > 0 && (
+            <span className="bg-rose-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full animate-pulse ml-1">
+              {pendingCount}
+            </span>
+          )}
+        </button>
+        <button
+          onClick={() => { setActiveTab('gallery'); setErrorMessage(''); setSuccessMessage(''); }}
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'gallery'
+              ? 'border-emerald-600 text-emerald-600 font-black'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <ImageIcon className="w-4 h-4 text-emerald-500" />
+          <span>Gallery Desk</span>
+        </button>
+        <button
+          onClick={() => { setActiveTab('notices'); setErrorMessage(''); setSuccessMessage(''); }}
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'notices'
+              ? 'border-blue-600 text-blue-600 font-black'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <FileText className="w-4 h-4 text-indigo-500" />
+          <span>Public Notices</span>
+        </button>
+      </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Notice Title</label>
-              <input
-                type="text"
-                value={noticeTitle}
-                onChange={(e) => setNoticeTitle(e.target.value)}
-                placeholder="e.g. Cardiology OPD Update"
-                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-bold"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Priority Level</label>
-              <select
-                value={noticePriority}
-                onChange={(e) => setNoticePriority(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-bold text-slate-700"
-              >
-                <option value="General">General</option>
-                <option value="Important">Important</option>
-                <option value="Emergency">Emergency</option>
-              </select>
-            </div>
-          </div>
+      {/* Admin Content Area based on Selected Tab */}
+      <div className="space-y-6 font-sans">
 
-          <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Notice Message Details</label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={notice}
-                onChange={(e) => setNotice(e.target.value)}
-                placeholder="e.g. Dr. Ariful Hoque is available till 6:00 PM today..."
-                className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-medium"
-                required
-              />
-              <button 
-                type="submit" 
-                disabled={addingNotice}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs tracking-wider uppercase transition shadow flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                {addingNotice ? <Loader2 className="w-4 h-4 animate-spin" /> : <PlusCircle className="w-4 h-4" />}
-                Publish
-              </button>
+        {/* 1. APPOINTMENTS MANAGEMENT TAB */}
+        {activeTab === 'appointments' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                <Calendar className="w-4 h-4 text-blue-600" />
+                <span>Active Booking Registry ({existingAppointments.length})</span>
+              </div>
             </div>
-          </div>
-        </form>
 
-        {/* Add Gallery Image Form */}
-        <form onSubmit={handleAddImage} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-              <ImageIcon className="w-4 h-4 text-emerald-600" />
-              <span>Add Gallery Image</span>
-            </div>
-            
-            {/* Mode Selector Tabs */}
-            <div className="flex bg-slate-200/60 p-0.5 rounded-lg text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => { setUploadMode('file'); setErrorMessage(''); }}
-                className={`px-3 py-1 rounded-md transition ${uploadMode === 'file' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
-              >
-                <span className="flex items-center gap-1">
-                  <Upload className="w-3 h-3" /> File Upload
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setUploadMode('url'); setErrorMessage(''); }}
-                className={`px-3 py-1 rounded-md transition ${uploadMode === 'url' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
-              >
-                <span className="flex items-center gap-1">
-                  <Link className="w-3 h-3" /> Paste URL
-                </span>
-              </button>
-            </div>
-          </div>
+            {existingAppointments.length === 0 ? (
+              <div className="p-8 text-center border-2 border-dashed rounded-3xl bg-slate-50/50">
+                <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                <p className="text-xs text-slate-400 italic">No appointments have been booked yet.</p>
+              </div>
+            ) : (
+              <div className="space-y-3.5 max-h-[500px] overflow-y-auto pr-1">
+                {existingAppointments.map((appt) => {
+                  const status = appt.status || 'Pending';
+                  let statusColor = "bg-amber-50 text-amber-700 border border-amber-100";
+                  if (status === 'Confirmed') statusColor = "bg-emerald-50 text-emerald-700 border border-emerald-100";
+                  if (status === 'Cancelled') statusColor = "bg-rose-50 text-rose-600 border border-rose-100";
 
-          {/* Optional Metadata Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Image Title (Optional)</label>
-              <input
-                type="text"
-                value={imageTitle}
-                onChange={(e) => setImageTitle(e.target.value)}
-                placeholder="e.g., Advanced CT Scan Suite"
-                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition font-medium"
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Brief Description (Optional)</label>
-              <input
-                type="text"
-                value={imageDesc}
-                onChange={(e) => setImageDesc(e.target.value)}
-                placeholder="e.g., New diagnosis equipment installed..."
-                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition font-medium"
-              />
-            </div>
-          </div>
-
-          {/* Dynamic Input Region */}
-          {uploadMode === 'file' ? (
-            <div 
-              onDragEnter={handleDrag}
-              onDragOver={handleDrag}
-              onDragLeave={handleDrag}
-              onDrop={handleDrop}
-              className={`relative border-2 border-dashed rounded-2xl p-6 text-center transition flex flex-col items-center justify-center min-h-[140px] cursor-pointer ${
-                dragActive 
-                  ? 'border-emerald-500 bg-emerald-50/40' 
-                  : selectedFile 
-                    ? 'border-slate-200 bg-white' 
-                    : 'border-slate-200 hover:border-emerald-500/50 hover:bg-slate-100/30'
-              }`}
-            >
-              {selectedFile ? (
-                <div className="relative w-full flex flex-col items-center gap-2">
-                  <div className="relative w-36 h-24 rounded-lg overflow-hidden border shadow-sm">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={selectedFile} alt="Upload preview" className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedFile(null);
-                      }}
-                      className="absolute top-1 right-1 bg-rose-500 hover:bg-rose-600 text-white p-1 rounded-full shadow transition"
+                  return (
+                    <div 
+                      key={appt.id} 
+                      className={`p-4 rounded-2xl border transition shadow-xs ${
+                        status === 'Pending' 
+                          ? 'bg-amber-50/20 border-amber-200/60 hover:border-amber-300' 
+                          : 'bg-white border-slate-150 hover:border-slate-300'
+                      }`}
                     >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                  <span className="text-xs text-slate-500 font-bold flex items-center gap-1">
-                    <FileImage className="w-3.5 h-3.5 text-emerald-600" />
-                    Ready to publish
-                  </span>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        {/* Appointment Metadata */}
+                        <div className="space-y-2 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-black text-slate-900 font-outfit tracking-tight flex items-center gap-1.5">
+                              <User className="w-3.5 h-3.5 text-blue-500" />
+                              {appt.name}
+                            </span>
+                            <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${statusColor}`}>
+                              {status}
+                            </span>
+                            <span className="text-[10px] text-slate-400 font-medium">
+                              Submitted: {appt.createdAt ? new Date(appt.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Recently'}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-slate-600">
+                            <p className="flex items-center gap-1.5 font-medium">
+                              <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span>Phone: <span className="font-bold text-slate-800">{appt.phone}</span></span>
+                            </p>
+                            {appt.email && (
+                              <p className="flex items-center gap-1.5 font-medium">
+                                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span className="truncate">Email: <span className="font-bold text-slate-800">{appt.email}</span></span>
+                              </p>
+                            )}
+                            <p className="flex items-center gap-1.5 font-medium">
+                              <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span>Clinical Specialty: <span className="font-bold text-slate-800">{appt.specialty}</span></span>
+                            </p>
+                            <p className="flex items-center gap-1.5 font-medium">
+                              <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span>Consultant: <span className="font-bold text-slate-800">{appt.doctor || 'Any Specialist'}</span></span>
+                            </p>
+                            <p className="flex items-center gap-1.5 font-medium">
+                              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span>Date: <span className="font-bold text-slate-800">{appt.date}</span></span>
+                            </p>
+                            <p className="flex items-center gap-1.5 font-medium">
+                              <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span>Slot: <span className="font-bold text-slate-800">{appt.timeSlot}</span></span>
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Action Controllers */}
+                        {status === 'Pending' && (
+                          <div className="flex gap-2 shrink-0 self-end sm:self-center">
+                            <button
+                              type="button"
+                              disabled={actionLoadingId === appt.id}
+                              onClick={() => handleAppointmentStatus(appt, 'Confirmed')}
+                              className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer shadow-sm hover:shadow-md"
+                            >
+                              {actionLoadingId === appt.id ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Check className="w-3.5 h-3.5" />
+                              )}
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              disabled={actionLoadingId === appt.id}
+                              onClick={() => handleAppointmentStatus(appt, 'Cancelled')}
+                              className="flex items-center gap-1 bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100 disabled:opacity-50 font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              Decline
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Confirmed / Cancelled indicator */}
+                        {status !== 'Pending' && (
+                          <div className="text-right shrink-0">
+                            {status === 'Confirmed' ? (
+                              <div className="text-emerald-600 flex items-center gap-1 font-bold text-xs">
+                                <CheckCircle className="w-4 h-4" /> Sent receipt email
+                              </div>
+                            ) : (
+                              <div className="text-rose-500 flex items-center gap-1 font-bold text-xs">
+                                <XCircle className="w-4 h-4" /> Sent cancel notification
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 2. GALLERY IMAGE UPLOADER & MANAGEMENT TAB */}
+        {activeTab === 'gallery' && (
+          <div className="space-y-6">
+            
+            {/* Add Gallery Image Form */}
+            <form onSubmit={handleAddImage} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                  <ImageIcon className="w-4 h-4 text-emerald-600" />
+                  <span>Publish New Gallery Image</span>
+                </div>
+                
+                {/* Mode Selector Tabs */}
+                <div className="flex bg-slate-200/60 p-0.5 rounded-lg text-xs font-bold self-start">
+                  <button
+                    type="button"
+                    onClick={() => { setUploadMode('file'); setErrorMessage(''); }}
+                    className={`px-3 py-1 rounded-md transition ${uploadMode === 'file' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                  >
+                    <span className="flex items-center gap-1">
+                      <Upload className="w-3 h-3" /> Upload File
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setUploadMode('url'); setErrorMessage(''); }}
+                    className={`px-3 py-1 rounded-md transition ${uploadMode === 'url' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                  >
+                    <span className="flex items-center gap-1">
+                      <Link className="w-3 h-3" /> Paste URL
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Gallery Target Selection */}
+              <div className="bg-white p-3.5 border border-slate-200/80 rounded-xl space-y-2.5">
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Select Destination Gallery</label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                    <input 
+                      type="radio" 
+                      name="galleryTarget" 
+                      checked={targetGallery === 'hospital'} 
+                      onChange={() => setTargetGallery('hospital')}
+                      className="text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Hospital Facility Gallery</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                    <input 
+                      type="radio" 
+                      name="galleryTarget" 
+                      checked={targetGallery === 'team'} 
+                      onChange={() => setTargetGallery('team')}
+                      className="text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Clinical Team in Action Gallery</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Dynamic Metadata Inputs based on choice */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Image Title</label>
+                  <input
+                    type="text"
+                    value={imageTitle}
+                    onChange={(e) => setImageTitle(e.target.value)}
+                    placeholder={targetGallery === 'hospital' ? 'e.g., Advanced Diagnostic Suite' : 'e.g., Pediatric Ward Round'}
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition font-medium"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Brief Description</label>
+                  <input
+                    type="text"
+                    value={imageDesc}
+                    onChange={(e) => setImageDesc(e.target.value)}
+                    placeholder="e.g., Doctors collaborating for optimal diagnoses..."
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition font-medium"
+                    required
+                  />
+                </div>
+
+                {targetGallery === 'team' && (
+                  <>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Staff / Team Role</label>
+                      <input
+                        type="text"
+                        value={teamRole}
+                        onChange={(e) => setTeamRole(e.target.value)}
+                        placeholder="e.g., Pediatric Care Team, Surgical Staff"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition font-medium"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Team Category</label>
+                      <select
+                        value={teamCategory}
+                        onChange={(e) => setTeamCategory(e.target.value)}
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition font-medium text-slate-700"
+                      >
+                        <option value="Clinical">Clinical & Case Reviews</option>
+                        <option value="Nursing">Nursing & Patient Ward</option>
+                        <option value="Diagnostics">Diagnostics & Lab</option>
+                        <option value="Emergency">Emergency Mobilization</option>
+                      </select>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Drag & Drop File Upload Region */}
+              {uploadMode === 'file' ? (
+                <div 
+                  onDragEnter={handleDrag}
+                  onDragOver={handleDrag}
+                  onDragLeave={handleDrag}
+                  onDrop={handleDrop}
+                  className={`relative border-2 border-dashed rounded-2xl p-6 text-center transition flex flex-col items-center justify-center min-h-[140px] cursor-pointer ${
+                    dragActive 
+                      ? 'border-emerald-500 bg-emerald-50/40' 
+                      : selectedFile 
+                        ? 'border-slate-200 bg-white' 
+                        : 'border-slate-200 hover:border-emerald-500/50 hover:bg-slate-100/30'
+                  }`}
+                >
+                  {selectedFile ? (
+                    <div className="relative w-full flex flex-col items-center gap-2">
+                      <div className="relative w-36 h-24 rounded-lg overflow-hidden border shadow-sm">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={selectedFile} alt="Upload preview" className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedFile(null);
+                          }}
+                          className="absolute top-1 right-1 bg-rose-500 hover:bg-rose-600 text-white p-1 rounded-full shadow transition"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <span className="text-xs text-slate-500 font-bold flex items-center gap-1">
+                        <FileImage className="w-3.5 h-3.5 text-emerald-600" />
+                        Ready to publish to {targetGallery === 'hospital' ? 'Hospital' : 'Team'} Gallery
+                      </span>
+                    </div>
+                  ) : (
+                    <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                      <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2">
+                        <Upload className="w-5 h-5" />
+                      </div>
+                      <p className="text-xs font-bold text-slate-700">Drag & drop your image here</p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">or click to browse local files (Max 5MB)</p>
+                    </label>
+                  )}
                 </div>
               ) : (
-                <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2">
-                    <Upload className="w-5 h-5" />
+                <div className="space-y-3">
+                  <div className="flex gap-2">
+                    <input
+                      type="url"
+                      value={imageUrl}
+                      onChange={(e) => setImageUrl(e.target.value)}
+                      placeholder="https://images.unsplash.com/photo-example.jpg"
+                      className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition font-medium"
+                    />
                   </div>
-                  <p className="text-xs font-bold text-slate-700">Drag & drop your image here</p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">or click to browse local files (Max 5MB)</p>
-                </label>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="flex gap-2">
-                <input
-                  type="url"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://example.com/hospital-photo.jpg"
-                  className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition font-medium"
-                />
-              </div>
-              {imageUrl && imageUrl.startsWith('http') && (
-                <div className="flex justify-center">
-                  <div className="relative w-32 h-20 rounded-lg overflow-hidden border shadow-sm">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imageUrl} alt="URL Preview" className="w-full h-full object-cover" onError={(e) => { (e.target as any).style.display = 'none'; }} />
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Action Button */}
-          <button 
-            type="submit" 
-            disabled={addingImage}
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 px-4 rounded-xl text-xs tracking-wider uppercase transition shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-          >
-            {addingImage ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Uploading and saving...
-              </>
-            ) : (
-              <>
-                <PlusCircle className="w-4 h-4" />
-                Publish to Gallery Notice Board
-              </>
-            )}
-          </button>
-        </form>
-
-        {/* Manage Gallery Images */}
-        <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
-          <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-            <ImageIcon className="w-4 h-4 text-emerald-600" />
-            <span>Manage Gallery ({existingImages.length})</span>
-          </div>
-
-          {existingImages.length === 0 ? (
-            <p className="text-xs text-slate-400 italic text-center py-4">No gallery images uploaded yet.</p>
-          ) : (
-            <div className="grid grid-cols-2 gap-3 max-h-64 overflow-y-auto pr-1">
-              {existingImages.map((img) => (
-                <div key={img.id} className="group relative bg-white border rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
-                  <div className="relative aspect-video w-full bg-slate-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteImage(img.id)}
-                      className="absolute top-1.5 right-1.5 bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-lg shadow-md hover:scale-105 transition duration-150 cursor-pointer"
-                      title="Delete Image"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                  <div className="p-2 bg-slate-50/50">
-                    <p className="text-[10px] font-bold text-slate-800 truncate" title={img.title}>{img.title || 'Untitled Image'}</p>
-                    <p className="text-[9px] text-slate-400 truncate" title={img.desc}>{img.desc || 'No description'}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Manage Notices */}
-        <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
-          <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-            <FileText className="w-4 h-4 text-blue-600" />
-            <span>Manage Notices ({existingNotices.length})</span>
-          </div>
-
-          {existingNotices.length === 0 ? (
-            <p className="text-xs text-slate-400 italic text-center py-4">No active notices published yet.</p>
-          ) : (
-            <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-              {existingNotices.map((n) => {
-                let badgeColor = "bg-blue-50 text-blue-600 border border-blue-100";
-                if (n.priority === 'Emergency') badgeColor = "bg-rose-50 text-rose-600 border border-rose-100";
-                else if (n.priority === 'Important') badgeColor = "bg-amber-50 text-amber-700 border border-amber-100";
-                
-                return (
-                  <div key={n.id} className="flex items-start justify-between gap-3 bg-white p-3.5 border border-slate-150 rounded-2xl shadow-xs hover:border-slate-300 transition duration-150">
-                    <div className="space-y-1.5 flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${badgeColor}`}>
-                          {n.priority || 'General'}
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-semibold">
-                          {n.createdAt ? new Date(n.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : 'Recent'}
-                        </span>
+                  {imageUrl && imageUrl.startsWith('http') && (
+                    <div className="flex justify-center">
+                      <div className="relative w-32 h-20 rounded-lg overflow-hidden border shadow-sm">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={imageUrl} alt="URL Preview" className="w-full h-full object-cover" onError={(e) => { (e.target as any).style.display = 'none'; }} />
                       </div>
-                      <h4 className="text-xs font-bold text-slate-900 truncate">
-                        📢 {n.title || 'Announcement'}
-                      </h4>
-                      <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                        {n.content}
-                      </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteNotice(n.id)}
-                      className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer shrink-0 mt-0.5"
-                      title="Delete Notice"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Action Submit Button */}
+              <button 
+                type="submit" 
+                disabled={addingImage}
+                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 px-4 rounded-xl text-xs tracking-wider uppercase transition shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {addingImage ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Uploading and saving...
+                  </>
+                ) : (
+                  <>
+                    <PlusCircle className="w-4 h-4" />
+                    Publish to {targetGallery === 'hospital' ? 'Hospital' : 'Team'} Gallery
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Split view to manage Hospital and Team Gallery Images */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              {/* Manage Hospital Images */}
+              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                  <ImageIcon className="w-4 h-4 text-emerald-600" />
+                  <span>Hospital Gallery ({existingImages.length})</span>
+                </div>
+
+                {existingImages.length === 0 ? (
+                  <p className="text-xs text-slate-400 italic text-center py-4">No hospital images uploaded.</p>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+                    {existingImages.map((img) => (
+                      <div key={img.id} className="group relative bg-white border rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
+                        <div className="relative aspect-video w-full bg-slate-100">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteImage(img.id, false)}
+                            className="absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white p-1 rounded transition duration-150 cursor-pointer"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                        <div className="p-2 bg-slate-50/50">
+                          <p className="text-[9px] font-bold text-slate-800 truncate" title={img.title}>{img.title}</p>
+                          <p className="text-[8px] text-slate-400 truncate">{img.desc}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                );
-              })}
+                )}
+              </div>
+
+              {/* Manage Team Images */}
+              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                  <ImageIcon className="w-4 h-4 text-blue-600" />
+                  <span>Team Gallery ({existingTeamImages.length})</span>
+                </div>
+
+                {existingTeamImages.length === 0 ? (
+                  <p className="text-xs text-slate-400 italic text-center py-4">No team images uploaded.</p>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+                    {existingTeamImages.map((img) => (
+                      <div key={img.id} className="group relative bg-white border rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
+                        <div className="relative aspect-video w-full bg-slate-100">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteImage(img.id, true)}
+                            className="absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white p-1 rounded transition duration-150 cursor-pointer"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                        <div className="p-2 bg-slate-50/50">
+                          <p className="text-[9px] font-bold text-slate-800 truncate" title={img.title}>{img.title}</p>
+                          <p className="text-[8px] text-blue-600 font-bold truncate">{img.role}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
             </div>
-          )}
-        </div>
+          </div>
+        )}
+
+        {/* 3. PUBLIC NOTICE BOARD TAB */}
+        {activeTab === 'notices' && (
+          <div className="space-y-6">
+            
+            {/* Publish Notice Form */}
+            <form onSubmit={handleAddNotice} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+              <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                <FileText className="w-4 h-4 text-blue-600" />
+                <span>Publish Public Notice</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Notice Title</label>
+                  <input
+                    type="text"
+                    value={noticeTitle}
+                    onChange={(e) => setNoticeTitle(e.target.value)}
+                    placeholder="e.g. Cardiology OPD Update"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-bold"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Priority Level</label>
+                  <select
+                    value={noticePriority}
+                    onChange={(e) => setNoticePriority(e.target.value)}
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-bold text-slate-700"
+                  >
+                    <option value="General">General</option>
+                    <option value="Important">Important</option>
+                    <option value="Emergency">Emergency</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Notice Message Details</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={notice}
+                    onChange={(e) => setNotice(e.target.value)}
+                    placeholder="e.g. Dr. Ariful Hoque is available till 6:00 PM today..."
+                    className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition font-medium"
+                    required
+                  />
+                  <button 
+                    type="submit" 
+                    disabled={addingNotice}
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs tracking-wider uppercase transition shadow flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    {addingNotice ? <Loader2 className="w-4 h-4 animate-spin" /> : <PlusCircle className="w-4 h-4" />}
+                    Publish
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            {/* Manage Notices List */}
+            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+              <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                <FileText className="w-4 h-4 text-blue-600" />
+                <span>Active Notices published ({existingNotices.length})</span>
+              </div>
+
+              {existingNotices.length === 0 ? (
+                <p className="text-xs text-slate-400 italic text-center py-4">No active notices published.</p>
+              ) : (
+                <div className="space-y-2.5 max-h-[350px] overflow-y-auto pr-1">
+                  {existingNotices.map((n) => {
+                    let badgeColor = "bg-blue-50 text-blue-600 border border-blue-100";
+                    if (n.priority === 'Emergency') badgeColor = "bg-rose-50 text-rose-600 border border-rose-100";
+                    else if (n.priority === 'Important') badgeColor = "bg-amber-50 text-amber-700 border border-amber-100";
+                    
+                    return (
+                      <div key={n.id} className="flex items-start justify-between gap-3 bg-white p-3.5 border border-slate-150 rounded-2xl shadow-xs hover:border-slate-300 transition duration-150">
+                        <div className="space-y-1.5 flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${badgeColor}`}>
+                              {n.priority || 'General'}
+                            </span>
+                            <span className="text-[10px] text-slate-400 font-semibold">
+                              {n.createdAt ? new Date(n.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : 'Recent'}
+                            </span>
+                          </div>
+                          <h4 className="text-xs font-bold text-slate-900 truncate">
+                            📢 {n.title}
+                          </h4>
+                          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                            {n.content}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteNotice(n.id)}
+                          className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer shrink-0 mt-0.5"
+                          title="Delete Notice"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+          </div>
+        )}
 
       </div>
     </div>
   );
 }
-

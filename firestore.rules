@@ -7,5 +7,11 @@ service cloud.firestore {
     match /images/{imageId} {
       allow read, write: if true;
     }
+    match /appointments/{appointmentId} {
+      allow read, write: if true;
+    }
+    match /team_gallery/{imageId} {
+      allow read, write: if true;
+    }
   }
 }
