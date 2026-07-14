@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { db, auth } from '../lib/firebase';
-import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, updateDoc, setDoc } from 'firebase/firestore';
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebase/auth';
 import { 
   Lock, Mail, LogOut, PlusCircle, Image as ImageIcon, FileText, CheckCircle2, 
@@ -292,9 +292,9 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         setLoading(true);
         const compressed = await compressImage(file);
         
-        await updateDoc(doc(db, 'site_settings', 'logo'), {
+        await setDoc(doc(db, 'site_settings', 'logo'), {
           logoUrl: compressed
-        });
+        }, { merge: true });
         
         setSuccessMessage('Logo updated successfully!');
         setTimeout(() => setSuccessMessage(''), 3000);
@@ -313,9 +313,9 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     }
     try {
         setLoading(true);
-        await updateDoc(doc(db, 'site_settings', 'logo'), {
+        await setDoc(doc(db, 'site_settings', 'logo'), {
             logoUrl: logoUrlInput
-        });
+        }, { merge: true });
         setSuccessMessage('Logo updated successfully!');
         setLogoUrlInput('');
         setTimeout(() => setSuccessMessage(''), 3000);

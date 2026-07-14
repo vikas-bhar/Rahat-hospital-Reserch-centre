@@ -14,6 +14,9 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const widthHeight = size || 120;
 
+  // Validate the URL: it should start with '/', 'http', or 'https' to be valid for next/image
+  const isValidUrl = logoUrl && (logoUrl.startsWith('/') || logoUrl.startsWith('http'));
+
   useEffect(() => {
     const unsub = onSnapshot(doc(db, 'site_settings', 'logo'), (doc) => {
         if (doc.exists()) {
@@ -25,7 +28,7 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
 
   return (
     <Image 
-      src={logoUrl || "/logo.svg"} 
+      src={isValidUrl ? logoUrl! : "/logo.svg"} 
       alt="Raahat Hospital Logo" 
       className={`object-contain ${className}`}
       width={widthHeight}
