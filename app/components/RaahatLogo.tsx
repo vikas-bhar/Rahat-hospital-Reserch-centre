@@ -14,8 +14,8 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const widthHeight = size || 120;
 
-  // Validate the URL: it should start with '/', 'http', or 'https' to be valid for next/image
-  const isValidUrl = logoUrl && (logoUrl.startsWith('/') || logoUrl.startsWith('http'));
+  const isDataUrl = logoUrl && logoUrl.startsWith('data:');
+  const isValidUrl = logoUrl && (logoUrl.startsWith('/') || logoUrl.startsWith('http') || isDataUrl);
 
   useEffect(() => {
     const unsub = onSnapshot(doc(db, 'site_settings', 'logo'), (doc) => {
@@ -34,6 +34,7 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
       width={widthHeight}
       height={widthHeight}
       priority
+      unoptimized={!!isDataUrl}
     />
   );
 }
