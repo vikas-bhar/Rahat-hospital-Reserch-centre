@@ -1,4 +1,5 @@
 'use client'
+/* eslint-disable @next/next/no-img-element */
 
 import { useState, useEffect } from 'react';
 import { db, auth } from '../lib/firebase';
@@ -1188,7 +1189,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                   {selectedFile ? (
                     <div className="relative w-full flex flex-col items-center gap-2">
                       <div className="relative w-36 h-24 rounded-lg overflow-hidden border shadow-sm">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={selectedFile} alt="Upload preview" className="w-full h-full object-cover" />
                         <button
                           type="button"
@@ -1236,7 +1236,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                   {imageUrl && imageUrl.startsWith('http') && (
                     <div className="flex justify-center">
                       <div className="relative w-32 h-20 rounded-lg overflow-hidden border shadow-sm">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={imageUrl} alt="URL Preview" className="w-full h-full object-cover" onError={(e) => { (e.target as any).style.display = 'none'; }} />
                       </div>
                     </div>
@@ -1281,8 +1280,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                     {existingImages.map((img) => (
                       <div key={img.id} className="group relative bg-white border rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
                         <div className="relative aspect-video w-full bg-slate-100">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
+                           <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
                           <button
                             type="button"
                             onClick={() => handleDeleteImage(img.id, false)}
@@ -1316,7 +1314,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                     {existingTeamImages.map((img) => (
                       <div key={img.id} className="group relative bg-white border rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
                         <div className="relative aspect-video w-full bg-slate-100">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
+ 
                           <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
                           <button
                             type="button"
