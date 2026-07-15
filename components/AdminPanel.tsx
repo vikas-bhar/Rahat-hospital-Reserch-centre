@@ -830,7 +830,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const pendingCount = existingAppointments.filter(app => app.status === 'Pending' || !app.status).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-[386px]">
       <div className="flex items-center justify-between border-b pb-4">
         <div>
           <h2 className="text-xl font-black text-slate-900 font-outfit">Raahat Clinical Hub</h2>
@@ -859,10 +859,10 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       )}
 
       {/* Dynamic Tab Navigation */}
-      <div className="flex border-b border-slate-200 gap-1 font-sans">
+      <div className="flex border-b border-slate-200 gap-1 font-sans w-[286px]">
         <button
           onClick={() => { setActiveTab('appointments'); setErrorMessage(''); setSuccessMessage(''); }}
-          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 text-left w-[111.703px] ${
             activeTab === 'appointments'
               ? 'border-blue-600 text-blue-600 font-black'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -878,18 +878,18 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         </button>
         <button
           onClick={() => { setActiveTab('gallery'); setErrorMessage(''); setSuccessMessage(''); }}
-          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 w-[973.047px] ${
             activeTab === 'gallery'
               ? 'border-emerald-600 text-emerald-600 font-black'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <ImageIcon className="w-4 h-4 text-emerald-500" />
-          <span>Gallery Desk</span>
+          <span className="text-left">Gallery Desk</span>
         </button>
         <button
           onClick={() => { setActiveTab('notices'); setErrorMessage(''); setSuccessMessage(''); }}
-          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 text-left w-[96.742px] ${
             activeTab === 'notices'
               ? 'border-blue-600 text-blue-600 font-black'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -900,7 +900,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         </button>
         <button
           onClick={() => { setActiveTab('settings'); setErrorMessage(''); setSuccessMessage(''); }}
-          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 text-left w-[92.055px] ${
             activeTab === 'settings'
               ? 'border-blue-600 text-blue-600 font-black'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -911,7 +911,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         </button>
         <button
           onClick={() => { setActiveTab('doctors'); setErrorMessage(''); setSuccessMessage(''); }}
-          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 w-[98.625px] ${
             activeTab === 'doctors'
               ? 'border-indigo-600 text-indigo-600 font-black'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -936,12 +936,12 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
             </div>
 
             {existingAppointments.length === 0 ? (
-              <div className="p-8 text-center border-2 border-dashed rounded-3xl bg-slate-50/50">
+              <div className="p-8 text-center border-2 border-dashed rounded-3xl bg-slate-50/50 w-[446px]">
                 <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-2" />
                 <p className="text-xs text-slate-400 italic">No appointments have been booked yet.</p>
               </div>
             ) : (
-              <div className="space-y-3.5 max-h-[500px] overflow-y-auto pr-1">
+              <div className="space-y-3.5 max-h-[500px] overflow-y-auto pr-1 w-[446px]">
                 {existingAppointments.map((appt) => {
                   const status = appt.status || 'Pending';
                   let statusColor = "bg-amber-50 text-amber-700 border border-amber-100";
@@ -1505,6 +1505,14 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                 <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
                   <Stethoscope className="w-4 h-4 text-indigo-600" />
                   <span>{editingDoctorId ? 'Edit Doctor Profile' : 'Add New Consultant'}</span>
+                  {editingDoctorId && (
+                    <button 
+                      onClick={handleCancelDoctorEdit}
+                      className="ml-2 text-[10px] text-indigo-600 hover:text-indigo-800 font-bold bg-indigo-50 px-2 py-0.5 rounded-lg transition"
+                    >
+                      + Add New
+                    </button>
+                  )}
                 </div>
                 {editingDoctorId && (
                   <button 

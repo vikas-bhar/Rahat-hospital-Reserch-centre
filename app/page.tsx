@@ -5,7 +5,6 @@ import { RaahatLogo } from './components/RaahatLogo';
 import Image from 'next/image';
 import hospitalBuildingExterior from '../src/assets/images/hospital_building_exterior_1783836010507.jpg';
 import raahatHospitalBuilding from '../src/assets/images/raahat_hospital_building_1784042731776.jpg';
-import realHospitalLobby from '../src/assets/images/real_hospital_lobby_1783866042243.jpg';
 import healthcareExcellenceAward from '../src/assets/images/healthcare_excellence_award_1783931161840.jpg';
 import raahatMedicalLogo from '../src/assets/images/raahat_medical_logo_1783931445903.jpg';
 import { 
@@ -241,76 +240,65 @@ const doctors = [
     experience: '12+ Years of Advanced Surgical Practice',
     reviews: '98% Patient Trust (520+ Reviews)',
     timings: 'Monday to Saturday'
+  },
+  {
+    name: 'Dr. Reaz Uddin Ahmed',
+    specialty: 'Medical Department',
+    details: 'MBBS, MD | Consultant Anesthesiologist · 20+ Years',
+    avatar: '/5c622165-6506-4598-982f-490e0b746c17.jpg',
+    bio: 'Dr. Reaz Uddin Ahmed is a distinguished anesthesiologist with more than twenty years of experience in clinical practice. Throughout his medical career, he has been committed to providing safe, compassionate, and patient-centered care, earning the trust and respect of patients, colleagues, and the wider healthcare community.',
+    education: 'MBBS, MD (Anesthesiology)',
+    experience: '20+ Years of Comprehensive Practice',
+    reviews: '99% Patient Satisfaction (610+ Reviews)',
+    timings: 'Monday to Saturday'
   }
 ];
 
 // Our Dedicated Staff Gallery Images
 const staffGalleryImages = [
-  { title: 'Clinical Board & Consultants', desc: 'Dr. Ariful Hoque and team reviewing complex patient diagnostic files.', url: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&h=450&q=80' },
-  { title: 'Specialized Neonatal Care Team', desc: 'Our dedicated pediatric nurses monitoring vitals of newborns.', url: 'https://images.unsplash.com/photo-1502740479091-635887520276?auto=format&fit=crop&w=600&h=450&q=80' },
-  { title: 'Physiotherapy & Rehabilitation Unit', desc: 'Therapists guiding patients through post-surgical orthopedics rehabilitation.', url: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=600&h=450&q=80' },
-  { title: 'Pathology & Diagnostic Technicians', desc: 'Lab specialists processing high-accuracy diagnostic and blood analysis.', url: 'https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=600&h=450&q=80' },
-  { title: 'Emergency Response & Triage', desc: 'Paramedics and response staff prepared 24/7 for golden-hour dispatch.', url: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=600&h=450&q=80' },
-  { title: 'Continuous Professional Education', desc: 'Healthcare staff participating in monthly training and clinical quality seminars.', url: 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=600&h=450&q=80' }
+  { title: 'Pharmacy Team', desc: 'Our qualified pharmacy specialists ensuring precise, around-the-clock medicine dispensation.', url: 'https://i.ibb.co/v6y2djss/Whats-App-Image-2026-07-15-at-21-28-50.jpg' },
+  { title: 'Laboratory Team', desc: 'Diagnostics lab experts conducting accurate clinical testing and biochemistry analyses.', url: 'https://i.ibb.co/chsLgnqQ/Whats-App-Image-2026-07-15-at-21-29-07.jpg' },
+  { title: 'ICU Team', desc: 'Highly trained critical care clinicians managing life-support systems and patient vitals 24/7.', url: 'https://i.ibb.co/M5RLsw5T/Whats-App-Image-2026-07-15-at-21-29-28.jpg' },
+  { title: 'Nursing Team', desc: 'Dedicated nursing officers providing continuous warmth, support, and clinical care.', url: 'https://i.ibb.co/20h4qkhZ/Whats-App-Image-2026-07-15-at-21-30-23.jpg' },
+  { title: 'CT Scan & X-Ray Team', desc: 'Radiology technologists operating state-of-the-art diagnostic imaging scanners for fast diagnosis.', url: 'https://i.ibb.co/6RqmJymw/Whats-App-Image-2026-07-15-at-21-34-22.jpg' }
 ];
 
 // Team Gallery Images
 const teamGalleryImages = [
   {
-    title: 'Multi-Disciplinary Medical Case Review',
-    role: 'Medical Board & Consultants',
+    title: 'Professional Pharmacy & Medicine Dispensation',
+    role: 'Pharmacy Team',
     category: 'Clinical',
-    url: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&h=450&q=80',
-    desc: 'Dr. Ariful Hoque and team reviewing complex patient diagnostic files.'
+    url: 'https://i.ibb.co/v6y2djss/Whats-App-Image-2026-07-15-at-21-28-50.jpg',
+    desc: 'Our qualified pharmacy specialists ensuring precise, around-the-clock medication dispensation.'
   },
   {
-    title: 'Neonatal & Pediatrics Ward rounds',
-    role: 'Pediatric Care Team',
-    category: 'Nursing',
-    url: 'https://images.unsplash.com/photo-1502740479091-635887520276?auto=format&fit=crop&w=600&h=450&q=80',
-    desc: 'Our specialized neonatal care nurses monitoring vitals of a newborn.'
-  },
-  {
-    title: 'Post-Operative Rehabilitation',
-    role: 'Physiotherapy & Rehab Unit',
-    category: 'Clinical',
-    url: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=600&h=450&q=80',
-    desc: 'Therapists guiding patients through post-surgical orthopedics rehabilitation.'
-  },
-  {
-    title: 'Pathology & Diagnostics Laboratory',
-    role: 'Advanced Pathology Lab',
+    title: 'Advanced Pathology & Hematology Investigations',
+    role: 'Laboratory Team',
     category: 'Diagnostics',
-    url: 'https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=600&h=450&q=80',
-    desc: 'Radiology and pathology technicians processing high-accuracy diagnostic labs.'
+    url: 'https://i.ibb.co/chsLgnqQ/Whats-App-Image-2026-07-15-at-21-29-07.jpg',
+    desc: 'Diagnostics lab experts conducting accurate clinical testing and biochemical analysis.'
   },
   {
-    title: 'Surgical Instrument Calibration',
-    role: 'Operation Theatre Staff',
-    category: 'Diagnostics',
-    url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=600&h=450&q=80',
-    desc: 'Pre-surgery preparation in our sterile, high-end laparoscopy theatre.'
-  },
-  {
-    title: '24/7 Golden Hour Triage Response',
-    role: 'Emergency & Ambulance Desk',
-    category: 'Emergency',
-    url: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=600&h=450&q=80',
-    desc: 'Paramedic dispatch team during emergency rapid mobilization rounds.'
-  },
-  {
-    title: 'Compassionate Inpatient Nursing',
-    role: 'General Ward Staff',
-    category: 'Nursing',
-    url: 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=600&h=450&q=80',
-    desc: 'Nurses conducting bedside checks to provide warm, comfortable healing support.'
-  },
-  {
-    title: 'Continuous Medical Education Program',
-    role: 'Clinical Research Unit',
+    title: 'Critical Care & Multi-Disciplinary ICU Monitoring',
+    role: 'ICU Specialist Team',
     category: 'Clinical',
-    url: 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=600&h=450&q=80',
-    desc: 'Our staff participating in monthly continuous education & quality seminars.'
+    url: 'https://i.ibb.co/M5RLsw5T/Whats-App-Image-2026-07-15-at-21-29-28.jpg',
+    desc: 'Highly trained critical care clinicians managing life-support systems and patient vitals 24/7.'
+  },
+  {
+    title: 'Compassionate Nursing & Patient Welfare Services',
+    role: 'Nursing Care Team',
+    category: 'Nursing',
+    url: 'https://i.ibb.co/20h4qkhZ/Whats-App-Image-2026-07-15-at-21-30-23.jpg',
+    desc: 'Dedicated nursing officers providing continuous warmth, support, and clinical care.'
+  },
+  {
+    title: 'High-Precision CT Scanning & Digital Radiography',
+    role: 'Imaging & Radiology Team',
+    category: 'Diagnostics',
+    url: 'https://i.ibb.co/6RqmJymw/Whats-App-Image-2026-07-15-at-21-34-22.jpg',
+    desc: 'Radiology technologists operating state-of-the-art diagnostic imaging scanners for fast diagnosis.'
   }
 ];
 
@@ -506,7 +494,8 @@ export default function HospitalLandingPage() {
     const getLocalImages = () => {
       try {
         const stored = JSON.parse(localStorage.getItem('raahat_local_images') || '[]');
-        return stored.map((img: any) => ({
+        const filtered = stored.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
+        return filtered.map((img: any) => ({
           title: 'Raahat Care Facility',
           desc: 'Uploaded hospital gallery view',
           ...img
@@ -545,7 +534,8 @@ export default function HospitalLandingPage() {
     // 2. Team gallery
     const getLocalTeamImages = () => {
       try {
-        return JSON.parse(localStorage.getItem('raahat_local_team_images') || '[]');
+        const local = JSON.parse(localStorage.getItem('raahat_local_team_images') || '[]');
+        return local.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
       } catch {
         return [];
       }
@@ -961,7 +951,7 @@ export default function HospitalLandingPage() {
       </section>
 
       {/* ABOUT THE HOSPITAL COMPREHENSIVE SECTION */}
-      <section id="about" className="px-6 py-24 bg-slate-50 border-y border-slate-100">
+      <div id="about" className="px-6 py-24 bg-slate-50 border-y border-slate-100">
         <div className="max-w-5xl mx-auto space-y-20">
           
           {/* About Us & Lobby Image */}
@@ -991,11 +981,10 @@ export default function HospitalLandingPage() {
             <div className="lg:col-span-5">
               <div className="relative rounded-3xl overflow-hidden shadow-xl border bg-slate-100 aspect-[4/3] w-full group">
                 <Image 
-                  src={realHospitalLobby} 
+                  src="https://i.ibb.co/kVz7ZjRB/Gemini-Generated-Image-tgc2ghtgc2ghtgc2.png" 
                   alt="Raahat Hospital lobby interior"
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  placeholder="blur"
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-slate-900/10 pointer-events-none" />
@@ -1059,46 +1048,39 @@ export default function HospitalLandingPage() {
 
           </div>
 
-          {/* LEADERSHIP & RECOGNITION Section */}
+          {/* DR. REAZ UDDIN AHMED SECTION */}
           <div className="pt-16 border-t border-slate-200">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              {/* Left Column: Owner with Award Image */}
+              {/* Left Column: Image */}
               <div className="lg:col-span-5 order-2 lg:order-1">
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/3] w-full group">
+                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/5] w-full group">
                   <Image 
-                    src="https://i.ibb.co/0VjzQJJv/Whats-App-Image-2026-07-12-at-23-44-59.jpg" 
-                    alt="Raahat Hospital Official Logo"
+                    src="/5c622165-6506-4598-982f-490e0b746c17.jpg" 
+                    alt="Dr. Reaz Uddin Ahmed"
                     fill
-                    className="object-contain p-6 bg-white transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
                     referrerPolicy="no-referrer"
                   />
-                  <div className="absolute inset-0 bg-slate-950/5 pointer-events-none" />
-                  <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md px-5 py-3.5 rounded-2xl border border-slate-100 text-left shadow-lg">
-                    <p className="text-xs font-black text-blue-700 uppercase tracking-wider mb-0.5">Official Emblem</p>
-                    <p className="text-sm font-bold text-slate-900 leading-tight">Raahat Hospital & Research Center</p>
-                    <p className="text-[11px] text-slate-500 mt-1">The official registered seal representing our commitment to compassionate, affordable, and high-quality multi-specialty care.</p>
-                  </div>
                 </div>
               </div>
 
-              {/* Right Column: Message & Bio */}
+              {/* Right Column: Bio */}
               <div className="lg:col-span-7 space-y-6 text-left order-1 lg:order-2">
-                <div className="inline-block bg-amber-50 text-amber-800 border border-amber-200/60 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                  FOUNDER & CHAIRMAN
+                <div className="inline-block bg-blue-50 text-blue-800 border border-blue-200/60 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                  CONSULTANT ANESTHESIOLOGIST
                 </div>
                 <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit tracking-tight leading-tight">
-                  Visionary Leadership, Proven Excellence
+                  Dr. Reaz Uddin Ahmed
                 </h3>
                 <p className="text-base text-slate-600 leading-relaxed font-sans">
-                  Under the visionary leadership of our Founder & Chairman, <strong className="text-slate-950 font-bold">Dr. A. K. Khan</strong>, Raahat Hospital has grown from a humble clinic to a premier multi-specialty healthcare institution. Dr. Khan’s relentless pursuit of clinical excellence and community welfare has earned him several national healthcare leadership awards.
+                  Dr. Reaz Uddin Ahmed is a distinguished anesthesiologist with more than twenty years of experience in clinical practice. Throughout his medical career, he has been committed to providing safe, compassionate, and patient-centered care, earning the trust and respect of patients, colleagues, and the wider healthcare community.
                 </p>
-                <div className="p-6 bg-blue-50/40 rounded-2xl border border-blue-100/50 relative">
-                  <span className="absolute top-2 left-3 text-4xl text-blue-200/50 font-serif leading-none">&ldquo;</span>
-                  <p className="text-sm italic text-slate-700 font-medium pl-3 relative z-10">
-                    &ldquo;Healthcare is not a business; it is a sacred responsibility. Every single recognition we receive belongs to our entire staff of doctors, nurses, and support personnel who work around the clock to provide premium quality healing to every patient who walks through our doors.&rdquo;
-                  </p>
-                  <p className="text-xs font-bold text-slate-900 mt-3 pl-3">— Dr. A. K. Khan, Founder & Managing Director</p>
-                </div>
+                <p className="text-base text-slate-600 leading-relaxed font-sans">
+                  Beyond his achievements in medicine, Dr. Ahmed is also a visionary entrepreneur and educationist. Guided by a strong belief in the transformative power of education, he has played a leading role in establishing and supporting numerous educational institutions. His efforts have created valuable opportunities for students and contributed significantly to the advancement of quality education in his community.
+                </p>
+                <p className="text-base text-slate-600 leading-relaxed font-sans">
+                  Combining professional excellence with social responsibility, Dr. Ahmed has dedicated his life to serving humanity through healthcare, education, and leadership. His unique ability to bridge the fields of medicine and entrepreneurship has enabled him to make a lasting impact on both individual lives and institutional development.
+                </p>
               </div>
             </div>
           </div>
@@ -1202,7 +1184,7 @@ export default function HospitalLandingPage() {
           </div>
 
         </div>
-      </section>
+      </div>
 
       {/* GALLERY SECTION */}
       <section className="px-6 py-20 bg-white">
@@ -1252,11 +1234,11 @@ export default function HospitalLandingPage() {
                 >
                   {[
                     ...galleryImages,
-                    { title: 'Hospital Exterior', desc: 'Raahat Hospital exterior view', url: 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=600&h=450&q=80' },
-                    { title: 'Reception Lobby', desc: 'Modern hospital reception lobby', url: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&h=450&q=80' },
-                    { title: 'Intensive Care Unit', desc: 'State-of-the-art intensive care unit', url: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=600&h=450&q=80' },
-                    { title: 'Operation Theatre', desc: 'Advanced operation theatre', url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=600&h=450&q=80' },
-                    { title: 'Patient Care', desc: 'Hospital patient care area', url: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=600&h=450&q=80' }
+                    { title: 'Digital X-Ray Unit', desc: 'Modern high-frequency digital radiography for rapid and accurate diagnosis.', url: 'https://i.ibb.co/LDNZRs20/Whats-App-Image-2026-07-15-at-21-54-00.jpg' },
+                    { title: 'Color Doppler Ultrasound', desc: 'Advanced non-invasive diagnostic scanning with real-time multi-dimensional imaging.', url: 'https://i.ibb.co/yF8MJHtW/Whats-App-Image-2026-07-15-at-21-54-18.jpg' },
+                    { title: 'Advanced CT Scan Facility', desc: 'State-of-the-art computed tomography imaging offering comprehensive diagnostic details.', url: 'https://i.ibb.co/dwHHgRGT/Whats-App-Image-2026-07-15-at-21-54-31.jpg' },
+                    { title: 'Clinical Pathology Laboratory', desc: 'Fully automated medical lab providing complete range of pathology and bio-tests.', url: 'https://i.ibb.co/WWfSzsWQ/Whats-App-Image-2026-07-15-at-21-54-56.jpg' },
+                    { title: 'OPD Waiting & Registration', desc: 'Modern outpatient department seating area and professional registration desk.', url: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg' }
                   ].map((img, i) => (
                     <div key={i} className="group relative rounded-3xl overflow-hidden h-72 shadow-md border bg-slate-100">
                       <Image 
@@ -1356,12 +1338,12 @@ export default function HospitalLandingPage() {
           {/* DEPARTMENT FILTER CAPSULES */}
           <div className="mb-12">
             {/* Desktop and Tablet: Grid or Wrapped Flex layout */}
-            <div className="hidden md:flex flex-wrap items-center justify-center gap-2.5">
+            <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-5 gap-2">
               {['All', 'Medical Department', 'Orthopedics', 'General & Endo-Laparoscopic Surgery', 'Pediatrics & Neonatology', 'Gynecology & Obstetrics', 'Urology', 'General Surgery', 'Neurology', 'Neuropsychiatry'].map((dept) => (
                 <button
                   key={dept}
                   onClick={() => setSelectedDepartment(dept)}
-                  className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer ${
+                  className={`px-3 py-2 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer text-center ${
                     selectedDepartment === dept
                       ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100'
                       : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
@@ -1373,7 +1355,7 @@ export default function HospitalLandingPage() {
             </div>
 
             {/* Mobile: Horizontal scrolling pills with indicator */}
-            <div className="md:hidden space-y-2">
+            <div className="md:hidden space-y-2 w-[346px]">
               <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest pl-1">Filter by Department</p>
               <div className="flex overflow-x-auto pb-3 gap-2 scrollbar-none snap-x snap-mandatory -mx-6 px-6">
                 {['All', 'Medical Department', 'Orthopedics', 'General & Endo-Laparoscopic Surgery', 'Pediatrics & Neonatology', 'Gynecology & Obstetrics', 'Urology', 'General Surgery', 'Neurology', 'Neuropsychiatry'].map((dept) => (
@@ -2235,7 +2217,7 @@ export default function HospitalLandingPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="relative z-50 inline-block w-full max-w-lg p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
+                className="relative z-50 inline-block w-[652px] max-w-full p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
               >
                 {/* Close Button */}
                 <button 
