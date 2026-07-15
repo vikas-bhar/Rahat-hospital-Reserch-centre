@@ -981,15 +981,15 @@ export default function HospitalLandingPage() {
             <div className="lg:col-span-5">
               <div className="relative rounded-3xl overflow-hidden shadow-xl border bg-slate-100 aspect-[4/3] w-full group">
                 <Image 
-                  src="https://i.ibb.co/kVz7ZjRB/Gemini-Generated-Image-tgc2ghtgc2ghtgc2.png" 
-                  alt="Raahat Hospital lobby interior"
+                  src="https://i.ibb.co/mFRNwLKh/Whats-App-Image-2026-07-15-at-21-27-50-1.jpg" 
+                  alt="Raahat Hospital modern facility"
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-slate-900/10 pointer-events-none" />
                 <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/20 text-center">
-                  <p className="text-xs font-bold text-slate-900">Raahat Hospital lobby interior</p>
+                  <p className="text-xs font-bold text-slate-900">Raahat Hospital modern facility</p>
                 </div>
               </div>
             </div>
