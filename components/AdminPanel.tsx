@@ -30,6 +30,19 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
+  // Custom confirmation modal state to avoid iframe window.confirm blockages
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {}
+  });
+
   // Target gallery choice: hospital vs team
   const [targetGallery, setTargetGallery] = useState<'hospital' | 'team'>('hospital');
   const [teamRole, setTeamRole] = useState('');
@@ -268,6 +281,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       if (docSnapshot.exists()) {
         setSiteSettings(docSnapshot.data());
       }
+    }, (error) => {
+      console.warn("Firestore site settings subscription failed in AdminPanel.", error);
     });
 
     // Listen to Firestore doctors
@@ -437,19 +452,25 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     setSuccessMessage('');
   };
 
-  const handleDeleteDoctor = async (doctorId: string) => {
-    if (!window.confirm('Are you sure you want to remove this doctor profile?')) return;
-    try {
-      setLoading(true);
-      setErrorMessage('');
-      await deleteDoc(doc(db, 'doctors', doctorId));
-      setSuccessMessage('Doctor profile removed successfully!');
-      setTimeout(() => setSuccessMessage(''), 3000);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Error removing doctor profile.');
-    } finally {
-      setLoading(false);
-    }
+  const handleDeleteDoctor = (doctorId: string) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Remove Doctor Profile',
+      message: 'Are you sure you want to remove this doctor profile? This action is permanent and cannot be undone.',
+      onConfirm: async () => {
+        try {
+          setLoading(true);
+          setErrorMessage('');
+          await deleteDoc(doc(db, 'doctors', doctorId));
+          setSuccessMessage('Doctor profile removed successfully!');
+          setTimeout(() => setSuccessMessage(''), 3000);
+        } catch (err: any) {
+          setErrorMessage(err.message || 'Error removing doctor profile.');
+        } finally {
+          setLoading(false);
+        }
+      }
+    });
   };
 
   const handleCancelDoctorEdit = () => {
@@ -629,50 +650,62 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     }
   };
 
-  const handleDeleteImage = async (id: string, isTeam: boolean) => {
-    if (!window.confirm('Are you sure you want to delete this image?')) return;
-    const collectionName = isTeam ? 'team_gallery' : 'images';
-    const fallbackKey = isTeam ? 'raahat_local_team_images' : 'raahat_local_images';
-    const dispatchEventName = isTeam ? 'raahat_team_images_updated' : 'raahat_images_updated';
+  const handleDeleteImage = (id: string, isTeam: boolean) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Delete Gallery Image',
+      message: 'Are you sure you want to delete this image from the gallery? This action is permanent and cannot be undone.',
+      onConfirm: async () => {
+        const collectionName = isTeam ? 'team_gallery' : 'images';
+        const fallbackKey = isTeam ? 'raahat_local_team_images' : 'raahat_local_images';
+        const dispatchEventName = isTeam ? 'raahat_team_images_updated' : 'raahat_images_updated';
 
-    try {
-      if (id.startsWith('local-')) {
-        const local = JSON.parse(localStorage.getItem(fallbackKey) || '[]');
-        const updated = local.filter((img: any) => img.id !== id);
-        localStorage.setItem(fallbackKey, JSON.stringify(updated));
-        window.dispatchEvent(new Event(dispatchEventName));
-        setSuccessMessage('Image removed successfully.');
-        setTimeout(() => setSuccessMessage(''), 3000);
-      } else {
-        await deleteDoc(doc(db, collectionName, id));
-        setSuccessMessage('Image successfully deleted from gallery!');
-        setTimeout(() => setSuccessMessage(''), 3000);
+        try {
+          if (id.startsWith('local-')) {
+            const local = JSON.parse(localStorage.getItem(fallbackKey) || '[]');
+            const updated = local.filter((img: any) => img.id !== id);
+            localStorage.setItem(fallbackKey, JSON.stringify(updated));
+            window.dispatchEvent(new Event(dispatchEventName));
+            setSuccessMessage('Image removed successfully.');
+            setTimeout(() => setSuccessMessage(''), 3000);
+          } else {
+            await deleteDoc(doc(db, collectionName, id));
+            setSuccessMessage('Image successfully deleted from gallery!');
+            setTimeout(() => setSuccessMessage(''), 3000);
+          }
+        } catch (err: any) {
+          setErrorMessage('Failed to delete image: ' + err.message);
+          setTimeout(() => setErrorMessage(''), 4000);
+        }
       }
-    } catch (err: any) {
-      setErrorMessage('Failed to delete image: ' + err.message);
-      setTimeout(() => setErrorMessage(''), 4000);
-    }
+    });
   };
 
-  const handleDeleteNotice = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this notice?')) return;
-    try {
-      if (id.startsWith('local-')) {
-        const local = JSON.parse(localStorage.getItem('raahat_local_notices') || '[]');
-        const updated = local.filter((item: any) => item.id !== id);
-        localStorage.setItem('raahat_local_notices', JSON.stringify(updated));
-        window.dispatchEvent(new Event('raahat_notices_updated'));
-        setSuccessMessage('Notice removed successfully.');
-        setTimeout(() => setSuccessMessage(''), 3000);
-      } else {
-        await deleteDoc(doc(db, 'notices', id));
-        setSuccessMessage('Notice successfully deleted!');
-        setTimeout(() => setSuccessMessage(''), 3000);
+  const handleDeleteNotice = (id: string) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Delete Bulletin Notice',
+      message: 'Are you sure you want to remove this announcement from the bulletin board?',
+      onConfirm: async () => {
+        try {
+          if (id.startsWith('local-')) {
+            const local = JSON.parse(localStorage.getItem('raahat_local_notices') || '[]');
+            const updated = local.filter((item: any) => item.id !== id);
+            localStorage.setItem('raahat_local_notices', JSON.stringify(updated));
+            window.dispatchEvent(new Event('raahat_notices_updated'));
+            setSuccessMessage('Notice removed successfully.');
+            setTimeout(() => setSuccessMessage(''), 3000);
+          } else {
+            await deleteDoc(doc(db, 'notices', id));
+            setSuccessMessage('Notice successfully deleted!');
+            setTimeout(() => setSuccessMessage(''), 3000);
+          }
+        } catch (err: any) {
+          setErrorMessage('Failed to delete notice: ' + err.message);
+          setTimeout(() => setErrorMessage(''), 4000);
+        }
       }
-    } catch (err: any) {
-      setErrorMessage('Failed to delete notice: ' + err.message);
-      setTimeout(() => setErrorMessage(''), 4000);
-    }
+    });
   };
 
   // Appointment status confirmation and dispatching notification email
@@ -1724,6 +1757,40 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         )}
 
       </div>
+
+      {/* Modern custom confirmation modal to avoid sandboxed iframe window.confirm blockages */}
+      {confirmModal.isOpen && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center gap-3 text-rose-600 mb-3">
+              <span className="p-2 bg-rose-50 rounded-full text-base">⚠️</span>
+              <h4 className="text-sm font-bold text-slate-800">{confirmModal.title}</h4>
+            </div>
+            <p className="text-xs text-slate-500 mb-6 leading-relaxed">
+              {confirmModal.message}
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+                className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  confirmModal.onConfirm();
+                  setConfirmModal(prev => ({ ...prev, isOpen: false }));
+                }}
+                className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -19,6 +19,8 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
         if (doc.exists()) {
             setLogoUrl(doc.data().logoUrl);
         }
+    }, (error) => {
+        console.warn("Firestore logo subscription failed.", error);
     });
     return () => unsub();
   }, []);

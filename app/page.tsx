@@ -39,7 +39,8 @@ import {
   FlaskConical,
   Pill,
   Syringe,
-  Truck
+  Truck,
+  Ear
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -47,63 +48,69 @@ import { motion, AnimatePresence } from 'motion/react';
 const specialties = [
   { 
     icon: Stethoscope, 
-    title: 'Medical Department', 
-    desc: 'General medicine, diabetes and internal care.',
+    title: 'Medicine', 
+    desc: 'General medicine, chronic disease management, diabetes and wellness care.',
     color: 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:border-emerald-300'
   },
   { 
     icon: Activity, 
     title: 'Orthopedics', 
-    desc: 'Bone, joint and spine care.',
+    desc: 'Comprehensive bone, joint, spine diagnostics and complex trauma care.',
     color: 'bg-blue-50 text-blue-600 border-blue-100 hover:border-blue-300'
   },
   { 
     icon: Scissors, 
     title: 'General & Endo-Laparoscopic Surgery', 
-    desc: 'Minimally invasive general surgery.',
+    desc: 'Minimally invasive keyhole procedures and general surgeries.',
     color: 'bg-indigo-50 text-indigo-600 border-indigo-100 hover:border-indigo-300'
   },
   { 
     icon: Baby, 
     title: 'Pediatrics & Neonatology', 
-    desc: 'Complete newborn and child care.',
+    desc: 'Newborn care, infant wellness, and pediatric critical support.',
     color: 'bg-pink-50 text-pink-600 border-pink-100 hover:border-pink-300'
-  },
-  { 
-    icon: Sparkles, 
-    title: 'Dermatology', 
-    desc: 'Advanced skin, hair and cosmetic care.',
-    color: 'bg-teal-50 text-teal-600 border-teal-100 hover:border-teal-300'
   },
   { 
     icon: HeartHandshake, 
     title: 'Gynecology & Obstetrics', 
-    desc: 'Comprehensive women\'s health & maternity.',
+    desc: 'Full-spectrum women\'s wellness, advanced maternity, and obstetric care.',
     color: 'bg-purple-50 text-purple-600 border-purple-100 hover:border-purple-300'
   },
   { 
     icon: Droplets, 
     title: 'Urology', 
-    desc: 'Kidney, urinary & men\'s health.',
+    desc: 'Expert care for kidney, bladder, prostate, and urinary disorders.',
     color: 'bg-sky-50 text-sky-600 border-sky-100 hover:border-sky-300'
+  },
+  { 
+    icon: Scissors, 
+    title: 'General Surgery', 
+    desc: 'Surgical interventions for major systemic diseases and trauma.',
+    color: 'bg-rose-50 text-rose-600 border-rose-100 hover:border-rose-300'
+  },
+  { 
+    icon: Brain, 
+    title: 'Neurology', 
+    desc: 'Advanced diagnosis and therapies for brain, nerve, and spinal disorders.',
+    color: 'bg-violet-50 text-violet-600 border-violet-100 hover:border-violet-300'
+  },
+  { 
+    icon: Brain, 
+    title: 'Neuropsychiatry', 
+    desc: 'Dual care for interrelated neurological conditions and mental health.',
+    color: 'bg-amber-50 text-amber-600 border-amber-100 hover:border-amber-300'
   },
   { 
     icon: Eye, 
     title: 'Ophthalmology', 
-    desc: 'Complete eye care and surgery.',
-    color: 'bg-blue-50 text-blue-600 border-blue-100 hover:border-blue-300'
+    desc: 'Comprehensive vision correction, cataract surgeries, and retina care.',
+    color: 'bg-teal-50 text-teal-600 border-teal-100 hover:border-teal-300'
   },
   { 
-    icon: CheckCircle2, 
-    title: 'Internal Medicine', 
-    desc: 'Adult diagnostic & preventive care.',
-    color: 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:border-emerald-300'
-  },
-  { 
-    icon: Layers, 
-    title: 'Urogynecology', 
-    desc: 'Specialized pelvic floor care for women.',
-    color: 'bg-pink-50 text-pink-600 border-pink-100 hover:border-pink-300'
+    icon: Ear, 
+    title: 'ENT', 
+    desc: 'Advanced ear, nose, throat, head and neck therapies.',
+    color: 'bg-cyan-50 text-cyan-600 border-cyan-100 hover:border-cyan-300'
   }
 ];
 
@@ -111,7 +118,7 @@ const specialties = [
 const doctors = [
   { 
     name: 'Dr. Ariful Hoque', 
-    specialty: 'Medical Department', 
+    specialty: 'Medicine', 
     details: 'MBBS, MD | Consultant Medicine Specialist · 10+ Years',
     avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&h=300&q=80',
     bio: 'Dr. Ariful Hoque is a senior Consultant General Medicine Specialist with over a decade of medical experience in adult diagnosis, chronic disease prevention, systemic treatments, and clinical emergencies.',
@@ -122,7 +129,7 @@ const doctors = [
   },
   { 
     name: 'Dr. Ashif Ikbal', 
-    specialty: 'Medical Department', 
+    specialty: 'Medicine', 
     details: 'MBBS, MD, PGT | Diabetes Specialist · 5+ Years',
     avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&h=300&q=80',
     bio: 'Dr. Ashif Ikbal is a highly specialized Consultant Medicine and Diabetes Specialist. With post-graduate training in Diabetics Management, he delivers patient-centered diabetic diagnostic, therapeutic, and glycemic care plans.',
@@ -133,7 +140,7 @@ const doctors = [
   },
   { 
     name: 'Dr. Rimli Kaushik Barua', 
-    specialty: 'Medical Department', 
+    specialty: 'Medicine', 
     details: 'MBBS, MD | Consultant Medicine Specialist · 8+ Years',
     avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80',
     bio: 'Dr. Rimli Kaushik Barua is a dedicated Consultant Medicine Specialist, focused on treating acute and chronic internal diseases, metabolic syndromes, and patient-first clinical diagnostics.',
@@ -143,11 +150,11 @@ const doctors = [
     timings: 'Monday to Sunday'
   },
   { 
-    name: 'Dr. Nipuni Choudhury', 
+    name: 'Dr. Nipuni Ch', 
     specialty: 'Orthopedics', 
     details: 'MBBS, MS | Consultant Orthopedic Surgeon · 5+ Years',
     avatar: 'https://images.unsplash.com/photo-1591604021695-0c69b7c05981?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Nipuni Choudhury (Dr. Nipuni Ch) is an expert Orthopedic Surgeon with deep proficiency in bone, joint, spine diagnostics, complex trauma relief, arthritis care, and innovative surgical interventions.',
+    bio: 'Dr. Nipuni Ch is an expert Orthopedic Surgeon with deep proficiency in bone, joint, spine diagnostics, complex trauma relief, arthritis care, and innovative surgical interventions.',
     education: 'MBBS, MS (Orthopedics)',
     experience: '5+ Years of Surgical Precision',
     reviews: '99% Success Rate (420+ Reviews)',
@@ -165,26 +172,15 @@ const doctors = [
     timings: 'Monday to Saturday'
   },
   { 
-    name: 'Dr. Nur Yesin', 
+    name: 'Dr. Nur Yeasin', 
     specialty: 'Pediatrics & Neonatology', 
     details: 'MBBS, DCH | Pediatrician & Neonatologist · 10 Years',
     avatar: 'https://images.unsplash.com/photo-1614608682850-e0d6ed316d47?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Nur Yesin is a caring child healthcare specialist specializing in neonatal intensive care, routine pediatric immunizations, developmental milestones, and expert childhood therapies.',
+    bio: 'Dr. Nur Yeasin is a caring child healthcare specialist specializing in neonatal intensive care, routine pediatric immunizations, developmental milestones, and expert childhood therapies.',
     education: 'MBBS, DCH (Diploma in Child Health)',
     experience: '10 Years of Pediatric Care',
     reviews: '99% Happy Parents (680+ Reviews)',
     timings: 'Monday to Sunday'
-  },
-  { 
-    name: 'Dr. Nazrul Islam', 
-    specialty: 'Gynecology & Obstetrics', 
-    details: 'MBBS, DGO | Consultant Gynecologist & Obstetrician · 20+ Years',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Nazrul Islam is a veteran Consultant Gynecologist and Obstetrician, bringing more than two decades of maternity care, prenatal consulting, high-risk deliveries, and comprehensive women\'s welfare.',
-    education: 'MBBS, DGO (Gynecology & Obstetrics)',
-    experience: '20+ Years of Senior Care & Clinical Legacy',
-    reviews: '98% Patient Trust (980+ Reviews)',
-    timings: 'Monday to Saturday'
   },
   { 
     name: 'Dr. Asif Afsar', 
@@ -198,52 +194,30 @@ const doctors = [
     timings: 'Monday to Saturday'
   },
   { 
-    name: 'Dr. Khursid Alam', 
-    specialty: 'Neurology', 
-    details: 'MBBS, MS | Consultant Neurologist · 12+ Years',
+    name: 'Dr. Minhaz Uddin Ahmed', 
+    specialty: 'Ophthalmology', 
+    details: 'MBBS, MS | Consultant Ophthalmology Specialist · 8+ Years',
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Minhaz Uddin Ahmed is an esteemed Ophthalmology Specialist specializing in advanced eye surgeries, cataract extractions, glaucoma treatments, and vision rehabilitation.',
+    education: 'MBBS, MS (Ophthalmology)',
+    experience: '8+ Years of Ophthalmic Practice',
+    reviews: '98% Patient Satisfaction (150+ Reviews)',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Mohd Abdul Halim', 
+    specialty: 'ENT', 
+    details: 'MBBS | Consultant ENT Specialist · 10+ Years',
     avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Khursid Alam is an acclaimed Specialist Neurologist dealing in advanced brain wellness, neuropathy treatment, stroke prevention, and cognitive health preservation.',
-    education: 'MBBS, MS (Neurology)',
-    experience: '12+ Years of Advanced Neuropathy Practice',
-    reviews: '98% Positive Diagnostics (450+ Reviews)',
-    timings: 'Monday to Saturday'
-  },
-  { 
-    name: 'Dr. Nivedita Chauhan', 
-    specialty: 'Neuropsychiatry', 
-    details: 'MBBS, MD | Consultant Neuropsychiatrist · 8+ Years',
-    avatar: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Nivedita Chauhan is a leading expert in Neuropsychiatry, blending clinical neuroscience and mental health therapy to deliver lasting patient rehabilitation plans.',
-    education: 'MBBS, MD (Neuropsychiatry)',
-    experience: '8+ Years of Specialized Practice',
-    reviews: '99% Patient Satisfaction (320+ Reviews)',
-    timings: 'Monday to Saturday'
-  },
-  { 
-    name: 'Dr. S.M.A. Zakaria', 
-    specialty: 'Gynecology & Obstetrics', 
-    details: 'MBBS, MS (O&G) | Consultant Gynaecologist & Obstetrician',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. S.M.A. Zakaria is an esteemed Consultant Gynaecologist and Obstetrician, dedicated to providing complete prenatal, postnatal, and advanced maternity care.',
-    education: 'MBBS, MS (O&G)',
-    experience: '10+ Years of Comprehensive Gynaecological Practice',
-    reviews: '99% Patient Approval (480+ Reviews)',
-    timings: 'Monday to Saturday'
-  },
-  { 
-    name: 'Dr. Noushim Akram Huda', 
-    specialty: 'Urology', 
-    details: 'MBBS, MS, MCh | Consultant Urology Specialist · 12+ Years',
-    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Noushim Akram Huda is a premier Consultant Urology Specialist, treating complex kidney, urinary tract, and advanced male reproductive wellness conditions with state-of-the-art procedures.',
-    education: 'MBBS, MS, MCh (Urology)',
-    experience: '12+ Years of Advanced Surgical Practice',
-    reviews: '98% Patient Trust (520+ Reviews)',
+    bio: 'Dr. Mohd Abdul Halim is a skilled Ear, Nose, and Throat (ENT) Specialist, dedicated to treating auditory disorders, nasal infections, throat issues, and neck-related diagnostic concerns.',
+    education: 'MBBS',
+    experience: '10+ Years of ENT Practice',
+    reviews: '97% Positive Feedback (190+ Reviews)',
     timings: 'Monday to Saturday'
   },
   {
     name: 'Dr. Reaz Uddin Ahmed',
-    specialty: 'Medical Department',
+    specialty: 'General Surgery',
     details: 'MBBS, MD | Consultant Anesthesiologist · 20+ Years',
     avatar: 'https://i.ibb.co/mFRNwLKh/Whats-App-Image-2026-07-15-at-21-27-50-1.jpg',
     bio: 'Dr. Reaz Uddin Ahmed is a distinguished anesthesiologist with more than twenty years of experience in clinical practice. Throughout his medical career, he has been committed to providing safe, compassionate, and patient-centered care, earning the trust and respect of patients, colleagues, and the wider healthcare community.',
@@ -632,7 +606,17 @@ export default function HospitalLandingPage() {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const displayDoctors = dynamicDoctors.length > 0 ? dynamicDoctors : doctors;
+  const displayDoctors = (() => {
+    const raw = dynamicDoctors.length > 0 ? dynamicDoctors : doctors;
+    const seen = new Set<string>();
+    return raw.filter(d => {
+      if (!d || !d.name) return false;
+      const key = d.name.trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  })();
 
   // Handle appointment form change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -831,8 +815,9 @@ export default function HospitalLandingPage() {
             src="https://i.ibb.co/0yVNXvms/Whats-App-Image-2026-07-14-at-21-32-52.jpg" 
             alt="Raahat Hospital and Research Centre Building" 
             fill 
-            className="object-cover object-center" 
+            className="object-cover object-center blur-none" 
             priority
+            unoptimized
             quality={100}
             referrerPolicy="no-referrer"
           />
@@ -909,8 +894,118 @@ export default function HospitalLandingPage() {
         </div>
       </div>
 
+      {/* SPECIALTIES SECTION */}
+      <section id="specialties" className="px-6 py-24 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">SPECIALTIES</div>
+            <h2 className="text-3xl md:text-5xl font-serif text-slate-900 leading-tight">Care across every stage of life</h2>
+            <p className="text-base text-slate-500 mt-4 leading-relaxed font-sans">
+              Explore our specialized departments, each led by experienced consultants.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {specialties.map((spec, i) => (
+              <div 
+                key={i} 
+                className="bg-white p-5 rounded-2xl border border-slate-100 hover:border-blue-500/10 shadow-sm hover:shadow-lg transition duration-300 group flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-4 transition duration-300 group-hover:bg-blue-100 group-hover:text-blue-700">
+                    <spec.icon className="w-5 h-5" />
+                  </div>
+                  <h4 className="text-lg font-serif font-medium text-slate-900 mb-1 group-hover:text-blue-600 transition">{spec.title}</h4>
+                  <p className="text-xs md:text-sm text-slate-500 leading-relaxed mb-4 font-sans">{spec.desc}</p>
+                </div>
+                
+                <button 
+                  onClick={() => {
+                    setSelectedDepartment(spec.title);
+                    document.getElementById('doctors')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="text-blue-600 text-xs font-bold flex items-center hover:text-blue-800 transition pt-1 group/btn cursor-pointer"
+                >
+                  Learn more 
+                  <ChevronRight className="w-3.5 h-3.5 ml-1 group-hover/btn:translate-x-1 transition-transform" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CORE VALUES SECTION */}
+      <section id="values" className="px-6 py-24 bg-slate-50 border-y border-slate-100">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+              CORE VALUES
+            </div>
+            <h2 className="text-3xl md:text-5xl font-serif text-slate-900 leading-tight">What we stand for</h2>
+            <p className="text-base text-slate-500 mt-4 leading-relaxed font-sans max-w-xl mx-auto">
+              The principles that shape every interaction and decision at Raahat Hospital.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            {[
+              { title: "Compassion", icon: Heart, color: "bg-rose-50 text-rose-600 border-rose-100" },
+              { title: "Integrity", icon: ShieldCheck, color: "bg-emerald-50 text-emerald-600 border-emerald-100" },
+              { title: "Excellence", icon: Award, color: "bg-blue-50 text-blue-600 border-blue-100" },
+              { title: "Innovation", icon: Sparkles, color: "bg-indigo-50 text-indigo-600 border-indigo-100" },
+              { title: "Respect", icon: Users, color: "bg-amber-50 text-amber-600 border-amber-100" },
+              { title: "Accountability", icon: CheckCircle2, color: "bg-pink-50 text-pink-600 border-pink-100" },
+              { title: "Teamwork", icon: HeartHandshake, color: "bg-teal-50 text-teal-600 border-teal-100" },
+              { title: "Patient First", icon: Activity, color: "bg-cyan-50 text-cyan-600 border-cyan-100" },
+              { title: "Transparency", icon: Eye, color: "bg-purple-50 text-purple-600 border-purple-100" },
+              { title: "Continuous Improvement", icon: Layers, color: "bg-orange-50 text-orange-600 border-orange-100" }
+            ].map((value, i) => (
+              <div key={i} className="flex flex-col items-center text-center p-5 bg-white rounded-2xl border border-slate-100 hover:shadow-md hover:border-blue-200 transition duration-300">
+                <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 mb-3 ${value.color} border`}>
+                  <value.icon className="w-5 h-5" />
+                </span>
+                <span className="text-sm font-bold text-slate-800 leading-tight">{value.title}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SERVICES SECTION */}
+      <section id="services" className="px-6 py-20 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-left mb-16">
+            <div className="text-blue-600 text-xs font-bold uppercase tracking-widest mb-3">
+              SERVICES
+            </div>
+            <h2 className="text-4xl md:text-5xl font-serif text-slate-900 leading-tight font-normal">
+              A complete circle of <span className="text-blue-600">hospital services.</span>
+            </h2>
+            <p className="text-base text-slate-500 mt-4 leading-relaxed font-sans max-w-3xl">
+              From 24×7 emergency care to specialty diagnostics and daily support — everything a modern hospital should offer, in one place.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {hospitalServices.map((service, i) => (
+              <div 
+                key={i} 
+                className="bg-white p-8 rounded-3xl border border-slate-100 hover:border-blue-500/10 shadow-sm hover:shadow-lg transition duration-300 group flex flex-col justify-start"
+              >
+                <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-6 transition duration-300 group-hover:bg-blue-100 group-hover:text-blue-700">
+                  <service.icon className="w-6 h-6" />
+                </div>
+                <h4 className="text-xl font-serif font-medium text-slate-900 mb-2 group-hover:text-blue-600 transition">{service.title}</h4>
+                <p className="text-sm text-slate-500 leading-relaxed font-sans">{service.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ABOUT THE HOSPITAL COMPREHENSIVE SECTION */}
-      <div id="about" className="px-6 py-24 bg-white">
+      <div id="about" className="px-6 py-24 bg-slate-50 border-y border-slate-100">
         <div className="max-w-5xl mx-auto space-y-20">
           
           {/* About Us & Lobby Image */}
@@ -958,7 +1053,7 @@ export default function HospitalLandingPage() {
           <div className="grid md:grid-cols-2 gap-12 pt-4">
             
             {/* Our Vision */}
-            <div className="space-y-6 bg-slate-50/55 p-8 rounded-3xl border border-slate-150 shadow-sm">
+            <div className="space-y-6 bg-white p-8 rounded-3xl border border-slate-150 shadow-sm">
               <div>
                 <div className="inline-block bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
                   Our Vision
@@ -977,7 +1072,7 @@ export default function HospitalLandingPage() {
             </div>
 
             {/* Our Mission */}
-            <div className="space-y-6 bg-slate-50/55 p-8 rounded-3xl border border-slate-150 shadow-sm">
+            <div className="space-y-6 bg-white p-8 rounded-3xl border border-slate-150 shadow-sm">
               <div>
                 <div className="inline-block bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
                   Our Mission
@@ -1026,7 +1121,7 @@ export default function HospitalLandingPage() {
               {/* Right Column: Bio */}
               <div className="lg:col-span-7 space-y-6 text-left order-1 lg:order-2">
                 <div className="inline-block bg-blue-50 text-blue-800 border border-blue-200/60 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                  CONSULTANT ANESTHESIOLOGIST
+                  MANAGING DIRECTOR
                 </div>
                 <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit tracking-tight leading-tight">
                   Dr. Reaz Uddin Ahmed
@@ -1041,41 +1136,6 @@ export default function HospitalLandingPage() {
                   Combining professional excellence with social responsibility, Dr. Ahmed has dedicated his life to serving humanity through healthcare, education, and leadership. His unique ability to bridge the fields of medicine and entrepreneurship has enabled him to make a lasting impact on both individual lives and institutional development.
                 </p>
               </div>
-            </div>
-          </div>
-
-          {/* CORE VALUES Section */}
-          <div className="pt-12 border-t border-slate-200">
-            <div className="text-center max-w-3xl mx-auto mb-12">
-              <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
-                CORE VALUES
-              </div>
-              <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit">What we stand for</h3>
-              <p className="text-sm text-slate-500 mt-2 max-w-xl mx-auto">
-                The principles that shape every interaction at Raahat Hospital.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-              {[
-                { title: "Compassion", icon: Heart, color: "bg-rose-50 text-rose-600 border-rose-100" },
-                { title: "Integrity", icon: ShieldCheck, color: "bg-emerald-50 text-emerald-600 border-emerald-100" },
-                { title: "Excellence", icon: Award, color: "bg-blue-50 text-blue-600 border-blue-100" },
-                { title: "Innovation", icon: Sparkles, color: "bg-indigo-50 text-indigo-600 border-indigo-100" },
-                { title: "Respect", icon: Users, color: "bg-amber-50 text-amber-600 border-amber-100" },
-                { title: "Accountability", icon: CheckCircle2, color: "bg-pink-50 text-pink-600 border-pink-100" },
-                { title: "Teamwork", icon: HeartHandshake, color: "bg-teal-50 text-teal-600 border-teal-100" },
-                { title: "Patient First", icon: Activity, color: "bg-cyan-50 text-cyan-600 border-cyan-100" },
-                { title: "Transparency", icon: Eye, color: "bg-purple-50 text-purple-600 border-purple-100" },
-                { title: "Continuous Improvement", icon: Layers, color: "bg-orange-50 text-orange-600 border-orange-100" }
-              ].map((value, i) => (
-                <div key={i} className="flex flex-col items-center text-center p-5 bg-white rounded-2xl border border-slate-100 hover:shadow-md hover:border-blue-200 transition duration-300">
-                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 mb-3 ${value.color} border`}>
-                    <value.icon className="w-5 h-5" />
-                  </span>
-                  <span className="text-sm font-bold text-slate-800 leading-tight">{value.title}</span>
-                </div>
-              ))}
             </div>
           </div>
 
@@ -1145,49 +1205,8 @@ export default function HospitalLandingPage() {
         </div>
       </div>
 
-      {/* SPECIALTIES SECTION */}
-      <section id="specialties" className="px-6 py-24 bg-slate-50 border-y border-slate-100">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">SPECIALTIES</div>
-            <h2 className="text-3xl md:text-5xl font-serif text-slate-900 leading-tight">Care across every stage of life</h2>
-            <p className="text-base text-slate-500 mt-4 leading-relaxed font-sans">
-              Explore our specialized departments, each led by experienced consultants.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {specialties.map((spec, i) => (
-              <div 
-                key={i} 
-                className="bg-white p-5 rounded-2xl border border-slate-100 hover:border-blue-500/10 shadow-sm hover:shadow-lg transition duration-300 group flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-4 transition duration-300 group-hover:bg-blue-100 group-hover:text-blue-700">
-                    <spec.icon className="w-5 h-5" />
-                  </div>
-                  <h4 className="text-lg font-serif font-medium text-slate-900 mb-1 group-hover:text-blue-600 transition">{spec.title}</h4>
-                  <p className="text-xs md:text-sm text-slate-500 leading-relaxed mb-4 font-sans">{spec.desc}</p>
-                </div>
-                
-                <button 
-                  onClick={() => {
-                    setFormData(prev => ({ ...prev, specialty: spec.title }));
-                    setIsAppointmentModalOpen(true);
-                  }}
-                  className="text-blue-600 text-xs font-bold flex items-center hover:text-blue-800 transition pt-1 group/btn"
-                >
-                  Learn more 
-                  <ChevronRight className="w-3.5 h-3.5 ml-1 group-hover/btn:translate-x-1 transition-transform" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* GALLERY SECTION */}
-      <section className="px-6 py-20 bg-white">
+      <section className="px-6 py-20 bg-slate-50 border-y border-slate-100">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-10">
             <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">GALLERY</div>
@@ -1290,38 +1309,6 @@ export default function HospitalLandingPage() {
         </div>
       </section>
 
-      {/* SERVICES SECTION */}
-      <section id="services" className="px-6 py-20 bg-slate-50 border-y border-slate-100">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-left mb-16">
-            <div className="text-blue-600 text-xs font-bold uppercase tracking-widest mb-3">
-              SERVICES
-            </div>
-            <h2 className="text-4xl md:text-5xl font-serif text-slate-900 leading-tight font-normal">
-              A complete circle of <span className="text-blue-600">hospital services.</span>
-            </h2>
-            <p className="text-base text-slate-500 mt-4 leading-relaxed font-sans max-w-3xl">
-              From 24×7 emergency care to specialty diagnostics and daily support — everything a modern hospital should offer, in one place.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {hospitalServices.map((service, i) => (
-              <div 
-                key={i} 
-                className="bg-white p-8 rounded-3xl border border-slate-100 hover:border-blue-500/10 shadow-sm hover:shadow-lg transition duration-300 group flex flex-col justify-start"
-              >
-                <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-6 transition duration-300 group-hover:bg-blue-100 group-hover:text-blue-700">
-                  <service.icon className="w-6 h-6" />
-                </div>
-                <h4 className="text-xl font-serif font-medium text-slate-900 mb-2 group-hover:text-blue-600 transition">{service.title}</h4>
-                <p className="text-sm text-slate-500 leading-relaxed font-sans">{service.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* OUR DOCTORS SECTION */}
       <section id="doctors" className="px-6 py-24 bg-gradient-to-b from-white to-slate-50/40 relative">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.03),transparent)] pointer-events-none"></div>
@@ -1337,13 +1324,13 @@ export default function HospitalLandingPage() {
 
           {/* DEPARTMENT FILTER CAPSULES */}
           <div className="mb-12">
-            {/* Desktop and Tablet: Grid or Wrapped Flex layout */}
-            <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-5 gap-2">
-              {['All', 'Medical Department', 'Orthopedics', 'General & Endo-Laparoscopic Surgery', 'Pediatrics & Neonatology', 'Gynecology & Obstetrics', 'Urology', 'General Surgery', 'Neurology', 'Neuropsychiatry'].map((dept) => (
+            {/* Desktop and Tablet: Wrapped Flex layout */}
+            <div className="hidden md:flex md:flex-wrap md:justify-center gap-2.5">
+              {['All', ...specialties.map(s => s.title)].map((dept) => (
                 <button
                   key={dept}
                   onClick={() => setSelectedDepartment(dept)}
-                  className={`px-3 py-2 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer text-center ${
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer text-center ${
                     selectedDepartment === dept
                       ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100'
                       : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
@@ -1355,10 +1342,10 @@ export default function HospitalLandingPage() {
             </div>
 
             {/* Mobile: Horizontal scrolling pills with indicator */}
-            <div className="md:hidden space-y-2 w-[346px]">
+            <div className="md:hidden space-y-2 w-full">
               <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest pl-1">Filter by Department</p>
               <div className="flex overflow-x-auto pb-3 gap-2 scrollbar-none snap-x snap-mandatory -mx-6 px-6">
-                {['All', 'Medical Department', 'Orthopedics', 'General & Endo-Laparoscopic Surgery', 'Pediatrics & Neonatology', 'Gynecology & Obstetrics', 'Urology', 'General Surgery', 'Neurology', 'Neuropsychiatry'].map((dept) => (
+                {['All', ...specialties.map(s => s.title)].map((dept) => (
                   <button
                     key={dept}
                     onClick={() => setSelectedDepartment(dept)}
@@ -1729,13 +1716,13 @@ export default function HospitalLandingPage() {
           <div>
             <h5 className="font-bold text-white mb-4 uppercase tracking-wider text-xs">Departments</h5>
             <ul className="space-y-2 text-sm">
-              <li><a href="#specialties" className="hover:text-white transition">Medical Department</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Medicine</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Orthopedics</a></li>
               <li><a href="#specialties" className="hover:text-white transition">General & Endo-Laparoscopic Surgery</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Pediatrics & Neonatology</a></li>
-              <li><a href="#specialties" className="hover:text-white transition">Dermatology</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Gynecology & Obstetrics</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Urology</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Ophthalmology</a></li>
             </ul>
           </div>
 
