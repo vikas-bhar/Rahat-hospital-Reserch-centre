@@ -251,7 +251,7 @@ const staffGalleryImages = [
   { title: 'Laboratory Team', desc: 'Diagnostics lab experts conducting accurate clinical testing and biochemistry analyses.', url: 'https://i.ibb.co/chsLgnqQ/Whats-App-Image-2026-07-15-at-21-29-07.jpg' },
   { title: 'ICU Team', desc: 'Highly trained critical care clinicians managing life-support systems and patient vitals 24/7.', url: 'https://i.ibb.co/M5RLsw5T/Whats-App-Image-2026-07-15-at-21-29-28.jpg' },
   { title: 'Nursing Team', desc: 'Dedicated nursing officers providing continuous warmth, support, and clinical care.', url: 'https://i.ibb.co/20h4qkhZ/Whats-App-Image-2026-07-15-at-21-30-23.jpg' },
-  { title: 'CT Scan & X-Ray Team', desc: 'Radiology technologists operating state-of-the-art diagnostic imaging scanners for fast diagnosis.', url: 'https://i.ibb.co/6RqmJymw/Whats-App-Image-2026-07-15-at-21-34-22.jpg' }
+  { title: 'CT Scan & X-Ray Team', desc: 'Radiology technologists operating state-of-the-art diagnostic imaging scanners for fast diagnosis.', url: 'https://i.ibb.co/0yZL1wnK/Whats-App-Image-2026-07-15-at-21-37-10.jpg' }
 ];
 
 // Team Gallery Images
@@ -288,7 +288,7 @@ const teamGalleryImages = [
     title: 'High-Precision CT Scanning & Digital Radiography',
     role: 'Imaging & Radiology Team',
     category: 'Diagnostics',
-    url: 'https://i.ibb.co/6RqmJymw/Whats-App-Image-2026-07-15-at-21-34-22.jpg',
+    url: 'https://i.ibb.co/0yZL1wnK/Whats-App-Image-2026-07-15-at-21-37-10.jpg',
     desc: 'Radiology technologists operating state-of-the-art diagnostic imaging scanners for fast diagnosis.'
   }
 ];
