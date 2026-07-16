@@ -283,7 +283,7 @@ const doctors = [
     name: 'Dr. Mohd Abdul Halim', 
     specialty: '👂👃🗣️ ENT', 
     details: 'MBBS | Consultant ENT Specialist',
-    avatar: 'https://images.unsplash.com/photo-1579684389782-64d84b5e901a?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
     bio: 'Dr. Mohd Abdul Halim is a skilled Ear, Nose, and Throat (ENT) Specialist, dedicated to treating auditory disorders, nasal infections, throat issues, and neck-related diagnostic concerns.',
     education: 'MBBS',
     experience: 'Over 6 years of experience',
@@ -382,10 +382,10 @@ const doctors = [
 
 // Our Dedicated Staff Gallery Images
 const staffGalleryImages = [
-  { title: 'Nursing Officers', desc: 'Our dedicated nursing staff providing compassionate bedside care and clinical support.', url: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&h=400&q=80' },
-  { title: 'Surgical Team', desc: 'Expert surgeons and OT technicians ensuring safety during complex procedures.', url: 'https://images.unsplash.com/photo-1579154235820-30551099bc49?auto=format&fit=crop&w=600&h=400&q=80' },
-  { title: 'Emergency Staff', desc: 'First-response medical officers ready for life-saving interventions 24/7.', url: 'https://images.unsplash.com/photo-1582750433449-64c656df1a8b?auto=format&fit=crop&w=600&h=400&q=80' },
-  { title: 'Lab Specialists', desc: 'Highly skilled pathologists and biochemists analyzing clinical samples with precision.', url: 'https://images.unsplash.com/photo-1579154235820-30551099bc49?auto=format&fit=crop&w=600&h=400&q=80' }
+  { title: 'Nursing Officers', desc: 'Our dedicated nursing staff providing compassionate bedside care and clinical support.', url: 'https://images.unsplash.com/photo-1576091160550-2173dad99901?q=80&w=600&h=400&auto=format&fit=crop' },
+  { title: 'Surgical Team', desc: 'Expert surgeons and OT technicians ensuring safety during complex procedures.', url: 'https://images.unsplash.com/photo-1551601651-2a8555f1a136?q=80&w=600&h=400&auto=format&fit=crop' },
+  { title: 'Emergency Staff', desc: 'First-response medical officers ready for life-saving interventions 24/7.', url: 'https://images.unsplash.com/photo-1583332791170-ee81137aee5e?q=80&w=600&h=400&auto=format&fit=crop' },
+  { title: 'Lab Specialists', desc: 'Highly skilled pathologists and biochemists analyzing clinical samples with precision.', url: 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=600&h=400&auto=format&fit=crop' }
 ];
 
 // Team Gallery Images (Infrastructure & Tech)
