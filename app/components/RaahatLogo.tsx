@@ -15,6 +15,7 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
   const widthHeight = size || 120;
 
   useEffect(() => {
+    if (!db) return;
     const unsub = onSnapshot(doc(db, 'site_settings', 'logo'), (doc) => {
         if (doc.exists()) {
             setLogoUrl(doc.data().logoUrl);

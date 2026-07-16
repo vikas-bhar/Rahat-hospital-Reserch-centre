@@ -1580,17 +1580,18 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                       className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                     >
                       <option value="">-- Select Specialty --</option>
-                      <option value="Medical Department">Medical Department</option>
-                      <option value="Orthopedics">Orthopedics</option>
-                      <option value="General & Endo-Laparoscopic Surgery">General & Endo-Laparoscopic Surgery</option>
-                      <option value="Pediatrics & Neonatology">Pediatrics & Neonatology</option>
-                      <option value="Dermatology">Dermatology</option>
-                      <option value="Gynecology & Obstetrics">Gynecology & Obstetrics</option>
-                      <option value="Urology">Urology</option>
-                      <option value="Ophthalmology">Ophthalmology</option>
-                      <option value="Internal Medicine">Internal Medicine</option>
-                      <option value="Urogynecology">Urogynecology</option>
-                      <option value="Pathology">Pathology</option>
+                      <option value="🏥 Medicine">🏥 Medicine</option>
+                      <option value="🦴 Orthopedics">🦴 Orthopedics</option>
+                      <option value="✂️ General & Endo-Laparoscopic Surgery">✂️ General & Endo-Laparoscopic Surgery</option>
+                      <option value="👶 Pediatrics & Neonatology">👶 Pediatrics & Neonatology</option>
+                      <option value="🤰 Gynecology & Obstetrics">🤰 Gynecology & Obstetrics</option>
+                      <option value="💧 Urology">💧 Urology</option>
+                      <option value="🔪 General Surgery">🔪 General Surgery</option>
+                      <option value="🧠 Neurology">🧠 Neurology</option>
+                      <option value="🧠💬 Neuropsychiatry">🧠💬 Neuropsychiatry</option>
+                      <option value="👁️ Ophthalmology">👁️ Ophthalmology</option>
+                      <option value="👂👃🗣️ ENT">👂👃🗣️ ENT</option>
+                      <option value="🔬 Pathology">🔬 Pathology</option>
                     </select>
                   </div>
                 </div>
