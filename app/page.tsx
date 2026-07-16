@@ -382,56 +382,56 @@ const doctors = [
 
 // Our Dedicated Staff Gallery Images
 const staffGalleryImages = [
-  { title: 'Pharmacy Team', desc: 'Our qualified pharmacy specialists ensuring precise, around-the-clock medicine dispensation.', url: 'https://i.ibb.co/v6y2djss/Whats-App-Image-2026-07-15-at-21-28-50.jpg' },
-  { title: 'Laboratory Team', desc: 'Diagnostics lab experts conducting accurate clinical testing and biochemistry analyses.', url: 'https://i.ibb.co/chsLgnqQ/Whats-App-Image-2026-07-15-at-21-29-07.jpg' },
-  { title: 'ICU Team', desc: 'Highly trained critical care clinicians managing life-support systems and patient vitals 24/7.', url: 'https://i.ibb.co/M5RLsw5T/Whats-App-Image-2026-07-15-at-21-29-28.jpg' },
-  { title: 'Nursing Team', desc: 'Dedicated nursing officers providing continuous warmth, support, and clinical care.', url: 'https://i.ibb.co/20h4qkhZ/Whats-App-Image-2026-07-15-at-21-30-23.jpg' },
-  { title: 'X-Ray Team', desc: 'Radiology technologists operating state-of-the-art digital radiography for fast diagnosis.', url: 'https://i.ibb.co/0yZL1wnK/Whats-App-Image-2026-07-15-at-21-37-10.jpg' },
-  { title: 'CT Scan Team', desc: 'Radiology technologists operating state-of-the-art CT imaging scanners for fast diagnosis.', url: 'https://i.ibb.co/7NrgVhLw/Whats-App-Image-2026-07-15-at-21-34-22.jpg' }
+  { title: 'Pharmacy & Medicines', desc: 'Our qualified pharmacy specialists ensuring precise, around-the-clock medicine dispensation.', url: '/team-gallery/pharmacy_v2.jpg' },
+  { title: 'Microscopic Diagnostics', desc: 'Diagnostics lab experts conducting accurate clinical testing and biochemistry analyses.', url: '/team-gallery/laboratory_v2.jpg' },
+  { title: 'Critical Care ICU', desc: 'Highly trained critical care clinicians managing life-support systems and patient vitals 24/7.', url: '/team-gallery/icu_v2.jpg' },
+  { title: 'Emergency Ambulance', desc: 'State-of-the-art emergency transport services for rapid patient care.', url: '/team-gallery/ambulance.jpg' },
+  { title: 'Digital X-Ray', desc: 'Radiology technologists operating state-of-the-art digital radiography for fast diagnosis.', url: '/team-gallery/xray_v2.jpg' },
+  { title: 'Advanced CT Scan', desc: 'Radiology technologists operating state-of-the-art CT imaging scanners for fast diagnosis.', url: '/team-gallery/ctscan_v2.jpg' }
 ];
 
 // Team Gallery Images
 const teamGalleryImages = [
   {
     title: 'Professional Pharmacy & Medicine Dispensation',
-    role: 'Pharmacy Team',
+    role: 'Pharmacy & Medicines',
     category: 'Clinical',
-    url: '/team-gallery/pharmacy.jpg',
+    url: '/team-gallery/pharmacy_v2.jpg',
     desc: 'Our qualified pharmacy specialists ensuring precise, around-the-clock medication dispensation.'
   },
   {
-    title: 'Advanced Pathology & Hematology Investigations',
-    role: 'Laboratory Team',
+    title: 'Advanced Pathology & Cell Investigations',
+    role: 'Laboratory & Cells',
     category: 'Diagnostics',
-    url: '/team-gallery/laboratory.jpg',
+    url: '/team-gallery/laboratory_v2.jpg',
     desc: 'Diagnostics lab experts conducting accurate clinical testing and biochemical analysis.'
   },
   {
-    title: 'Critical Care & Multi-Disciplinary ICU Monitoring',
+    title: 'Critical Care & Advanced ICU Monitoring',
     role: 'ICU Specialist Team',
     category: 'Clinical',
-    url: '/team-gallery/icu.jpg',
+    url: '/team-gallery/icu_v2.jpg',
     desc: 'Highly trained critical care clinicians managing life-support systems and patient vitals 24/7.'
   },
   {
-    title: 'Compassionate Nursing & Patient Welfare Services',
-    role: 'Nursing Care Team',
-    category: 'Nursing',
-    url: '/team-gallery/nursing.jpg',
-    desc: 'Dedicated nursing officers providing continuous warmth, support, and clinical care.'
+    title: 'Rapid Emergency Response Ambulance',
+    role: 'Emergency Services',
+    category: 'Clinical',
+    url: '/team-gallery/ambulance.jpg',
+    desc: 'Fully equipped high-tech ambulances ensuring rapid emergency transport and care.'
   },
   {
     title: 'High-Precision Digital Radiography',
-    role: 'X-Ray Team',
+    role: 'X-Ray Diagnostics',
     category: 'Diagnostics',
-    url: '/team-gallery/xray.jpg',
+    url: '/team-gallery/xray_v2.jpg',
     desc: 'Radiology technologists operating state-of-the-art digital radiography for fast diagnosis.'
   },
   {
-    title: 'High-Precision CT Scanning',
-    role: 'CT Scan Team',
+    title: 'Advanced High-Precision CT Scanning',
+    role: 'CT Scan Diagnostics',
     category: 'Diagnostics',
-    url: '/team-gallery/ctscan.jpg',
+    url: '/team-gallery/ctscan_v2.jpg',
     desc: 'Radiology technologists operating state-of-the-art CT imaging scanners for fast diagnosis.'
   }
 ];
@@ -1653,21 +1653,20 @@ export default function HospitalLandingPage() {
               Our Work
             </span>
             <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit tracking-tight">
-              Our Healthcare Heroes in Action
+              Advanced Clinical Care & Technology
             </h2>
             <p className="text-base text-slate-600 mt-4 leading-relaxed font-sans">
-              Experience the dedication, clinical teamwork, and patient-first commitment that defines daily life at Raahat Hospital.
+              Discover the modern diagnostic tools, therapeutic infrastructure, and medical precision that power healthcare at Raahat Hospital.
             </p>
           </div>
 
           {/* TEAM GALLERY CATEGORY CAPSULES */}
           <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
             {[
-              { id: 'All', label: 'All Moments' },
-              { id: 'Clinical', label: 'Clinical & Case Reviews' },
-              { id: 'Nursing', label: 'Nursing & Patient Ward' },
-              { id: 'Diagnostics', label: 'Diagnostics & Lab' },
-              { id: 'Emergency', label: 'Emergency Mobilization' }
+              { id: 'All', label: 'All Units' },
+              { id: 'Clinical', label: 'Clinical Facilities' },
+              { id: 'Diagnostics', label: 'Advanced Diagnostics' },
+              { id: 'Emergency', label: 'Emergency Services' }
             ].map((cat) => (
               <button
                 key={cat.id}
