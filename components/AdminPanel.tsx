@@ -44,7 +44,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   });
 
   // Target gallery choice: hospital vs team
-  const [targetGallery, setTargetGallery] = useState<'hospital' | 'team'>('hospital');
+  const [targetGallery, setTargetGallery] = useState<'hospital' | 'team' | 'staff'>('hospital');
   const [teamRole, setTeamRole] = useState('');
   const [teamCategory, setTeamCategory] = useState('Clinical');
 
@@ -58,6 +58,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   // Existing content management states
   const [existingImages, setExistingImages] = useState<any[]>([]);
   const [existingTeamImages, setExistingTeamImages] = useState<any[]>([]);
+  const [existingStaffImages, setExistingStaffImages] = useState<any[]>([]);
   const [existingNotices, setExistingNotices] = useState<any[]>([]);
   const [existingAppointments, setExistingAppointments] = useState<any[]>([]);
   const [siteSettings, setSiteSettings] = useState<any>(null);
@@ -252,6 +253,15 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       setExistingTeamImages(getLocalTeamImages());
     });
 
+    // Listen to Firestore staff images
+    const qStaffImages = query(collection(db, 'staff_gallery'), orderBy('createdAt', 'desc'));
+    const unsubscribeStaff = onSnapshot(qStaffImages, (snapshot) => {
+      const fetched = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setExistingStaffImages(fetched);
+    }, (error) => {
+      console.warn("Firestore staff gallery subscription failed.", error);
+    });
+
     // Listen to Firestore notices
     const qNotices = query(collection(db, 'notices'), orderBy('createdAt', 'desc'));
     const unsubscribeNotices = onSnapshot(qNotices, (snapshot) => {
@@ -310,6 +320,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       unsubscribeAuth();
       unsubscribeImages();
       unsubscribeTeamImages();
+      unsubscribeStaff();
       unsubscribeNotices();
       unsubscribeAppointments();
       unsubscribeSettings();
@@ -593,9 +604,9 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     const titleValue = imageTitle.trim() || (targetGallery === 'hospital' ? 'Raahat Care Facility' : 'Team Excellence');
     const descValue = imageDesc.trim() || (targetGallery === 'hospital' ? 'Uploaded hospital gallery view' : 'Raahat medical experts in action');
 
-    const collectionName = targetGallery === 'hospital' ? 'images' : 'team_gallery';
-    const fallbackKey = targetGallery === 'hospital' ? 'raahat_local_images' : 'raahat_local_team_images';
-    const dispatchEventName = targetGallery === 'hospital' ? 'raahat_images_updated' : 'raahat_team_images_updated';
+    const collectionName = targetGallery === 'hospital' ? 'images' : targetGallery === 'team' ? 'team_gallery' : 'staff_gallery';
+    const fallbackKey = targetGallery === 'hospital' ? 'raahat_local_images' : targetGallery === 'team' ? 'raahat_local_team_images' : 'raahat_local_staff_images';
+    const dispatchEventName = targetGallery === 'hospital' ? 'raahat_images_updated' : targetGallery === 'team' ? 'raahat_team_images_updated' : 'raahat_staff_images_updated';
 
     const payload: any = {
       url: finalUrl,
@@ -604,7 +615,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       createdAt: new Date().toISOString()
     };
 
-    if (targetGallery === 'team') {
+    if (targetGallery === 'team' || targetGallery === 'staff') {
       payload.role = teamRole.trim() || 'Medical Board & Staff';
       payload.category = teamCategory;
     }
@@ -650,15 +661,15 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     }
   };
 
-  const handleDeleteImage = (id: string, isTeam: boolean) => {
+  const handleDeleteImage = (id: string, type: 'hospital' | 'team' | 'staff') => {
     setConfirmModal({
       isOpen: true,
       title: 'Delete Gallery Image',
       message: 'Are you sure you want to delete this image from the gallery? This action is permanent and cannot be undone.',
       onConfirm: async () => {
-        const collectionName = isTeam ? 'team_gallery' : 'images';
-        const fallbackKey = isTeam ? 'raahat_local_team_images' : 'raahat_local_images';
-        const dispatchEventName = isTeam ? 'raahat_team_images_updated' : 'raahat_images_updated';
+        const collectionName = type === 'hospital' ? 'images' : type === 'team' ? 'team_gallery' : 'staff_gallery';
+        const fallbackKey = type === 'hospital' ? 'raahat_local_images' : type === 'team' ? 'raahat_local_team_images' : 'raahat_local_staff_images';
+        const dispatchEventName = type === 'hospital' ? 'raahat_images_updated' : type === 'team' ? 'raahat_team_images_updated' : 'raahat_staff_images_updated';
 
         try {
           if (id.startsWith('local-')) {
@@ -1125,8 +1136,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
               {/* Gallery Target Selection */}
               <div className="bg-white p-3.5 border border-slate-200/80 rounded-xl space-y-2.5">
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Select Destination Gallery</label>
-                <div className="flex gap-4">
-                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <div className="flex flex-wrap gap-3">
+                  <label className="flex items-center gap-2 text-[10px] font-bold text-slate-700 cursor-pointer bg-slate-50 px-2 py-1 rounded-lg border border-slate-200">
                     <input 
                       type="radio" 
                       name="galleryTarget" 
@@ -1134,9 +1145,9 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                       onChange={() => setTargetGallery('hospital')}
                       className="text-emerald-600 focus:ring-emerald-500"
                     />
-                    <span>Hospital Facility Gallery</span>
+                    <span>General Infrastructure</span>
                   </label>
-                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <label className="flex items-center gap-2 text-[10px] font-bold text-slate-700 cursor-pointer bg-slate-50 px-2 py-1 rounded-lg border border-slate-200">
                     <input 
                       type="radio" 
                       name="galleryTarget" 
@@ -1144,7 +1155,17 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                       onChange={() => setTargetGallery('team')}
                       className="text-emerald-600 focus:ring-emerald-500"
                     />
-                    <span>Clinical Team in Action Gallery</span>
+                    <span>Clinical Tech & Lab</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-[10px] font-bold text-slate-700 cursor-pointer bg-slate-50 px-2 py-1 rounded-lg border border-slate-200">
+                    <input 
+                      type="radio" 
+                      name="galleryTarget" 
+                      checked={targetGallery === 'staff'} 
+                      onChange={() => setTargetGallery('staff')}
+                      className="text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Professional Staff</span>
                   </label>
                 </div>
               </div>
@@ -1290,7 +1311,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                 ) : (
                   <>
                     <PlusCircle className="w-4 h-4" />
-                    Publish to {targetGallery === 'hospital' ? 'Hospital' : 'Team'} Gallery
+                    Publish to {targetGallery === 'hospital' ? 'General' : targetGallery === 'team' ? 'Tech' : 'Staff'} Gallery
                   </>
                 )}
               </button>
@@ -1298,34 +1319,28 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
             {/* Split view to manage Hospital and Team Gallery Images */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              
               {/* Manage Hospital Images */}
-              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
-                <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-                  <ImageIcon className="w-4 h-4 text-emerald-600" />
-                  <span>Hospital Gallery ({existingImages.length})</span>
+              <div className="p-4 bg-emerald-50/30 rounded-2xl border border-emerald-100 space-y-3">
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-[11px] uppercase tracking-wider">
+                  <ImageIcon className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>General Infra ({existingImages.length})</span>
                 </div>
 
                 {existingImages.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic text-center py-4">No hospital images uploaded.</p>
+                  <p className="text-[10px] text-slate-400 italic text-center py-2">Empty.</p>
                 ) : (
-                  <div className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+                  <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
                     {existingImages.map((img) => (
-                      <div key={img.id} className="group relative bg-white border rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
+                      <div key={img.id} className="group relative bg-white border rounded-lg overflow-hidden flex flex-col">
                         <div className="relative aspect-video w-full bg-slate-100">
                            <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
                           <button
                             type="button"
-                            onClick={() => handleDeleteImage(img.id, false)}
-                            className="absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white p-1 rounded transition duration-150 cursor-pointer"
-                            title="Delete"
+                            onClick={() => handleDeleteImage(img.id, 'hospital')}
+                            className="absolute top-0.5 right-0.5 bg-red-600 text-white p-0.5 rounded cursor-pointer"
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash2 className="w-2.5 h-2.5" />
                           </button>
-                        </div>
-                        <div className="p-2 bg-slate-50/50">
-                          <p className="text-[9px] font-bold text-slate-800 truncate" title={img.title}>{img.title}</p>
-                          <p className="text-[8px] text-slate-400 truncate">{img.desc}</p>
                         </div>
                       </div>
                     ))}
@@ -1334,33 +1349,27 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
               </div>
 
               {/* Manage Team Images */}
-              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
-                <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-                  <ImageIcon className="w-4 h-4 text-blue-600" />
-                  <span>Team Gallery ({existingTeamImages.length})</span>
+              <div className="p-4 bg-blue-50/30 rounded-2xl border border-blue-100 space-y-3">
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-[11px] uppercase tracking-wider">
+                  <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Clinical Tech ({existingTeamImages.length})</span>
                 </div>
 
                 {existingTeamImages.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic text-center py-4">No team images uploaded.</p>
+                  <p className="text-[10px] text-slate-400 italic text-center py-2">Empty.</p>
                 ) : (
-                  <div className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+                  <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
                     {existingTeamImages.map((img) => (
-                      <div key={img.id} className="group relative bg-white border rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
+                      <div key={img.id} className="group relative bg-white border rounded-lg overflow-hidden flex flex-col">
                         <div className="relative aspect-video w-full bg-slate-100">
- 
                           <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
                           <button
                             type="button"
-                            onClick={() => handleDeleteImage(img.id, true)}
-                            className="absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white p-1 rounded transition duration-150 cursor-pointer"
-                            title="Delete"
+                            onClick={() => handleDeleteImage(img.id, 'team')}
+                            className="absolute top-0.5 right-0.5 bg-red-600 text-white p-0.5 rounded cursor-pointer"
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash2 className="w-2.5 h-2.5" />
                           </button>
-                        </div>
-                        <div className="p-2 bg-slate-50/50">
-                          <p className="text-[9px] font-bold text-slate-800 truncate" title={img.title}>{img.title}</p>
-                          <p className="text-[8px] text-blue-600 font-bold truncate">{img.role}</p>
                         </div>
                       </div>
                     ))}
@@ -1368,6 +1377,34 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                 )}
               </div>
 
+              {/* Manage Staff Images */}
+              <div className="p-4 bg-indigo-50/30 rounded-2xl border border-indigo-100 space-y-3">
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-[11px] uppercase tracking-wider">
+                  <User className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>Staff Gallery ({existingStaffImages.length})</span>
+                </div>
+
+                {existingStaffImages.length === 0 ? (
+                  <p className="text-[10px] text-slate-400 italic text-center py-2">Empty.</p>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+                    {existingStaffImages.map((img) => (
+                      <div key={img.id} className="group relative bg-white border rounded-lg overflow-hidden flex flex-col">
+                        <div className="relative aspect-video w-full bg-slate-100">
+                          <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteImage(img.id, 'staff')}
+                            className="absolute top-0.5 right-0.5 bg-red-600 text-white p-0.5 rounded cursor-pointer"
+                          >
+                            <Trash2 className="w-2.5 h-2.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}

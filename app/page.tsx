@@ -382,57 +382,55 @@ const doctors = [
 
 // Our Dedicated Staff Gallery Images
 const staffGalleryImages = [
-  { title: 'Pharmacy & Medicines', desc: 'Our qualified pharmacy specialists ensuring precise, around-the-clock medicine dispensation.', url: '/team-gallery/pharmacy_v2.jpg' },
-  { title: 'Microscopic Diagnostics', desc: 'Diagnostics lab experts conducting accurate clinical testing and biochemistry analyses.', url: '/team-gallery/laboratory_v2.jpg' },
-  { title: 'Critical Care ICU', desc: 'Highly trained critical care clinicians managing life-support systems and patient vitals 24/7.', url: '/team-gallery/icu_v2.jpg' },
-  { title: 'Emergency Ambulance', desc: 'State-of-the-art emergency transport services for rapid patient care.', url: '/team-gallery/ambulance.jpg' },
-  { title: 'Digital X-Ray', desc: 'Radiology technologists operating state-of-the-art digital radiography for fast diagnosis.', url: '/team-gallery/xray_v2.jpg' },
-  { title: 'Advanced CT Scan', desc: 'Radiology technologists operating state-of-the-art CT imaging scanners for fast diagnosis.', url: '/team-gallery/ctscan_v2.jpg' }
+  { title: 'Nursing Officers', desc: 'Our dedicated nursing staff providing compassionate bedside care and clinical support.', url: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&h=400&q=80' },
+  { title: 'Surgical Team', desc: 'Expert surgeons and OT technicians ensuring safety during complex procedures.', url: 'https://images.unsplash.com/photo-1579154235820-30551099bc49?auto=format&fit=crop&w=600&h=400&q=80' },
+  { title: 'Emergency Staff', desc: 'First-response medical officers ready for life-saving interventions 24/7.', url: 'https://images.unsplash.com/photo-1582750433449-64c656df1a8b?auto=format&fit=crop&w=600&h=400&q=80' },
+  { title: 'Lab Specialists', desc: 'Highly skilled pathologists and biochemists analyzing clinical samples with precision.', url: 'https://images.unsplash.com/photo-1579154235820-30551099bc49?auto=format&fit=crop&w=600&h=400&q=80' }
 ];
 
-// Team Gallery Images
+// Team Gallery Images (Infrastructure & Tech)
 const teamGalleryImages = [
   {
-    title: 'Professional Pharmacy & Medicine Dispensation',
-    role: 'Pharmacy & Medicines',
-    category: 'Clinical',
-    url: '/team-gallery/pharmacy_v2.jpg',
-    desc: 'Our qualified pharmacy specialists ensuring precise, around-the-clock medication dispensation.'
+    title: 'Advanced Diagnostic Infrastructure',
+    role: 'Pharmacy & Medicine',
+    category: 'Infrastructure',
+    url: '/team-gallery/pharmacy.jpg',
+    desc: 'High-tech pharmaceutical storage and 24/7 precision medicine dispensation systems.'
   },
   {
-    title: 'Advanced Pathology & Cell Investigations',
-    role: 'Laboratory & Cells',
+    title: 'Clinical Pathology & Cell Analysis',
+    role: 'Laboratory Tech',
     category: 'Diagnostics',
-    url: '/team-gallery/laboratory_v2.jpg',
-    desc: 'Diagnostics lab experts conducting accurate clinical testing and biochemical analysis.'
+    url: '/team-gallery/laboratory.jpg',
+    desc: 'Cutting-edge microscopic and biochemical analyzers for cell-level diagnostic accuracy.'
   },
   {
-    title: 'Critical Care & Advanced ICU Monitoring',
-    role: 'ICU Specialist Team',
+    title: 'Advanced Life Support Systems',
+    role: 'ICU Infrastructure',
     category: 'Clinical',
-    url: '/team-gallery/icu_v2.jpg',
-    desc: 'Highly trained critical care clinicians managing life-support systems and patient vitals 24/7.'
+    url: '/team-gallery/icu.jpg',
+    desc: 'Modern ICU patient monitoring, ventilators, and robotic critical care systems.'
   },
   {
-    title: 'Rapid Emergency Response Ambulance',
-    role: 'Emergency Services',
-    category: 'Clinical',
+    title: 'Rapid Emergency Response',
+    role: 'Ambulance Services',
+    category: 'Emergency',
     url: '/team-gallery/ambulance.jpg',
-    desc: 'Fully equipped high-tech ambulances ensuring rapid emergency transport and care.'
+    desc: 'Advanced life-support ambulance fleet equipped for mobile critical interventions.'
   },
   {
-    title: 'High-Precision Digital Radiography',
-    role: 'X-Ray Diagnostics',
+    title: 'Digital Radiography Suite',
+    role: 'X-Ray Facility',
     category: 'Diagnostics',
-    url: '/team-gallery/xray_v2.jpg',
-    desc: 'Radiology technologists operating state-of-the-art digital radiography for fast diagnosis.'
+    url: '/team-gallery/xray.jpg',
+    desc: 'High-precision digital X-ray systems for rapid skeletal and systemic imaging.'
   },
   {
-    title: 'Advanced High-Precision CT Scanning',
-    role: 'CT Scan Diagnostics',
+    title: 'Next-Gen CT Imaging Center',
+    role: 'CT Scan Facility',
     category: 'Diagnostics',
-    url: '/team-gallery/ctscan_v2.jpg',
-    desc: 'Radiology technologists operating state-of-the-art CT imaging scanners for fast diagnosis.'
+    url: '/team-gallery/ctscan.jpg',
+    desc: 'Advanced helical CT scanners providing high-resolution cross-sectional diagnostics.'
   }
 ];
 
@@ -621,6 +619,7 @@ export default function HospitalLandingPage() {
   // Dynamic Gallery Images state
   const [galleryImages, setGalleryImages] = useState<any[]>([]);
   const [dynamicTeamImages, setDynamicTeamImages] = useState<any[]>([]);
+  const [dynamicStaffImages, setDynamicStaffImages] = useState<any[]>([]);
   const [dynamicDoctors, setDynamicDoctors] = useState<any[]>([]);
 
   useEffect(() => {
@@ -703,6 +702,44 @@ export default function HospitalLandingPage() {
     };
     window.addEventListener('raahat_team_images_updated', handleLocalTeamUpdate);
 
+    // 2b. Staff gallery
+    const getLocalStaffImages = () => {
+      try {
+        const local = JSON.parse(localStorage.getItem('raahat_local_staff_images') || '[]');
+        return local.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
+      } catch {
+        return [];
+      }
+    };
+
+    setDynamicStaffImages(getLocalStaffImages());
+
+    const qStaff = query(collection(db, 'staff_gallery'), orderBy('createdAt', 'desc'));
+    const unsubscribeStaff = onSnapshot(qStaff, (snapshot) => {
+      const fetchedStaff = snapshot.docs.map(doc => ({
+        id: doc.id,
+        url: doc.data().url,
+        createdAt: doc.data().createdAt,
+        title: doc.data().title || 'Medical Personnel',
+        desc: doc.data().desc || 'Raahat clinical staff',
+        role: doc.data().role || 'Staff Member',
+        category: doc.data().category || 'Clinical'
+      }));
+      const localStaff = getLocalStaffImages();
+      const combinedStaff = [...fetchedStaff, ...localStaff].sort((a, b) => {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+      setDynamicStaffImages(combinedStaff);
+    }, (error) => {
+      console.warn("Firestore staff image subscription failed. Using local fallback.", error);
+      setDynamicStaffImages(getLocalStaffImages());
+    });
+
+    const handleLocalStaffUpdate = () => {
+      setDynamicStaffImages(getLocalStaffImages());
+    };
+    window.addEventListener('raahat_staff_images_updated', handleLocalStaffUpdate);
+
     // 3. Doctors subscription and auto-seeding with dynamic migration for outdated records
     const qDoctors = query(collection(db, 'doctors'), orderBy('createdAt', 'asc'));
     const unsubscribeDoctors = onSnapshot(qDoctors, async (snapshot) => {
@@ -766,9 +803,11 @@ export default function HospitalLandingPage() {
     return () => {
       unsubscribe();
       unsubscribeTeam();
+      unsubscribeStaff();
       unsubscribeDoctors();
       window.removeEventListener('raahat_images_updated', handleLocalImagesUpdate);
       window.removeEventListener('raahat_team_images_updated', handleLocalTeamUpdate);
+      window.removeEventListener('raahat_staff_images_updated', handleLocalStaffUpdate);
     };
   }, []);
 
@@ -1476,7 +1515,7 @@ export default function HospitalLandingPage() {
                   transition={{ duration: 0.2 }}
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
                 >
-                  {staffGalleryImages.map((img, i) => (
+                  {[...dynamicStaffImages, ...staffGalleryImages].map((img, i) => (
                     <div key={i} className="group relative rounded-3xl overflow-hidden h-72 shadow-md border bg-slate-100">
                       <Image 
                         src={img.url}
@@ -1650,23 +1689,24 @@ export default function HospitalLandingPage() {
           
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="inline-block bg-emerald-50 text-emerald-700 border border-emerald-100 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
-              Our Work
+              Medical Technology
             </span>
             <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit tracking-tight">
-              Advanced Clinical Care & Technology
+              Advanced Clinical Infrastructure
             </h2>
             <p className="text-base text-slate-600 mt-4 leading-relaxed font-sans">
-              Discover the modern diagnostic tools, therapeutic infrastructure, and medical precision that power healthcare at Raahat Hospital.
+              High-precision diagnostics, robotic critical care monitors, and advanced cell analysis systems powering modern healing.
             </p>
           </div>
 
           {/* TEAM GALLERY CATEGORY CAPSULES */}
           <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
             {[
-              { id: 'All', label: 'All Units' },
-              { id: 'Clinical', label: 'Clinical Facilities' },
-              { id: 'Diagnostics', label: 'Advanced Diagnostics' },
-              { id: 'Emergency', label: 'Emergency Services' }
+              { id: 'All', label: 'All Tech' },
+              { id: 'Infrastructure', label: 'Facility' },
+              { id: 'Diagnostics', label: 'Lab & Imaging' },
+              { id: 'Emergency', label: 'Critical Care' },
+              { id: 'Clinical', label: 'Advanced Tech' }
             ].map((cat) => (
               <button
                 key={cat.id}
