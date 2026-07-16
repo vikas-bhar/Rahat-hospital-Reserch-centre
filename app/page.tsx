@@ -825,7 +825,7 @@ export default function HospitalLandingPage() {
       </AnimatePresence>
 
       {/* HERO SECTION */}
-      <section id="home" className="relative px-6 py-24 md:py-44 lg:py-56 overflow-hidden" suppressHydrationWarning={true}>
+      <section id="home" className="relative px-6 py-16 md:py-24 overflow-hidden" suppressHydrationWarning={true}>
         {/* Hospital building background wallpaper */}
         <div className="absolute inset-0 -z-10 pointer-events-none">
           <Image 
@@ -839,7 +839,7 @@ export default function HospitalLandingPage() {
           />
         </div>
 
-        <div className="max-w-7xl mx-auto flex justify-start lg:justify-end">
+        <div className="max-w-7xl mx-auto flex justify-start lg:justify-start">
           {/* Elegant transparent content container aligned to the right on desktop to leave the building image on the left fully visible */}
           <div className="max-w-3xl lg:max-w-2xl space-y-6 text-left bg-transparent p-0 border-none">
             <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-4 py-1.5 rounded-full text-blue-700 text-xs md:text-sm font-semibold tracking-wide shadow-sm">
@@ -847,37 +847,37 @@ export default function HospitalLandingPage() {
               <span>Multi-Specialty Hospital · Care 4 Cure</span>
             </div>
 
-            <h1 className="text-4xl md:text-6xl font-black text-slate-900 leading-none tracking-tight font-outfit">
+            <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-none tracking-tight font-outfit">
               Compassion.<br />
               Innovation.<br />
               <span className="text-blue-600">Excellence in Healthcare.</span>
             </h1>
 
-            <p className="text-base md:text-lg text-slate-700 leading-relaxed max-w-2xl font-sans font-medium">
+            <p className="text-sm md:text-base text-slate-700 leading-relaxed max-w-2xl font-sans font-medium">
               Delivering advanced, patient-centered healthcare with experienced specialists, 
               modern medical technology, and compassionate care for every stage of life.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 pt-16 md:pt-28 lg:pt-40">
+            <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <button 
                 onClick={() => setIsAppointmentModalOpen(true)}
-                className="bg-blue-600 text-white px-8 py-4 rounded-full font-extrabold hover:bg-blue-700 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 hover:shadow-xl transition-all flex items-center justify-center gap-2 group text-base"
+                className="bg-blue-600 text-white px-6 py-3 rounded-full font-bold hover:bg-blue-700 shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 hover:shadow-lg transition-all flex items-center justify-center gap-2 group text-sm"
               >
-                <Calendar className="w-5 h-5 group-hover:rotate-12 transition-transform" /> Book Appointment
-                <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                <Calendar className="w-4 h-4 group-hover:rotate-12 transition-transform" /> Book Appointment
+                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
               <a 
                 href="#doctors"
-                className="bg-white border border-slate-200 text-slate-800 px-8 py-4 rounded-full font-bold hover:bg-slate-50 shadow-sm transition text-center flex items-center justify-center gap-2"
+                className="bg-white border border-slate-200 text-slate-800 px-6 py-3 rounded-full font-bold hover:bg-slate-50 shadow-sm transition text-center flex items-center justify-center gap-2 text-sm"
               >
-                <Stethoscope className="w-5 h-5 text-blue-600" /> Meet Our Doctors
+                <Stethoscope className="w-4 h-4 text-blue-600" /> Meet Our Doctors
               </a>
               <button 
                 id="hero-emergency-btn"
                 onClick={() => setIsEmergencyModalOpen(true)}
-                className="bg-[#b70826] hover:bg-[#b70826]/90 text-white border border-[#edeaea] px-8 py-4 rounded-full font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-rose-950/10"
+                className="bg-[#b70826] hover:bg-[#b70826]/90 text-white border border-[#edeaea] px-6 py-3 rounded-full font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-rose-950/10 text-sm"
               >
-                <Phone className="w-5 h-5 animate-bounce" /> Emergency
+                <Phone className="w-4 h-4 animate-bounce" /> Emergency
               </button>
             </div>
 
