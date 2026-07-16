@@ -382,10 +382,10 @@ const doctors = [
 
 // Our Dedicated Staff Gallery Images
 const staffGalleryImages = [
-  { title: 'Nursing Officers', desc: 'Our dedicated nursing staff providing compassionate bedside care and clinical support.', url: 'https://images.unsplash.com/photo-1576091160550-2173dad99901?q=80&w=600&h=400&auto=format&fit=crop' },
-  { title: 'Surgical Team', desc: 'Expert surgeons and OT technicians ensuring safety during complex procedures.', url: 'https://images.unsplash.com/photo-1551601651-2a8555f1a136?q=80&w=600&h=400&auto=format&fit=crop' },
-  { title: 'Emergency Staff', desc: 'First-response medical officers ready for life-saving interventions 24/7.', url: 'https://images.unsplash.com/photo-1583332791170-ee81137aee5e?q=80&w=600&h=400&auto=format&fit=crop' },
-  { title: 'Lab Specialists', desc: 'Highly skilled pathologists and biochemists analyzing clinical samples with precision.', url: 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=600&h=400&auto=format&fit=crop' }
+  { title: 'Nursing Officers', desc: 'Our dedicated nursing staff providing compassionate bedside care and clinical support.', url: 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800&h=600&auto=format&fit=crop' },
+  { title: 'Surgical Team', desc: 'Expert surgeons and OT technicians ensuring safety during complex procedures.', url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&h=600&auto=format&fit=crop' },
+  { title: 'Emergency Staff', desc: 'First-response medical officers ready for life-saving interventions 24/7.', url: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=800&h=600&auto=format&fit=crop' },
+  { title: 'Lab Specialists', desc: 'Highly skilled pathologists and biochemists analyzing clinical samples with precision.', url: 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=800&h=600&auto=format&fit=crop' }
 ];
 
 // Team Gallery Images (Infrastructure & Tech)
@@ -772,6 +772,7 @@ export default function HospitalLandingPage() {
               data.experience === 'Clinical Practice' || 
               data.reviews === 'Patient Satisfaction' ||
               (data.avatar && data.avatar.includes('photo-1622253692010-333f2da6031d') && localMatch.avatar !== data.avatar) ||
+              (data.avatar && data.avatar.includes('photo-1579684389782-64d84b5e901a') && localMatch.avatar !== data.avatar) ||
               (data.avatar && data.avatar.includes('photo-1537368910025-700350fe46c7') && localMatch.avatar !== data.avatar && data.name !== 'Dr. Ariful Hoque') ||
               (data.avatar && data.avatar.includes('photo-1559839734-2b71ea197ec2') && localMatch.avatar !== data.avatar && data.name !== 'Dr. Rimli Kaushik Barua');
             
