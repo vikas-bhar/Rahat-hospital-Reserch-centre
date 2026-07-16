@@ -1590,6 +1590,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                       <option value="Ophthalmology">Ophthalmology</option>
                       <option value="Internal Medicine">Internal Medicine</option>
                       <option value="Urogynecology">Urogynecology</option>
+                      <option value="Pathology">Pathology</option>
                     </select>
                   </div>
                 </div>

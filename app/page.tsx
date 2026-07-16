@@ -111,6 +111,12 @@ const specialties = [
     title: 'ENT', 
     desc: 'Advanced ear, nose, throat, head and neck therapies.',
     color: 'bg-cyan-50 text-cyan-600 border-cyan-100 hover:border-cyan-300'
+  },
+  { 
+    icon: FlaskConical, 
+    title: 'Pathology', 
+    desc: 'Advanced diagnostic screening, laboratory analyses, and comprehensive histopathology services.',
+    color: 'bg-rose-50 text-rose-600 border-rose-100 hover:border-rose-300'
   }
 ];
 
@@ -224,6 +230,17 @@ const doctors = [
     education: 'MBBS, MD (Anesthesiology)',
     experience: '20+ Years of Comprehensive Practice',
     reviews: '99% Patient Satisfaction (610+ Reviews)',
+    timings: 'Monday to Saturday'
+  },
+  {
+    name: 'Dr. Sudipta Das',
+    specialty: 'Pathology',
+    details: 'MD | Consultant Pathologist · 12+ Years',
+    avatar: 'https://images.unsplash.com/photo-1594824813573-246434de83fb?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Dr. Sudipta Das is a highly precise and experienced Consultant Pathologist, dedicated to high-quality laboratory medicine, accurate histopathology, and comprehensive clinical diagnostics.',
+    education: 'MD (Pathology)',
+    experience: '12+ Years of Laboratory Medicine Practice',
+    reviews: '99% Diagnostic Accuracy & Trust (500+ Reviews)',
     timings: 'Monday to Saturday'
   }
 ];
@@ -808,44 +825,40 @@ export default function HospitalLandingPage() {
       </AnimatePresence>
 
       {/* HERO SECTION */}
-      <section id="home" className="relative px-6 py-20 md:py-32 overflow-hidden" suppressHydrationWarning={true}>
+      <section id="home" className="relative px-6 py-24 md:py-44 lg:py-56 overflow-hidden" suppressHydrationWarning={true}>
         {/* Hospital building background wallpaper */}
         <div className="absolute inset-0 -z-10 pointer-events-none">
           <Image 
-            src="https://i.ibb.co/0yVNXvms/Whats-App-Image-2026-07-14-at-21-32-52.jpg" 
+            src="https://i.ibb.co/fYpCndHm/Whats-App-Image-2026-07-14-at-21-32-57.jpg" 
             alt="Raahat Hospital and Research Centre Building" 
             fill 
-            className="object-cover object-center blur-none" 
+            className="object-cover object-center" 
             priority
-            unoptimized
             quality={100}
             referrerPolicy="no-referrer"
           />
-          {/* Premium dark gradient overlay for majestic look and perfect text legibility */}
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/55 to-slate-950/10 hidden lg:block" />
-          <div className="absolute inset-0 bg-slate-950/60 lg:hidden" />
         </div>
 
-        <div className="max-w-7xl mx-auto">
-          {/* Elegant left-aligned content with background wallpaper visible on the right */}
-          <div className="max-w-3xl space-y-6 text-left">
-            <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/20 px-4 py-1.5 rounded-full text-blue-300 text-xs md:text-sm font-semibold tracking-wide shadow-sm backdrop-blur-md">
-              <Heart className="w-4 h-4 fill-blue-400 text-blue-400 animate-pulse" />
+        <div className="max-w-7xl mx-auto flex justify-start lg:justify-end">
+          {/* Elegant transparent content container aligned to the right on desktop to leave the building image on the left fully visible */}
+          <div className="max-w-3xl lg:max-w-2xl space-y-6 text-left bg-transparent p-0 border-none">
+            <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-4 py-1.5 rounded-full text-blue-700 text-xs md:text-sm font-semibold tracking-wide shadow-sm">
+              <Heart className="w-4 h-4 fill-blue-600 text-blue-600 animate-pulse" />
               <span>Multi-Specialty Hospital · Care 4 Cure</span>
             </div>
 
-            <h1 className="text-4xl md:text-6xl font-black text-white leading-none tracking-tight font-outfit">
+            <h1 className="text-4xl md:text-6xl font-black text-slate-900 leading-none tracking-tight font-outfit">
               Compassion.<br />
               Innovation.<br />
-              <span className="text-teal-300">Excellence in Healthcare.</span>
+              <span className="text-blue-600">Excellence in Healthcare.</span>
             </h1>
 
-            <p className="text-base md:text-lg text-slate-200 leading-relaxed max-w-2xl font-sans">
+            <p className="text-base md:text-lg text-slate-700 leading-relaxed max-w-2xl font-sans font-medium">
               Delivering advanced, patient-centered healthcare with experienced specialists, 
               modern medical technology, and compassionate care for every stage of life.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row gap-4 pt-16 md:pt-28 lg:pt-40">
               <button 
                 onClick={() => setIsAppointmentModalOpen(true)}
                 className="bg-blue-600 text-white px-8 py-4 rounded-full font-extrabold hover:bg-blue-700 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 hover:shadow-xl transition-all flex items-center justify-center gap-2 group text-base"
@@ -855,32 +868,32 @@ export default function HospitalLandingPage() {
               </button>
               <a 
                 href="#doctors"
-                className="bg-white/10 border border-white/20 text-white px-8 py-4 rounded-full font-bold hover:bg-white/20 shadow-sm transition text-center flex items-center justify-center gap-2 backdrop-blur-md"
+                className="bg-white border border-slate-200 text-slate-800 px-8 py-4 rounded-full font-bold hover:bg-slate-50 shadow-sm transition text-center flex items-center justify-center gap-2"
               >
-                <Stethoscope className="w-5 h-5 text-blue-400" /> Meet Our Doctors
+                <Stethoscope className="w-5 h-5 text-blue-600" /> Meet Our Doctors
               </a>
               <button 
                 id="hero-emergency-btn"
                 onClick={() => setIsEmergencyModalOpen(true)}
-                className="bg-[#b70826] hover:bg-[#b70826]/90 text-white border border-[#edeaea] px-8 py-4 rounded-full font-bold transition flex items-center justify-center gap-2 backdrop-blur-md shadow-lg shadow-rose-950/20"
+                className="bg-[#b70826] hover:bg-[#b70826]/90 text-white border border-[#edeaea] px-8 py-4 rounded-full font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-rose-950/10"
               >
                 <Phone className="w-5 h-5 animate-bounce" /> Emergency
               </button>
             </div>
 
             {/* STATS LISTED */}
-            <div className="grid grid-cols-3 gap-4 pt-8 border-t border-white/10 w-full text-left max-w-md">
+            <div className="grid grid-cols-3 gap-4 pt-8 border-t border-slate-200 w-full text-left max-w-md">
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">4+</h4>
-                <p className="text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-wider mt-1">4+ YEARS OF TRUST</p>
+                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">4+</h4>
+                <p className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mt-1">4+ YEARS OF TRUST</p>
               </div>
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">30+</h4>
-                <p className="text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-wider mt-1">30+ SPECIALTIES</p>
+                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">30+</h4>
+                <p className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mt-1">30+ SPECIALTIES</p>
               </div>
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-white tracking-tight font-outfit">12+</h4>
-                <p className="text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-wider mt-1">12+ EXPERT DOCTORS</p>
+                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">12+</h4>
+                <p className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mt-1">12+ EXPERT DOCTORS</p>
               </div>
             </div>
           </div>
@@ -1723,6 +1736,7 @@ export default function HospitalLandingPage() {
               <li><a href="#specialties" className="hover:text-white transition">Gynecology & Obstetrics</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Urology</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Ophthalmology</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Pathology</a></li>
             </ul>
           </div>
 
