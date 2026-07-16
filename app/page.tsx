@@ -245,7 +245,7 @@ const doctors = [
     name: 'Dr. Reaz Uddin Ahmed',
     specialty: 'Medical Department',
     details: 'MBBS, MD | Consultant Anesthesiologist · 20+ Years',
-    avatar: '/5c622165-6506-4598-982f-490e0b746c17.jpg',
+    avatar: 'https://i.ibb.co/mFRNwLKh/Whats-App-Image-2026-07-15-at-21-27-50-1.jpg',
     bio: 'Dr. Reaz Uddin Ahmed is a distinguished anesthesiologist with more than twenty years of experience in clinical practice. Throughout his medical career, he has been committed to providing safe, compassionate, and patient-centered care, earning the trust and respect of patients, colleagues, and the wider healthcare community.',
     education: 'MBBS, MD (Anesthesiology)',
     experience: '20+ Years of Comprehensive Practice',
@@ -909,49 +909,8 @@ export default function HospitalLandingPage() {
         </div>
       </div>
 
-      {/* SPECIALTIES SECTION */}
-      <section id="specialties" className="px-6 py-20 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">SPECIALTIES</div>
-            <h2 className="text-3xl md:text-5xl font-serif text-slate-900 leading-tight">Care across every stage of life</h2>
-            <p className="text-base text-slate-500 mt-4 leading-relaxed font-sans">
-              Explore our specialized departments, each led by experienced consultants.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {specialties.map((spec, i) => (
-              <div 
-                key={i} 
-                className="bg-white p-5 rounded-2xl border border-slate-100 hover:border-blue-500/10 shadow-sm hover:shadow-lg transition duration-300 group flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-4 transition duration-300 group-hover:bg-blue-100 group-hover:text-blue-700">
-                    <spec.icon className="w-5 h-5" />
-                  </div>
-                  <h4 className="text-lg font-serif font-medium text-slate-900 mb-1 group-hover:text-blue-600 transition">{spec.title}</h4>
-                  <p className="text-xs md:text-sm text-slate-500 leading-relaxed mb-4 font-sans">{spec.desc}</p>
-                </div>
-                
-                <button 
-                  onClick={() => {
-                    setFormData(prev => ({ ...prev, specialty: spec.title }));
-                    setIsAppointmentModalOpen(true);
-                  }}
-                  className="text-blue-600 text-xs font-bold flex items-center hover:text-blue-800 transition pt-1 group/btn"
-                >
-                  Learn more 
-                  <ChevronRight className="w-3.5 h-3.5 ml-1 group-hover/btn:translate-x-1 transition-transform" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ABOUT THE HOSPITAL COMPREHENSIVE SECTION */}
-      <div id="about" className="px-6 py-24 bg-slate-50 border-y border-slate-100">
+      <div id="about" className="px-6 py-24 bg-white">
         <div className="max-w-5xl mx-auto space-y-20">
           
           {/* About Us & Lobby Image */}
@@ -981,15 +940,15 @@ export default function HospitalLandingPage() {
             <div className="lg:col-span-5">
               <div className="relative rounded-3xl overflow-hidden shadow-xl border bg-slate-100 aspect-[4/3] w-full group">
                 <Image 
-                  src="https://i.ibb.co/mFRNwLKh/Whats-App-Image-2026-07-15-at-21-27-50-1.jpg" 
-                  alt="Raahat Hospital modern facility"
+                  src="https://i.ibb.co/kVz7ZjRB/Gemini-Generated-Image-tgc2ghtgc2ghtgc2.png" 
+                  alt="Raahat Hospital lobby interior"
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-slate-900/10 pointer-events-none" />
                 <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/20 text-center">
-                  <p className="text-xs font-bold text-slate-900">Raahat Hospital modern facility</p>
+                  <p className="text-xs font-bold text-slate-900">Raahat Hospital lobby interior</p>
                 </div>
               </div>
             </div>
@@ -999,7 +958,7 @@ export default function HospitalLandingPage() {
           <div className="grid md:grid-cols-2 gap-12 pt-4">
             
             {/* Our Vision */}
-            <div className="space-y-6 bg-white p-8 rounded-3xl border border-slate-150 shadow-sm">
+            <div className="space-y-6 bg-slate-50/55 p-8 rounded-3xl border border-slate-150 shadow-sm">
               <div>
                 <div className="inline-block bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
                   Our Vision
@@ -1018,7 +977,7 @@ export default function HospitalLandingPage() {
             </div>
 
             {/* Our Mission */}
-            <div className="space-y-6 bg-white p-8 rounded-3xl border border-slate-150 shadow-sm">
+            <div className="space-y-6 bg-slate-50/55 p-8 rounded-3xl border border-slate-150 shadow-sm">
               <div>
                 <div className="inline-block bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
                   Our Mission
@@ -1055,7 +1014,7 @@ export default function HospitalLandingPage() {
               <div className="lg:col-span-5 order-2 lg:order-1">
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/5] w-full group">
                   <Image 
-                    src="/5c622165-6506-4598-982f-490e0b746c17.jpg" 
+                    src="https://i.ibb.co/mFRNwLKh/Whats-App-Image-2026-07-15-at-21-27-50-1.jpg" 
                     alt="Dr. Reaz Uddin Ahmed"
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -1185,6 +1144,47 @@ export default function HospitalLandingPage() {
 
         </div>
       </div>
+
+      {/* SPECIALTIES SECTION */}
+      <section id="specialties" className="px-6 py-24 bg-slate-50 border-y border-slate-100">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">SPECIALTIES</div>
+            <h2 className="text-3xl md:text-5xl font-serif text-slate-900 leading-tight">Care across every stage of life</h2>
+            <p className="text-base text-slate-500 mt-4 leading-relaxed font-sans">
+              Explore our specialized departments, each led by experienced consultants.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {specialties.map((spec, i) => (
+              <div 
+                key={i} 
+                className="bg-white p-5 rounded-2xl border border-slate-100 hover:border-blue-500/10 shadow-sm hover:shadow-lg transition duration-300 group flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-4 transition duration-300 group-hover:bg-blue-100 group-hover:text-blue-700">
+                    <spec.icon className="w-5 h-5" />
+                  </div>
+                  <h4 className="text-lg font-serif font-medium text-slate-900 mb-1 group-hover:text-blue-600 transition">{spec.title}</h4>
+                  <p className="text-xs md:text-sm text-slate-500 leading-relaxed mb-4 font-sans">{spec.desc}</p>
+                </div>
+                
+                <button 
+                  onClick={() => {
+                    setFormData(prev => ({ ...prev, specialty: spec.title }));
+                    setIsAppointmentModalOpen(true);
+                  }}
+                  className="text-blue-600 text-xs font-bold flex items-center hover:text-blue-800 transition pt-1 group/btn"
+                >
+                  Learn more 
+                  <ChevronRight className="w-3.5 h-3.5 ml-1 group-hover/btn:translate-x-1 transition-transform" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* GALLERY SECTION */}
       <section className="px-6 py-20 bg-white">
