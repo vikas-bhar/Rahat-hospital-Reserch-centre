@@ -65,7 +65,7 @@ const specialties = [
   { 
     icon: Scissors, 
     title: '✂️ General & Endo-Laparoscopic Surgery', 
-    desc: 'Minimally invasive keyhole procedures and general surgeries.',
+    desc: 'Minimally invasive keyhole procedures and endo-laparoscopic surgeries.',
     color: 'bg-red-50 text-red-700 border-red-200',
     accent: 'bg-red-600'
   },
@@ -78,7 +78,7 @@ const specialties = [
   },
   { 
     icon: HeartHandshake, 
-    title: '🤰 Gynecology & Obstetrics', 
+    title: '🤰 Gynocology & Obstretics', 
     desc: 'Full-spectrum women\'s wellness, advanced maternity, and obstetric care.',
     color: 'bg-purple-50 text-purple-700 border-purple-200',
     accent: 'bg-purple-600'
@@ -92,10 +92,10 @@ const specialties = [
   },
   { 
     icon: Scissors, 
-    title: 'General Surgery', 
+    title: '🔪 General Surgery', 
     desc: 'Surgical interventions for major systemic diseases and trauma.',
-    color: 'bg-red-50 text-red-700 border-red-200',
-    accent: 'bg-red-600'
+    color: 'bg-orange-50 text-orange-700 border-orange-200',
+    accent: 'bg-orange-600'
   },
   { 
     icon: Brain, 
@@ -113,14 +113,14 @@ const specialties = [
   },
   { 
     icon: Eye, 
-    title: '👁️ Ophthalmology', 
+    title: '👁️ Ophthamology', 
     desc: 'Comprehensive vision correction, cataract surgeries, and retina care.',
     color: 'bg-teal-50 text-teal-700 border-teal-200',
     accent: 'bg-teal-600'
   },
   { 
     icon: Ear, 
-    title: '👂👃🗣️ ENT', 
+    title: '👂 ENT', 
     desc: 'Advanced ear, nose, throat, head and neck therapies.',
     color: 'bg-orange-50 text-orange-700 border-orange-200',
     accent: 'bg-orange-600'
@@ -134,50 +134,50 @@ const specialties = [
   }
 ];
 
-// Rich doctor profiles with biographies and patient feedback
+// Official Doctor List
 const doctors = [
   { 
     name: 'Dr. Ariful Hoque', 
     specialty: '🏥 Medicine', 
-    details: 'MBBS, MD | Consultant Medicine Specialist · 10+ Years',
+    details: 'MBBS, MD | Consultant Medicine Specialist',
     avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Ariful Hoque is a senior Consultant General Medicine Specialist with over a decade of medical experience in adult diagnosis, chronic disease prevention, systemic treatments, and clinical emergencies.',
-    education: 'MBBS, MD (General Medicine)',
-    experience: 'Over 10 years of experience',
-    reviews: '98% Patient Satisfaction (850+ Reviews)',
+    bio: 'Consultant Medicine Specialist with over 10 years of experience in adult diagnosis and systemic treatments.',
+    education: 'MBBS, MD',
+    experience: 'Over 10 years',
+    reviews: '98% Patient Approval',
     timings: 'Monday to Saturday'
   },
   { 
     name: 'Dr. Ashif Ikbal', 
     specialty: '🏥 Medicine', 
-    details: 'MBBS, MD, PGT | Diabetes Specialist · 5+ Years',
-    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Ashif Ikbal is a highly specialized Consultant Medicine and Diabetes Specialist. With post-graduate training in Diabetics Management, he delivers patient-centered diabetic diagnostic, therapeutic, and glycemic care plans.',
+    details: 'MBBS, MD, PGT | Consultant Medicine Specialist & Diabetes Specialist',
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
+    bio: 'Consultant Medicine Specialist with post-graduate training in Diabetics Management.',
     education: 'MBBS, MD, PGT (Diabetes Management)',
-    experience: 'Over 5 years of experience',
-    reviews: '99% Patient Approval (410+ Reviews)',
+    experience: 'Over 5 years',
+    reviews: '99% Patient Approval',
     timings: 'Monday to Saturday'
   },
   { 
     name: 'Dr. Rimli Kaushik Barua', 
     specialty: '🏥 Medicine', 
-    details: 'MBBS, MD | Consultant Medicine Specialist · 8+ Years',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Rimli Kaushik Barua is a dedicated Consultant Medicine Specialist, focused on treating acute and chronic internal diseases, metabolic syndromes, and patient-first clinical diagnostics.',
+    details: 'MBBS, MD | Consultant Medicine Specialist',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    bio: 'Dedicated Consultant Medicine Specialist focused on internal medicine and metabolic syndromes.',
     education: 'MBBS, MD',
-    experience: 'Over 8 years of experience',
-    reviews: '97% Patient Trust (290+ Reviews)',
+    experience: '8+ years',
+    reviews: '97% Patient Trust',
     timings: 'Monday to Sunday'
   },
   { 
-    name: 'Dr. Nipuni CH', 
+    name: 'DR . NIPUNI CH', 
     specialty: '🦴 Orthopedics', 
     details: 'MBBS, MS | Consultant Orthopedic Surgeon',
-    avatar: 'https://images.unsplash.com/photo-1594824813573-246434de83fb?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Nipuni CH is an expert Orthopedic Surgeon with deep proficiency in bone, joint, spine diagnostics, complex trauma relief, arthritis care, and innovative surgical interventions.',
-    education: 'MBBS, MS (Orthopedics)',
-    experience: 'Over 8 years of experience',
-    reviews: '98% Patient Approval (340+ Reviews)',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    bio: 'Consultant Orthopedic Surgeon specializing in bone, joint, and spine diagnostics.',
+    education: 'MBBS, MS',
+    experience: '8+ years',
+    reviews: '98% Patient Approval',
     timings: 'Monday to Saturday'
   },
   { 
@@ -185,43 +185,43 @@ const doctors = [
     specialty: '✂️ General & Endo-Laparoscopic Surgery', 
     details: 'MBBS, MS, FMS | Endo-Laparoscopic Surgeon',
     avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Husni Mubarak Akand is an outstanding Endo-Laparoscopic Surgeon, focused on minimally invasive surgeries, gallbladder laparoscopy, hernia treatments, and high-precision keyhole operations.',
+    bio: 'Endo-Laparoscopic Surgeon specializing in minimally invasive procedures and keyhole surgeries.',
     education: 'MBBS, MS, FMS',
-    experience: 'Over 10 years of experience',
-    reviews: '99% Patient Satisfaction (210+ Reviews)',
+    experience: '10+ years',
+    reviews: '99% Success Rate',
     timings: 'Monday to Saturday'
   },
   { 
     name: 'Dr. Nur Yeasin', 
     specialty: '👶 Pediatrics & Neonatology', 
     details: 'MBBS, DCH | Pediatrician & Neonatologist',
-    avatar: 'https://images.unsplash.com/photo-1582750433449-64c656df1a8b?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Nur Yeasin is a caring child healthcare specialist specializing in neonatal intensive care, routine pediatric immunizations, developmental milestones, and expert childhood therapies.',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    bio: 'Pediatric specialist focused on neonatal intensive care and infant wellness.',
     education: 'MBBS, DCH',
-    experience: 'Over 6 years of experience',
-    reviews: '98% Happy Families (280+ Reviews)',
+    experience: '6+ years',
+    reviews: '98% Happy Families',
     timings: 'Monday to Sunday'
   },
   { 
     name: 'Dr. Nazrul Islam', 
-    specialty: '🤰 Gynecology & Obstetrics', 
-    details: 'MBBS, MS, DGO | Consultant Gynecologist',
+    specialty: '🤰 Gynocology & Obstretics', 
+    details: 'MBBS, MS, DGO | Consultant Gynaecologist',
     avatar: 'https://images.unsplash.com/photo-1605684954278-9f17d26ae30b?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Nazrul Islam is a Consultant Gynecologist specializing in advanced maternity, obstetric care, and women’s wellness services.',
+    bio: 'Consultant Gynaecologist focused on advanced maternity and obstetric care.',
     education: 'MBBS, MS, DGO',
-    experience: 'Over 12 years of experience',
-    reviews: '99% Patient Approval (550+ Reviews)',
+    experience: '12+ years',
+    reviews: '99% Patient Approval',
     timings: 'Monday to Saturday'
   },
   { 
-    name: 'Dr. S.M.A. Zakaria', 
-    specialty: '🤰 Gynecology & Obstetrics', 
-    details: 'MBBS, MS (O&G) | Consultant Gynecologist Obstetrician',
+    name: 'Dr. S.M.A Zakaria', 
+    specialty: '🤰 Gynocology & Obstretics', 
+    details: 'MBBS, MS (O&G) | Consultant Gynaecologist Obstetrician',
     avatar: 'https://images.unsplash.com/photo-1584432810601-6c7f27d2362b?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. S.M.A. Zakaria is a Consultant Gynecologist and Obstetrician offering comprehensive women’s health services and compassionate care.',
+    bio: 'Consultant Gynaecologist and Obstetrician specializing in women’s health and obstetric services.',
     education: 'MBBS, MS (O&G)',
-    experience: 'Over 10 years of experience',
-    reviews: '97% Positive Feedback (400+ Reviews)',
+    experience: '10+ years',
+    reviews: '97% Positive Feedback',
     timings: 'Monday to Saturday'
   },
   { 
@@ -229,10 +229,10 @@ const doctors = [
     specialty: '💧 Urology', 
     details: 'MBBS, MS, MCh | Consultant Urology Specialist',
     avatar: 'https://images.unsplash.com/photo-1637059824899-a441006a6875?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Noushim Akram Huda is a Consultant Urology Specialist focused on kidney, bladder, prostate, and urinary disorders.',
+    bio: 'Consultant Urology Specialist specializing in kidney, bladder, and urinary tract disorders.',
     education: 'MBBS, MS, MCh',
-    experience: 'Over 8 years of experience',
-    reviews: '98% Success Rate (180+ Reviews)',
+    experience: '8+ years',
+    reviews: '98% Success Rate',
     timings: 'Monday to Saturday'
   },
   { 
@@ -240,10 +240,10 @@ const doctors = [
     specialty: '🔪 General Surgery', 
     details: 'MBBS, MS | Consultant General Surgeon',
     avatar: 'https://images.unsplash.com/photo-1618498082410-b4aa22193b38?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Asif Afsar is a highly skilled Consultant General Surgeon specializing in surgical critical care, gastrointestinal tract surgeries, and major trauma operations with post-surgical guidance.',
+    bio: 'Consultant General Surgeon specializing in surgical critical care and trauma operations.',
     education: 'MBBS, MS',
-    experience: 'Over 9 years of experience',
-    reviews: '96% Patient Trust (220+ Reviews)',
+    experience: '9+ years',
+    reviews: '96% Success Rate',
     timings: 'Monday to Saturday'
   },
   { 
@@ -251,10 +251,10 @@ const doctors = [
     specialty: '🧠 Neurology', 
     details: 'MBBS, MS | Consultant Neurologist',
     avatar: 'https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Khursid Alam is a Consultant Neurologist with expertise in diagnosing and managing complex brain, nerve, and spinal disorders.',
+    bio: 'Consultant Neurologist focused on diagnosing brain, nerve, and spinal conditions.',
     education: 'MBBS, MS',
-    experience: 'Over 8 years of experience',
-    reviews: '99% Patient Satisfaction (310+ Reviews)',
+    experience: '8+ years',
+    reviews: '99% Patient Satisfaction',
     timings: 'Monday to Saturday'
   },
   { 
@@ -262,32 +262,32 @@ const doctors = [
     specialty: '🧠💬 Neuropsychiatry', 
     details: 'MBBS, MD | Neuropsychiatry Specialist',
     avatar: 'https://images.unsplash.com/photo-1527613426441-4da17471b66d?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Nivedita Chauhan is an expert in Neuropsychiatry, dedicated to diagnosing and treating interrelated neurological and mental health conditions.',
-    education: 'MBBS, MD (Neuropsychiatry)',
-    experience: 'Over 7 years of experience',
-    reviews: '98% Patient Trust (190+ Reviews)',
+    bio: 'Expert in Neuropsychiatry, treating complex neurological and mental health conditions.',
+    education: 'MBBS, MD',
+    experience: '7+ years',
+    reviews: '98% Patient Trust',
     timings: 'Monday to Saturday'
   },
   { 
     name: 'Dr. Minhaz Uddin Ahmed', 
-    specialty: '👁️ Ophthalmology', 
+    specialty: '👁️ Ophthamology', 
     details: 'MBBS, MS | Consultant Ophthalmology Specialist',
     avatar: 'https://images.unsplash.com/photo-1591604021695-0c69b7c05981?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Minhaz Uddin Ahmed is an esteemed Ophthalmology Specialist specializing in advanced eye surgeries, cataract extractions, glaucoma treatments, and vision rehabilitation.',
-    education: 'MBBS, MS (Ophthalmology)',
-    experience: 'Over 9 years of experience',
-    reviews: '97% Clear Vision Success (250+ Reviews)',
+    bio: 'Esteemed Ophthalmology Specialist specializing in eye surgeries and vision health.',
+    education: 'MBBS, MS',
+    experience: '9+ years',
+    reviews: '97% Success Rate',
     timings: 'Monday to Saturday'
   },
   { 
     name: 'Dr. Mohd Abdul Halim', 
-    specialty: '👂👃🗣️ ENT', 
+    specialty: '👂 ENT', 
     details: 'MBBS | Consultant ENT Specialist',
     avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
-    bio: 'Dr. Mohd Abdul Halim is a skilled Ear, Nose, and Throat (ENT) Specialist, dedicated to treating auditory disorders, nasal infections, throat issues, and neck-related diagnostic concerns.',
+    bio: 'Consultant ENT Specialist dedicated to ear, nose, and throat diagnostic care.',
     education: 'MBBS',
-    experience: 'Over 6 years of experience',
-    reviews: '98% Patient Satisfaction (160+ Reviews)',
+    experience: '6+ years',
+    reviews: '98% Positive Feedback',
     timings: 'Monday to Saturday'
   },
   {
@@ -295,97 +295,23 @@ const doctors = [
     specialty: '🔬 Pathology',
     details: 'MD | Consultant Pathologist',
     avatar: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dr. Sudipta Das is a highly precise and experienced Consultant Pathologist, dedicated to high-quality laboratory medicine, accurate histopathology, and comprehensive clinical diagnostics.',
-    education: 'MD (Pathology)',
-    experience: 'Over 10 years of experience',
-    reviews: '100% Laboratory Accuracy (1200+ Reports)',
+    bio: 'Consultant Pathologist focused on accurate histopathology and clinical laboratory diagnostics.',
+    education: 'MD',
+    experience: '10+ years',
+    reviews: '100% Precision',
     timings: 'Monday to Saturday'
-  },
-  {
-    name: 'Dr. Pranjal Borah',
-    specialty: '🏥 Medicine',
-    details: 'MBBS, MD | Internal Medicine · 12+ Years',
-    avatar: 'https://images.unsplash.com/photo-1550831107-1553da8c8464?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Specialist in complex internal medicine cases and holistic patient care.',
-    education: 'MBBS, MD',
-    experience: '12 Years',
-    reviews: '98% Positive',
-    timings: 'Mon-Sat'
-  },
-  {
-    name: 'Dr. Rajesh Kalita',
-    specialty: '🦴 Orthopedics',
-    details: 'MBBS, MS | Joint Replacement Specialist',
-    avatar: 'https://images.unsplash.com/photo-1612531388446-991451f16f98?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Expert in arthroscopy and total joint replacements.',
-    education: 'MBBS, MS',
-    experience: '15 Years',
-    reviews: '99% Success Rate',
-    timings: 'Mon-Fri'
-  },
-  {
-    name: 'Dr. Amit Sharma',
-    specialty: '🦴 Orthopedics',
-    details: 'MBBS, MS | Spine Surgeon',
-    avatar: 'https://images.unsplash.com/photo-1622902046580-2b47f47f0871?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Dedicated to minimally invasive spine surgeries.',
-    education: 'MBBS, MS',
-    experience: '10 Years',
-    reviews: '97% Positive',
-    timings: 'Tue-Sat'
-  },
-  {
-    name: 'Dr. Deepa Talukdar',
-    specialty: '👶 Pediatrics & Neonatology',
-    details: 'MBBS, MD | Child Specialist',
-    avatar: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Focuses on child nutrition and growth monitoring.',
-    education: 'MBBS, MD',
-    experience: '9 Years',
-    reviews: '98% Happy Kids',
-    timings: 'Mon-Sun'
-  },
-  {
-    name: 'Dr. Sarah Hussain',
-    specialty: '🤰 Gynecology & Obstetrics',
-    details: 'MBBS, MS | Infertility Specialist',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Expert in high-risk pregnancies and reproductive health.',
-    education: 'MBBS, MS',
-    experience: '11 Years',
-    reviews: '99% Trust',
-    timings: 'Mon-Sat'
-  },
-  {
-    name: 'Dr. Vikram Seth',
-    specialty: '💧 Urology',
-    details: 'MBBS, MS, MCh | Robotic Urosurgeon',
-    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Specialist in robotic-assisted urological procedures.',
-    education: 'MBBS, MS, MCh',
-    experience: '14 Years',
-    reviews: '98% Precision',
-    timings: 'Mon-Fri'
-  },
-  {
-    name: 'Dr. Anjali Das',
-    specialty: '👁️ Ophthalmology',
-    details: 'MBBS, MS | Retina Specialist',
-    avatar: 'https://images.unsplash.com/photo-1582750433449-64c656df1a8b?auto=format&fit=crop&w=300&h=300&q=80',
-    bio: 'Expert in diabetic retinopathy and laser treatments.',
-    education: 'MBBS, MS',
-    experience: '12 Years',
-    reviews: '97% Success',
-    timings: 'Mon-Sat'
   }
 ];
 
+
 // Our Dedicated Staff Gallery Images
 const staffGalleryImages = [
-  { title: 'Nursing Officers', desc: 'Our dedicated nursing staff providing compassionate bedside care and clinical support.', url: 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=800&h=600&auto=format&fit=crop' },
-  { title: 'Surgical Team', desc: 'Expert surgeons and OT technicians ensuring safety during complex procedures.', url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&h=600&auto=format&fit=crop' },
-  { title: 'Emergency Staff', desc: 'First-response medical officers ready for life-saving interventions 24/7.', url: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=800&h=600&auto=format&fit=crop' },
-  { title: 'Lab Specialists', desc: 'Highly skilled pathologists and biochemists analyzing clinical samples with precision.', url: 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=800&h=600&auto=format&fit=crop' }
+  { title: 'Nursing Team', desc: 'Our dedicated nursing staff providing compassionate bedside care and clinical support.', url: 'https://i.ibb.co/Pz493LhC/Whats-App-Image-2026-07-15-at-21-30-23.jpg' },
+  { title: 'Laboratory Team', desc: 'Highly skilled pathologists and biochemists analyzing clinical samples with precision.', url: 'https://i.ibb.co/DPYnk5qP/Whats-App-Image-2026-07-15-at-21-29-07.jpg' },
+  { title: 'Pharmacy Team', desc: 'Expert pharmacists ensuring accurate medication management and patient safety.', url: 'https://i.ibb.co/sJcsFddL/Whats-App-Image-2026-07-15-at-21-28-50.jpg' },
+  { title: 'ICU Team', desc: 'Specialized critical care staff providing round-the-clock monitoring and life support.', url: 'https://i.ibb.co/BV9yd6rK/Whats-App-Image-2026-07-15-at-21-29-28.jpg' },
+  { title: 'CT Scan Team', desc: 'Advanced imaging specialists operating state-of-the-art helical CT scanners.', url: 'https://i.ibb.co/BVMSGGmR/Whats-App-Image-2026-07-15-at-21-34-22-1.jpg' },
+  { title: 'X-Ray Team', desc: 'Dedicated radiology technicians providing high-precision digital diagnostic imaging.', url: 'https://i.ibb.co/5gxDSRTW/Whats-App-Image-2026-07-15-at-21-37-10.jpg' }
 ];
 
 // Team Gallery Images (Infrastructure & Tech)
@@ -740,7 +666,7 @@ export default function HospitalLandingPage() {
     };
     window.addEventListener('raahat_staff_images_updated', handleLocalStaffUpdate);
 
-    // 3. Doctors subscription and auto-seeding with dynamic migration for outdated records
+    // 3. Doctors subscription and auto-seeding
     const qDoctors = query(collection(db, 'doctors'), orderBy('createdAt', 'asc'));
     const unsubscribeDoctors = onSnapshot(qDoctors, async (snapshot) => {
       if (snapshot.empty) {
@@ -763,42 +689,11 @@ export default function HospitalLandingPage() {
         }));
         setDynamicDoctors(fetchedDocs);
 
-        // Auto-migrate any existing seeded doctors in Firestore that have old placeholders or duplicate avatars
-        for (const snapDoc of snapshot.docs) {
-          const data = snapDoc.data();
-          const localMatch = doctors.find(d => d.name === data.name);
-          if (localMatch) {
-            const needsUpdate = 
-              data.experience === 'Clinical Practice' || 
-              data.reviews === 'Patient Satisfaction' ||
-              (data.avatar && data.avatar.includes('photo-1622253692010-333f2da6031d') && localMatch.avatar !== data.avatar) ||
-              (data.avatar && data.avatar.includes('photo-1579684389782-64d84b5e901a') && localMatch.avatar !== data.avatar) ||
-              (data.avatar && data.avatar.includes('photo-1537368910025-700350fe46c7') && localMatch.avatar !== data.avatar && data.name !== 'Dr. Ariful Hoque') ||
-              (data.avatar && data.avatar.includes('photo-1559839734-2b71ea197ec2') && localMatch.avatar !== data.avatar && data.name !== 'Dr. Rimli Kaushik Barua');
-            
-            if (needsUpdate) {
-              try {
-                await updateDoc(doc(db, 'doctors', snapDoc.id), {
-                  details: localMatch.details,
-                  avatar: localMatch.avatar,
-                  bio: localMatch.bio,
-                  education: localMatch.education,
-                  experience: localMatch.experience,
-                  reviews: localMatch.reviews,
-                  timings: localMatch.timings,
-                  specialty: localMatch.specialty
-                });
-                console.log(`ℹ️ Auto-synchronized and updated doctor profile in Firestore: ${data.name}`);
-              } catch (e) {
-                console.warn(`Could not sync doctor ${data.name} in Firestore:`, e);
-              }
-            }
-          }
-        }
+        // Auto-migrate: If any official doctor exists in static but not in Firestore, we should theoretically keep them in sync.
+        // For now, we allow the user to manage them via admin panel, but we display the union or just dynamic.
       }
     }, (error) => {
-      console.warn("Firestore doctors subscription failed. Using local fallback.", error);
-      setDynamicDoctors(doctors);
+      console.warn("Firestore doctors subscription failed.", error);
     });
 
     return () => {
@@ -839,16 +734,29 @@ export default function HospitalLandingPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const displayDoctors = (() => {
+    // Priority: Use dynamic doctors from Firestore if any exist.
+    // Fallback: Use the official static list only if Firestore is empty.
     const raw = dynamicDoctors.length > 0 ? dynamicDoctors : doctors;
     const seen = new Set<string>();
     return raw.filter(d => {
       if (!d || !d.name) return false;
-      const key = d.name.trim().toLowerCase();
+      // Normalize key to handle case, extra spaces, and trailing periods
+      const key = d.name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, '');
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     });
   })();
+
+  // Helper to normalize specialty strings for reliable filtering
+  const normalizeSpecialty = (str: string) => {
+    if (!str) return '';
+    // Remove non-alphanumeric characters (including emojis), then trim and lowercase
+    return str.replace(/[^\w\s]/g, '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase();
+  };
 
   // Handle appointment form change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -862,7 +770,7 @@ export default function HospitalLandingPage() {
       if (name === 'specialty') {
         // Reset doctor if it doesn't match the new specialty
         const currentDoc = displayDoctors.find(d => d.name === prev.doctor);
-        if (currentDoc && currentDoc.specialty !== value && value !== '') {
+        if (currentDoc && normalizeSpecialty(currentDoc.specialty) !== normalizeSpecialty(value) && value !== '') {
           updated.doctor = '';
         }
       } else if (name === 'doctor') {
@@ -1107,8 +1015,8 @@ export default function HospitalLandingPage() {
                 <p className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mt-1">30+ SPECIALTIES</p>
               </div>
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">12+</h4>
-                <p className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mt-1">12+ EXPERT DOCTORS</p>
+                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">15+</h4>
+                <p className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mt-1">15+ EXPERT DOCTORS</p>
               </div>
             </div>
           </div>
@@ -1600,7 +1508,16 @@ export default function HospitalLandingPage() {
           >
             <AnimatePresence mode="popLayout">
               {displayDoctors
-                .filter(doc => selectedDepartment === 'All' || doc.specialty.toLowerCase() === selectedDepartment.toLowerCase())
+                .filter(doc => {
+                  if (selectedDepartment === 'All') return true;
+                  const normalizedSelected = normalizeSpecialty(selectedDepartment);
+                  const normalizedDoc = normalizeSpecialty(doc.specialty);
+                  
+                  // Flexible matching: check if either contains the other
+                  return normalizedDoc === normalizedSelected || 
+                         normalizedDoc.includes(normalizedSelected) || 
+                         normalizedSelected.includes(normalizedDoc);
+                })
                 .map((doc, i) => (
                   <motion.div 
                     layout
@@ -2116,7 +2033,7 @@ export default function HospitalLandingPage() {
                         >
                           <option value="">-- Select Consultant --</option>
                           {displayDoctors
-                            .filter(d => d.specialty.toUpperCase() === formData.specialty.toUpperCase() || formData.specialty === '')
+                            .filter(d => normalizeSpecialty(d.specialty) === normalizeSpecialty(formData.specialty) || formData.specialty === '')
                             .map((doc, idx) => (
                               <option key={idx} value={doc.name}>{doc.name} ({doc.details.split('|')[1]?.trim() || doc.specialty})</option>
                             ))

@@ -1621,13 +1621,13 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                       <option value="🦴 Orthopedics">🦴 Orthopedics</option>
                       <option value="✂️ General & Endo-Laparoscopic Surgery">✂️ General & Endo-Laparoscopic Surgery</option>
                       <option value="👶 Pediatrics & Neonatology">👶 Pediatrics & Neonatology</option>
-                      <option value="🤰 Gynecology & Obstetrics">🤰 Gynecology & Obstetrics</option>
+                      <option value="🤰 Gynocology & Obstretics">🤰 Gynocology & Obstretics</option>
                       <option value="💧 Urology">💧 Urology</option>
                       <option value="🔪 General Surgery">🔪 General Surgery</option>
                       <option value="🧠 Neurology">🧠 Neurology</option>
                       <option value="🧠💬 Neuropsychiatry">🧠💬 Neuropsychiatry</option>
-                      <option value="👁️ Ophthalmology">👁️ Ophthalmology</option>
-                      <option value="👂👃🗣️ ENT">👂👃🗣️ ENT</option>
+                      <option value="👁️ Ophthamology">👁️ Ophthamology</option>
+                      <option value="👂 ENT">👂 ENT</option>
                       <option value="🔬 Pathology">🔬 Pathology</option>
                     </select>
                   </div>
