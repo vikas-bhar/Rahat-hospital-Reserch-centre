@@ -149,7 +149,7 @@ const doctors = [
   },
   { 
     name: 'Dr. Ashif Ikbal', 
-    specialty: '🏥 Medicine', 
+    specialty: '🧠 Neurology', 
     details: 'MBBS, MD, PGT | Consultant Medicine Specialist & Diabetes Specialist',
     avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
     bio: 'Consultant Medicine Specialist with post-graduate training in Diabetics Management.',
@@ -190,6 +190,17 @@ const doctors = [
     experience: '10+ years',
     reviews: '99% Success Rate',
     timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Surgical Support Team', 
+    specialty: '✂️ General & Endo-Laparoscopic Surgery', 
+    details: 'Qualified OT Technicians & Anesthesiology Support',
+    avatar: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&h=600&auto=format&fit=crop',
+    bio: 'Our dedicated surgical support team ensures clinical safety and precision during complex endo-laparoscopic operations.',
+    education: 'OT Management Certified',
+    experience: 'Multi-specialty Coordination',
+    reviews: '100% Patient Safety',
+    timings: '24/7 Coverage'
   },
   { 
     name: 'Dr. Nur Yeasin', 
@@ -311,7 +322,8 @@ const staffGalleryImages = [
   { title: 'Pharmacy Team', desc: 'Expert pharmacists ensuring accurate medication management and patient safety.', url: 'https://i.ibb.co/sJcsFddL/Whats-App-Image-2026-07-15-at-21-28-50.jpg' },
   { title: 'ICU Team', desc: 'Specialized critical care staff providing round-the-clock monitoring and life support.', url: 'https://i.ibb.co/BV9yd6rK/Whats-App-Image-2026-07-15-at-21-29-28.jpg' },
   { title: 'CT Scan Team', desc: 'Advanced imaging specialists operating state-of-the-art helical CT scanners.', url: 'https://i.ibb.co/BVMSGGmR/Whats-App-Image-2026-07-15-at-21-34-22-1.jpg' },
-  { title: 'X-Ray Team', desc: 'Dedicated radiology technicians providing high-precision digital diagnostic imaging.', url: 'https://i.ibb.co/5gxDSRTW/Whats-App-Image-2026-07-15-at-21-37-10.jpg' }
+  { title: 'X-Ray Team', desc: 'Dedicated radiology technicians providing high-precision digital diagnostic imaging.', url: 'https://i.ibb.co/5gxDSRTW/Whats-App-Image-2026-07-15-at-21-37-10.jpg' },
+  { title: 'Surgical Team', desc: 'Expert surgeons and OT technicians ensuring safety during complex procedures.', url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&h=600&auto=format&fit=crop' }
 ];
 
 // Team Gallery Images (Infrastructure & Tech)
@@ -357,6 +369,13 @@ const teamGalleryImages = [
     category: 'Diagnostics',
     url: '/team-gallery/ctscan.jpg',
     desc: 'Advanced helical CT scanners providing high-resolution cross-sectional diagnostics.'
+  },
+  {
+    title: 'Advanced Surgical Unit',
+    role: 'Operation Theater',
+    category: 'Surgery',
+    url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&h=600&auto=format&fit=crop',
+    desc: 'State-of-the-art modular operation theaters equipped for complex endo-laparoscopic procedures.'
   }
 ];
 
@@ -1624,7 +1643,8 @@ export default function HospitalLandingPage() {
               { id: 'Infrastructure', label: 'Facility' },
               { id: 'Diagnostics', label: 'Lab & Imaging' },
               { id: 'Emergency', label: 'Critical Care' },
-              { id: 'Clinical', label: 'Advanced Tech' }
+              { id: 'Clinical', label: 'Advanced Tech' },
+              { id: 'Surgery', label: 'Surgery' }
             ].map((cat) => (
               <button
                 key={cat.id}
