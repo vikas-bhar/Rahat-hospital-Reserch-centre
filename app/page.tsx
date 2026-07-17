@@ -149,7 +149,7 @@ const doctors = [
   },
   { 
     name: 'Dr. Ashif Ikbal', 
-    specialty: '🧠 Neurology', 
+    specialty: '🏥 Medicine', 
     details: 'MBBS, MD, PGT | Consultant Medicine Specialist & Diabetes Specialist',
     avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
     bio: 'Consultant Medicine Specialist with post-graduate training in Diabetics Management.',
@@ -1532,10 +1532,8 @@ export default function HospitalLandingPage() {
                   const normalizedSelected = normalizeSpecialty(selectedDepartment);
                   const normalizedDoc = normalizeSpecialty(doc.specialty);
                   
-                  // Flexible matching: check if either contains the other
-                  return normalizedDoc === normalizedSelected || 
-                         normalizedDoc.includes(normalizedSelected) || 
-                         normalizedSelected.includes(normalizedDoc);
+                  // Use strict equality for reliable mapping, especially for Neurology vs Urology
+                  return normalizedDoc === normalizedSelected;
                 })
                 .map((doc, i) => (
                   <motion.div 
