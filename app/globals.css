@@ -9,7 +9,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* removed smooth scroll to honor direct jump requests */
 }
 
 /* Custom scrollbar for premium touch */

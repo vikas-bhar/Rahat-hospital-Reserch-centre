@@ -1080,7 +1080,7 @@ export default function HospitalLandingPage() {
                 <button 
                   onClick={() => {
                     setSelectedDepartment(spec.title);
-                    document.getElementById('doctors')?.scrollIntoView({ behavior: 'smooth' });
+                    document.getElementById('doctors')?.scrollIntoView({ behavior: 'auto' });
                   }}
                   className={`text-sm font-bold flex items-center group/btn cursor-pointer mt-auto w-fit`}
                 >
