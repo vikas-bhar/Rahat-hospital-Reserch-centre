@@ -92,7 +92,7 @@ export const doctors = [
     name: 'Dr. Ariful Hoque', 
     specialty: '🏥 Medicine', 
     details: 'MBBS, MD | Consultant Medicine Specialist',
-    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Consultant Medicine Specialist with over 10 years of experience in adult diagnosis and systemic treatments.',
     education: 'MBBS, MD',
     experience: 'Over 10 years',
@@ -103,7 +103,7 @@ export const doctors = [
     name: 'Dr. Ashif Ikbal', 
     specialty: '🏥 Medicine', 
     details: 'MBBS, MD, PGT | Consultant Medicine Specialist & Diabetes Specialist',
-    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Consultant Medicine Specialist with post-graduate training in Diabetics Management.',
     education: 'MBBS, MD, PGT (Diabetes Management)',
     experience: 'Over 5 years',
@@ -114,7 +114,7 @@ export const doctors = [
     name: 'Dr. Rimli Kaushik Barua', 
     specialty: '🏥 Medicine', 
     details: 'MBBS, MD | Consultant Medicine Specialist',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://images.unsplash.com/photo-1594824813573-246434de83fb?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Dedicated Consultant Medicine Specialist focused on internal medicine and metabolic syndromes.',
     education: 'MBBS, MD',
     experience: '8+ years',
@@ -125,7 +125,7 @@ export const doctors = [
     name: 'DR . NIPUNI CH', 
     specialty: '🦴 Orthopedics', 
     details: 'MBBS, MS | Consultant Orthopedic Surgeon',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Consultant Orthopedic Surgeon specializing in bone, joint, and spine diagnostics.',
     education: 'MBBS, MS',
     experience: '8+ years',
@@ -136,7 +136,7 @@ export const doctors = [
     name: 'Dr. Husni Mubarak Akand', 
     specialty: '✂️ General & Endo-Laparoscopic Surgery', 
     details: 'MBBS, MS, FMS | Endo-Laparoscopic Surgeon',
-    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Endo-Laparoscopic Surgeon specializing in minimally invasive procedures and keyhole surgeries.',
     education: 'MBBS, MS, FMS',
     experience: '10+ years',
@@ -158,7 +158,7 @@ export const doctors = [
     name: 'Dr. Nur Yeasin', 
     specialty: '👶 Pediatrics & Neonatology', 
     details: 'MBBS, DCH | Pediatrician & Neonatologist',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://images.unsplash.com/photo-1582750433449-64935284125b?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Pediatric specialist focused on neonatal intensive care and infant wellness.',
     education: 'MBBS, DCH',
     experience: '6+ years',
@@ -169,7 +169,7 @@ export const doctors = [
     name: 'Dr. Nazrul Islam', 
     specialty: '🤰 Gynocology & Obstretics', 
     details: 'MBBS, MS, DGO | Consultant Gynaecologist',
-    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://images.unsplash.com/photo-1605684954274-1293fb784a62?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Consultant Gynaecologist focused on advanced maternity and obstetric care.',
     education: 'MBBS, MS, DGO',
     experience: '12+ years',
@@ -180,7 +180,7 @@ export const doctors = [
     name: 'Dr. S.M.A Zakaria', 
     specialty: '🤰 Gynocology & Obstretics', 
     details: 'MBBS, MS (O&G) | Consultant Gynaecologist Obstetrician',
-    avatar: 'https://images.unsplash.com/photo-1584432810601-6c7f27d2362b?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://images.unsplash.com/photo-1584432810601-6c7f27d2362b?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Consultant Gynaecologist and Obstetrician specializing in women’s health and obstetric services.',
     education: 'MBBS, MS (O&G)',
     experience: '10+ years',
@@ -191,7 +191,7 @@ export const doctors = [
     name: 'Dr. Noushim Akram Huda', 
     specialty: '💧 Urology', 
     details: 'MBBS, MS, MCh | Consultant Urology Specialist',
-    avatar: 'https://images.unsplash.com/photo-1637059824899-a441006a6875?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://images.unsplash.com/photo-1637059824899-a441006a6875?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Consultant Urology Specialist specializing in kidney, bladder, and urinary tract disorders.',
     education: 'MBBS, MS, MCh',
     experience: '8+ years',
@@ -202,7 +202,7 @@ export const doctors = [
     name: 'Dr. Asif Afsar', 
     specialty: '🔪 General Surgery', 
     details: 'MBBS, MS | Consultant General Surgeon',
-    avatar: 'https://images.unsplash.com/photo-1618498082410-b4aa22193b38?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://images.unsplash.com/photo-1618498082410-b4aa22193b38?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Consultant General Surgeon specializing in surgical critical care and trauma operations.',
     education: 'MBBS, MS',
     experience: '9+ years',
@@ -213,7 +213,7 @@ export const doctors = [
     name: 'Dr. Khursid Alam', 
     specialty: '🧠 Neurology', 
     details: 'MBBS, MS | Consultant Neurologist',
-    avatar: 'https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://images.unsplash.com/photo-1551601651-2a8555f1a136?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Consultant Neurologist focused on diagnosing brain, nerve, and spinal conditions.',
     education: 'MBBS, MS',
     experience: '8+ years',
@@ -224,7 +224,7 @@ export const doctors = [
     name: 'Dr. Nivedita Chauhan', 
     specialty: '🧠💬 Neuropsychiatry', 
     details: 'MBBS, MD | Neuropsychiatry Specialist',
-    avatar: 'https://images.unsplash.com/photo-1527613426441-4da17471b66d?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://images.unsplash.com/photo-1614608682850-e0d6ed316d47?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Expert in Neuropsychiatry, treating complex neurological and mental health conditions.',
     education: 'MBBS, MD',
     experience: '7+ years',
@@ -235,7 +235,7 @@ export const doctors = [
     name: 'Dr. Minhaz Uddin Ahmed', 
     specialty: '👁️ Ophthamology', 
     details: 'MBBS, MS | Consultant Ophthalmology Specialist',
-    avatar: 'https://images.unsplash.com/photo-1591604021695-0c69b7c05981?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://images.unsplash.com/photo-1591604021695-0c69b7c05981?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Esteemed Ophthalmology Specialist specializing in eye surgeries and vision health.',
     education: 'MBBS, MS',
     experience: '9+ years',
@@ -246,7 +246,7 @@ export const doctors = [
     name: 'Dr. Mohd Abdul Halim', 
     specialty: '👂 ENT', 
     details: 'MBBS | Consultant ENT Specialist',
-    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=600&h=600&auto=format&fit=crop',
     bio: 'Consultant ENT Specialist dedicated to ear, nose, and throat diagnostic care.',
     education: 'MBBS',
     experience: '6+ years',
@@ -270,6 +270,15 @@ export const normalizeSpecialty = (str: string) => {
             .replace(/\s+/g, ' ')
             .trim()
             .toLowerCase();
+};
+
+export const normalizeDoctorName = (name: string): string => {
+  if (!name) return '';
+  return name
+    .toLowerCase()
+    .replace(/^dr[\s.]*/i, '') // strip "dr", "dr.", "dr .", "dr. ", etc. prefix at the start
+    .replace(/[^a-z0-9]/g, '') // remove all spaces, punctuation, and other non-alphanumeric characters
+    .trim();
 };
 
 

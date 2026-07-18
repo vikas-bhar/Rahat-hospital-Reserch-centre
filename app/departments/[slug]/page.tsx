@@ -1,8 +1,8 @@
 import React from 'react';
 import { specialties, slugify } from '@/lib/data';
-import DepartmentClient from './DepartmentClient';
 import Link from 'next/link';
 import { RaahatLogo } from '@/app/components/RaahatLogo';
+import DepartmentClient from './DepartmentClient';
 
 export function generateStaticParams() {
   return specialties.map((spec) => ({
@@ -11,11 +11,11 @@ export function generateStaticParams() {
 }
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: { slug: string };
 }
 
-export default async function DepartmentPage({ params }: PageProps) {
-  const { slug } = await params;
+export default function DepartmentPage({ params }: PageProps) {
+  const { slug } = params;
 
   const departmentExists = specialties.some(s => slugify(s.title) === slug);
 

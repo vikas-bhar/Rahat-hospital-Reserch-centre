@@ -6,7 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { RaahatLogo } from './components/RaahatLogo';
 import Image from 'next/image';
 import Link from 'next/link';
-import { specialties, doctors, slugify, normalizeSpecialty } from '@/lib/data';
+import { specialties, doctors, slugify, normalizeSpecialty, normalizeDoctorName } from '@/lib/data';
 import { DoctorCard } from '@/components/DoctorCard';
 import { AppointmentModal } from '@/components/AppointmentModal';
 import { DoctorDetailsModal } from '@/components/DoctorDetailsModal';
@@ -499,10 +499,20 @@ export default function HospitalLandingPage() {
     return raw.filter(d => {
       if (!d || !d.name) return false;
       // Normalize key to handle case, extra spaces, and trailing periods
-      const key = d.name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, '');
+      const key = normalizeDoctorName(d.name);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
+    }).map(d => {
+      // Find matching static doctor to ensure the avatar is always high quality and synced
+      const staticDoc = doctors.find(sd => normalizeDoctorName(sd.name) === normalizeDoctorName(d.name));
+      if (staticDoc) {
+        return {
+          ...d,
+          avatar: staticDoc.avatar
+        };
+      }
+      return d;
     });
   })();
 

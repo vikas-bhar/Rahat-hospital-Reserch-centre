@@ -11,7 +11,7 @@ import { DoctorDetailsModal } from '@/components/DoctorDetailsModal';
 import { RaahatLogo } from '@/app/components/RaahatLogo';
 import { db } from '@/lib/firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
-import { doctors, specialties, slugify, normalizeSpecialty } from '@/lib/data';
+import { doctors, specialties, slugify, normalizeSpecialty, normalizeDoctorName } from '@/lib/data';
 
 interface DepartmentClientProps {
   slug: string;
@@ -52,10 +52,20 @@ export default function DepartmentClient({ slug }: DepartmentClientProps) {
     const seen = new Set<string>();
     return raw.filter(d => {
       if (!d || !d.name) return false;
-      const key = d.name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, '');
+      const key = normalizeDoctorName(d.name);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
+    }).map(d => {
+      // Find matching static doctor to ensure the avatar is always high quality and synced
+      const staticDoc = doctors.find(sd => normalizeDoctorName(sd.name) === normalizeDoctorName(d.name));
+      if (staticDoc) {
+        return {
+          ...d,
+          avatar: staticDoc.avatar
+        };
+      }
+      return d;
     });
   })();
 
