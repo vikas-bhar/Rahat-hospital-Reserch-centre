@@ -140,7 +140,7 @@ const doctors = [
     name: 'Dr. Ariful Hoque', 
     specialty: '🏥 Medicine', 
     details: 'MBBS, MD | Consultant Medicine Specialist',
-    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Consultant Medicine Specialist with over 10 years of experience in adult diagnosis and systemic treatments.',
     education: 'MBBS, MD',
     experience: 'Over 10 years',
@@ -151,7 +151,7 @@ const doctors = [
     name: 'Dr. Ashif Ikbal', 
     specialty: '🏥 Medicine', 
     details: 'MBBS, MD, PGT | Consultant Medicine Specialist & Diabetes Specialist',
-    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Consultant Medicine Specialist with post-graduate training in Diabetics Management.',
     education: 'MBBS, MD, PGT (Diabetes Management)',
     experience: 'Over 5 years',
@@ -162,7 +162,7 @@ const doctors = [
     name: 'Dr. Rimli Kaushik Barua', 
     specialty: '🏥 Medicine', 
     details: 'MBBS, MD | Consultant Medicine Specialist',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Dedicated Consultant Medicine Specialist focused on internal medicine and metabolic syndromes.',
     education: 'MBBS, MD',
     experience: '8+ years',
@@ -173,7 +173,7 @@ const doctors = [
     name: 'DR . NIPUNI CH', 
     specialty: '🦴 Orthopedics', 
     details: 'MBBS, MS | Consultant Orthopedic Surgeon',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Consultant Orthopedic Surgeon specializing in bone, joint, and spine diagnostics.',
     education: 'MBBS, MS',
     experience: '8+ years',
@@ -184,7 +184,7 @@ const doctors = [
     name: 'Dr. Husni Mubarak Akand', 
     specialty: '✂️ General & Endo-Laparoscopic Surgery', 
     details: 'MBBS, MS, FMS | Endo-Laparoscopic Surgeon',
-    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Endo-Laparoscopic Surgeon specializing in minimally invasive procedures and keyhole surgeries.',
     education: 'MBBS, MS, FMS',
     experience: '10+ years',
@@ -195,7 +195,7 @@ const doctors = [
     name: 'Surgical Support Team', 
     specialty: '✂️ General & Endo-Laparoscopic Surgery', 
     details: 'Qualified OT Technicians & Anesthesiology Support',
-    avatar: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&h=600&auto=format&fit=crop',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Our dedicated surgical support team ensures clinical safety and precision during complex endo-laparoscopic operations.',
     education: 'OT Management Certified',
     experience: 'Multi-specialty Coordination',
@@ -206,7 +206,7 @@ const doctors = [
     name: 'Dr. Nur Yeasin', 
     specialty: '👶 Pediatrics & Neonatology', 
     details: 'MBBS, DCH | Pediatrician & Neonatologist',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Pediatric specialist focused on neonatal intensive care and infant wellness.',
     education: 'MBBS, DCH',
     experience: '6+ years',
@@ -217,7 +217,7 @@ const doctors = [
     name: 'Dr. Nazrul Islam', 
     specialty: '🤰 Gynocology & Obstretics', 
     details: 'MBBS, MS, DGO | Consultant Gynaecologist',
-    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Consultant Gynaecologist focused on advanced maternity and obstetric care.',
     education: 'MBBS, MS, DGO',
     experience: '12+ years',
@@ -228,7 +228,7 @@ const doctors = [
     name: 'Dr. S.M.A Zakaria', 
     specialty: '🤰 Gynocology & Obstretics', 
     details: 'MBBS, MS (O&G) | Consultant Gynaecologist Obstetrician',
-    avatar: 'https://images.unsplash.com/photo-1584432810601-6c7f27d2362b?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Consultant Gynaecologist and Obstetrician specializing in women’s health and obstetric services.',
     education: 'MBBS, MS (O&G)',
     experience: '10+ years',
@@ -239,7 +239,7 @@ const doctors = [
     name: 'Dr. Noushim Akram Huda', 
     specialty: '💧 Urology', 
     details: 'MBBS, MS, MCh | Consultant Urology Specialist',
-    avatar: 'https://images.unsplash.com/photo-1637059824899-a441006a6875?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Consultant Urology Specialist specializing in kidney, bladder, and urinary tract disorders.',
     education: 'MBBS, MS, MCh',
     experience: '8+ years',
@@ -250,7 +250,7 @@ const doctors = [
     name: 'Dr. Asif Afsar', 
     specialty: '🔪 General Surgery', 
     details: 'MBBS, MS | Consultant General Surgeon',
-    avatar: 'https://images.unsplash.com/photo-1618498082410-b4aa22193b38?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Consultant General Surgeon specializing in surgical critical care and trauma operations.',
     education: 'MBBS, MS',
     experience: '9+ years',
@@ -261,7 +261,7 @@ const doctors = [
     name: 'Dr. Khursid Alam', 
     specialty: '🧠 Neurology', 
     details: 'MBBS, MS | Consultant Neurologist',
-    avatar: 'https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Consultant Neurologist focused on diagnosing brain, nerve, and spinal conditions.',
     education: 'MBBS, MS',
     experience: '8+ years',
@@ -272,7 +272,7 @@ const doctors = [
     name: 'Dr. Nivedita Chauhan', 
     specialty: '🧠💬 Neuropsychiatry', 
     details: 'MBBS, MD | Neuropsychiatry Specialist',
-    avatar: 'https://images.unsplash.com/photo-1527613426441-4da17471b66d?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Expert in Neuropsychiatry, treating complex neurological and mental health conditions.',
     education: 'MBBS, MD',
     experience: '7+ years',
@@ -283,7 +283,7 @@ const doctors = [
     name: 'Dr. Minhaz Uddin Ahmed', 
     specialty: '👁️ Ophthamology', 
     details: 'MBBS, MS | Consultant Ophthalmology Specialist',
-    avatar: 'https://images.unsplash.com/photo-1591604021695-0c69b7c05981?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Esteemed Ophthalmology Specialist specializing in eye surgeries and vision health.',
     education: 'MBBS, MS',
     experience: '9+ years',
@@ -294,7 +294,7 @@ const doctors = [
     name: 'Dr. Mohd Abdul Halim', 
     specialty: '👂 ENT', 
     details: 'MBBS | Consultant ENT Specialist',
-    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Consultant ENT Specialist dedicated to ear, nose, and throat diagnostic care.',
     education: 'MBBS',
     experience: '6+ years',
@@ -305,7 +305,7 @@ const doctors = [
     name: 'Dr. Sudipta Das',
     specialty: '🔬 Pathology',
     details: 'MD | Consultant Pathologist',
-    avatar: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=300&h=300&q=80',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     bio: 'Consultant Pathologist focused on accurate histopathology and clinical laboratory diagnostics.',
     education: 'MD',
     experience: '10+ years',
@@ -323,7 +323,7 @@ const staffGalleryImages = [
   { title: 'ICU Team', desc: 'Specialized critical care staff providing round-the-clock monitoring and life support.', url: 'https://i.ibb.co/BV9yd6rK/Whats-App-Image-2026-07-15-at-21-29-28.jpg' },
   { title: 'CT Scan Team', desc: 'Advanced imaging specialists operating state-of-the-art helical CT scanners.', url: 'https://i.ibb.co/BVMSGGmR/Whats-App-Image-2026-07-15-at-21-34-22-1.jpg' },
   { title: 'X-Ray Team', desc: 'Dedicated radiology technicians providing high-precision digital diagnostic imaging.', url: 'https://i.ibb.co/5gxDSRTW/Whats-App-Image-2026-07-15-at-21-37-10.jpg' },
-  { title: 'Surgical Team', desc: 'Expert surgeons and OT technicians ensuring safety during complex procedures.', url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&h=600&auto=format&fit=crop' }
+  { title: 'Surgical Team', desc: 'Expert surgeons and OT technicians ensuring safety during complex procedures.', url: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg' }
 ];
 
 // Team Gallery Images (Infrastructure & Tech)
@@ -332,49 +332,49 @@ const teamGalleryImages = [
     title: 'Advanced Diagnostic Infrastructure',
     role: 'Pharmacy & Medicine',
     category: 'Infrastructure',
-    url: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800&h=600&auto=format&fit=crop',
+    url: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
     desc: 'High-tech pharmaceutical storage and 24/7 precision medicine dispensation systems.'
   },
   {
     title: 'Clinical Pathology & Cell Analysis',
     role: 'Laboratory Tech',
     category: 'Diagnostics',
-    url: 'https://images.unsplash.com/photo-1530026405186-ed1f139313f8?q=80&w=800&h=600&auto=format&fit=crop',
+    url: 'https://i.ibb.co/WWfSzsWQ/Whats-App-Image-2026-07-15-at-21-54-56.jpg',
     desc: 'Cutting-edge microscopic and biochemical analyzers for cell-level diagnostic accuracy.'
   },
   {
     title: 'Advanced Life Support Systems',
     role: 'ICU Infrastructure',
     category: 'Clinical',
-    url: 'https://images.unsplash.com/photo-1538108149393-fbbd81895907?q=80&w=800&h=600&auto=format&fit=crop',
+    url: 'https://i.ibb.co/BV9yd6rK/Whats-App-Image-2026-07-15-at-21-29-28.jpg',
     desc: 'Modern ICU patient monitoring, ventilators, and robotic critical care systems.'
   },
   {
     title: 'Rapid Emergency Response',
     role: 'Ambulance Services',
     category: 'Emergency',
-    url: 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?q=80&w=800&h=600&auto=format&fit=crop',
+    url: 'https://i.ibb.co/sJcsFddL/Whats-App-Image-2026-07-15-at-21-28-50.jpg',
     desc: 'Advanced life-support ambulance fleet equipped for mobile critical interventions.'
   },
   {
     title: 'Digital Radiography Suite',
     role: 'X-Ray Facility',
     category: 'Diagnostics',
-    url: 'https://images.unsplash.com/photo-1550831107-1553da8c8464?q=80&w=800&h=600&auto=format&fit=crop',
+    url: 'https://i.ibb.co/5gxDSRTW/Whats-App-Image-2026-07-15-at-21-37-10.jpg',
     desc: 'High-precision digital X-ray systems for rapid skeletal and systemic imaging.'
   },
   {
     title: 'Next-Gen CT Imaging Center',
     role: 'CT Scan Facility',
     category: 'Diagnostics',
-    url: 'https://images.unsplash.com/photo-1551601651-2a8555f1a136?q=80&w=800&h=600&auto=format&fit=crop',
+    url: 'https://i.ibb.co/BVMSGGmR/Whats-App-Image-2026-07-15-at-21-34-22-1.jpg',
     desc: 'Advanced helical CT scanners providing high-resolution cross-sectional diagnostics.'
   },
   {
     title: 'Advanced Surgical Unit',
     role: 'Operation Theater',
     category: 'Surgery',
-    url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&h=600&auto=format&fit=crop',
+    url: 'https://i.ibb.co/DPYnk5qP/Whats-App-Image-2026-07-15-at-21-29-07.jpg',
     desc: 'State-of-the-art modular operation theaters equipped for complex endo-laparoscopic procedures.'
   }
 ];
@@ -593,7 +593,7 @@ export default function HospitalLandingPage() {
         createdAt: doc.data().createdAt,
         title: 'Raahat Care Facility',
         desc: 'Raahat clinical facility update'
-      }));
+      })).filter(img => !img.url.includes('unsplash.com'));
       const local = getLocalImages();
       const combined = [...fetchedImages, ...local].sort((a, b) => {
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -669,7 +669,7 @@ export default function HospitalLandingPage() {
         desc: doc.data().desc || 'Raahat clinical staff',
         role: doc.data().role || 'Staff Member',
         category: doc.data().category || 'Clinical'
-      }));
+      })).filter(img => !img.url.includes('unsplash.com'));
       const localStaff = getLocalStaffImages();
       const combinedStaff = [...fetchedStaff, ...localStaff].sort((a, b) => {
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -969,14 +969,14 @@ export default function HospitalLandingPage() {
       {/* HERO SECTION */}
       <section id="home" className="relative px-6 py-16 md:py-24 overflow-hidden" suppressHydrationWarning={true}>
         {/* Hospital building background wallpaper */}
-        <div className="absolute inset-0 -z-10 pointer-events-none bg-black/30">
+        <div className="absolute inset-0 -z-10 pointer-events-none bg-transparent">
           <Image 
-            src="https://i.ibb.co/fYpCndHm/Whats-App-Image-2026-07-14-at-21-32-57.jpg" 
+            src="https://i.ibb.co/svbS7PbX/Gemini-Generated-Image-7dobl17dobl17dob.png" 
             alt="Raahat Hospital and Research Centre Building" 
             fill 
-            className="object-cover object-center" 
+            className="object-cover object-center blur-none" 
             priority
-            quality={100}
+            unoptimized
             referrerPolicy="no-referrer"
           />
         </div>
@@ -1559,8 +1559,12 @@ export default function HospitalLandingPage() {
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
                 >
                   {[
-                    { title: 'Clinical Pathology Laboratory', desc: 'Fully automated medical lab providing complete range of pathology and bio-tests.', url: 'https://i.ibb.co/WWfSzsWQ/Whats-App-Image-2026-07-15-at-21-54-56.jpg' },
-                    { title: 'Intensive Care Unit (ICU)', desc: 'Modern ICU patient monitoring, ventilators, and robotic critical care systems.', url: 'https://images.unsplash.com/photo-1538108149393-fbbd81895907?q=80&w=800&h=600&auto=format&fit=crop' }
+                    ...galleryImages,
+                    { title: 'Digital X-Ray Unit', desc: 'Modern high-frequency digital radiography for rapid and accurate diagnosis.', url: 'https://i.ibb.co/LDNZRs20/Whats-App-Image-2026-07-15-at-21-54-00.jpg' },
+                    { title: 'Color Doppler Ultrasound', desc: 'Advanced non-invasive diagnostic scanning with real-time multi-dimensional imaging.', url: 'https://i.ibb.co/yF8MJHtW/Whats-App-Image-2026-07-15-at-21-54-18.jpg' },
+                    { title: 'Advanced CT Scan Facility', desc: 'State-of-the-art computed tomography imaging offering comprehensive diagnostic details.', url: 'https://i.ibb.co/dwHHgRGT/Whats-App-Image-2026-07-15-at-21-54-31.jpg' },
+                    { title: 'Laboratory', desc: 'Fully automated medical lab providing complete range of pathology and bio-tests.', url: 'https://i.ibb.co/WWfSzsWQ/Whats-App-Image-2026-07-15-at-21-54-56.jpg' },
+                    { title: 'ICU', desc: 'Modern outpatient department seating area and professional registration desk.', url: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg' }
                   ].map((img, i) => (
                     <div key={i} className="group relative rounded-3xl overflow-hidden h-72 shadow-md border bg-slate-100">
                       <Image 
