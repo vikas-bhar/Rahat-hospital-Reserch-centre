@@ -332,42 +332,42 @@ const teamGalleryImages = [
     title: 'Advanced Diagnostic Infrastructure',
     role: 'Pharmacy & Medicine',
     category: 'Infrastructure',
-    url: '/team-gallery/pharmacy.jpg',
+    url: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800&h=600&auto=format&fit=crop',
     desc: 'High-tech pharmaceutical storage and 24/7 precision medicine dispensation systems.'
   },
   {
     title: 'Clinical Pathology & Cell Analysis',
     role: 'Laboratory Tech',
     category: 'Diagnostics',
-    url: '/team-gallery/laboratory.jpg',
+    url: 'https://images.unsplash.com/photo-1530026405186-ed1f139313f8?q=80&w=800&h=600&auto=format&fit=crop',
     desc: 'Cutting-edge microscopic and biochemical analyzers for cell-level diagnostic accuracy.'
   },
   {
     title: 'Advanced Life Support Systems',
     role: 'ICU Infrastructure',
     category: 'Clinical',
-    url: '/team-gallery/icu.jpg',
+    url: 'https://images.unsplash.com/photo-1538108149393-fbbd81895907?q=80&w=800&h=600&auto=format&fit=crop',
     desc: 'Modern ICU patient monitoring, ventilators, and robotic critical care systems.'
   },
   {
     title: 'Rapid Emergency Response',
     role: 'Ambulance Services',
     category: 'Emergency',
-    url: '/team-gallery/ambulance.jpg',
+    url: 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?q=80&w=800&h=600&auto=format&fit=crop',
     desc: 'Advanced life-support ambulance fleet equipped for mobile critical interventions.'
   },
   {
     title: 'Digital Radiography Suite',
     role: 'X-Ray Facility',
     category: 'Diagnostics',
-    url: '/team-gallery/xray.jpg',
+    url: 'https://images.unsplash.com/photo-1550831107-1553da8c8464?q=80&w=800&h=600&auto=format&fit=crop',
     desc: 'High-precision digital X-ray systems for rapid skeletal and systemic imaging.'
   },
   {
     title: 'Next-Gen CT Imaging Center',
     role: 'CT Scan Facility',
     category: 'Diagnostics',
-    url: '/team-gallery/ctscan.jpg',
+    url: 'https://images.unsplash.com/photo-1551601651-2a8555f1a136?q=80&w=800&h=600&auto=format&fit=crop',
     desc: 'Advanced helical CT scanners providing high-resolution cross-sectional diagnostics.'
   },
   {
@@ -1096,11 +1096,11 @@ export default function HospitalLandingPage() {
 
 
       {/* OUR DOCTORS SECTION */}
-      <section id="doctors" className="px-6 py-24 bg-gradient-to-b from-white to-slate-50/40 relative">
+      <section id="doctors" className="px-6 py-16 bg-gradient-to-b from-white to-slate-50/40 relative">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.03),transparent)] pointer-events-none"></div>
         <div className="max-w-7xl mx-auto relative z-10">
           
-          <div className="text-center max-w-3xl mx-auto mb-12">
+          <div className="text-center max-w-3xl mx-auto mb-8">
             <div className="inline-block bg-blue-50 text-blue-700 border border-blue-100 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Our Clinical Team</div>
             <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit">Meet the Specialists Behind Your Care</h2>
             <p className="text-base text-slate-600 mt-4 leading-relaxed">
