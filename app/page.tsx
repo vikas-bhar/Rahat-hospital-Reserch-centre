@@ -969,7 +969,7 @@ export default function HospitalLandingPage() {
       {/* HERO SECTION */}
       <section id="home" className="relative px-6 py-16 md:py-24 overflow-hidden" suppressHydrationWarning={true}>
         {/* Hospital building background wallpaper */}
-        <div className="absolute inset-0 -z-10 pointer-events-none">
+        <div className="absolute inset-0 -z-10 pointer-events-none bg-black/30">
           <Image 
             src="https://i.ibb.co/fYpCndHm/Whats-App-Image-2026-07-14-at-21-32-57.jpg" 
             alt="Raahat Hospital and Research Centre Building" 
@@ -1027,15 +1027,15 @@ export default function HospitalLandingPage() {
             <div className="grid grid-cols-3 gap-4 pt-8 border-t border-slate-200 w-full text-left max-w-md">
               <div>
                 <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">4+</h4>
-                <p className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mt-1">4+ YEARS OF TRUST</p>
+                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">4+ YEARS OF TRUST</p>
               </div>
               <div>
                 <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">30+</h4>
-                <p className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mt-1">30+ SPECIALTIES</p>
+                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">30+ SPECIALTIES</p>
               </div>
               <div>
                 <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">15+</h4>
-                <p className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider mt-1">15+ EXPERT DOCTORS</p>
+                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">15+ EXPERT DOCTORS</p>
               </div>
             </div>
           </div>
@@ -1559,12 +1559,8 @@ export default function HospitalLandingPage() {
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
                 >
                   {[
-                    ...galleryImages,
-                    { title: 'Digital X-Ray Unit', desc: 'Modern high-frequency digital radiography for rapid and accurate diagnosis.', url: 'https://i.ibb.co/LDNZRs20/Whats-App-Image-2026-07-15-at-21-54-00.jpg' },
-                    { title: 'Color Doppler Ultrasound', desc: 'Advanced non-invasive diagnostic scanning with real-time multi-dimensional imaging.', url: 'https://i.ibb.co/yF8MJHtW/Whats-App-Image-2026-07-15-at-21-54-18.jpg' },
-                    { title: 'Advanced CT Scan Facility', desc: 'State-of-the-art computed tomography imaging offering comprehensive diagnostic details.', url: 'https://i.ibb.co/dwHHgRGT/Whats-App-Image-2026-07-15-at-21-54-31.jpg' },
                     { title: 'Clinical Pathology Laboratory', desc: 'Fully automated medical lab providing complete range of pathology and bio-tests.', url: 'https://i.ibb.co/WWfSzsWQ/Whats-App-Image-2026-07-15-at-21-54-56.jpg' },
-                    { title: 'OPD Waiting & Registration', desc: 'Modern outpatient department seating area and professional registration desk.', url: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg' }
+                    { title: 'Intensive Care Unit (ICU)', desc: 'Modern ICU patient monitoring, ventilators, and robotic critical care systems.', url: 'https://images.unsplash.com/photo-1538108149393-fbbd81895907?q=80&w=800&h=600&auto=format&fit=crop' }
                   ].map((img, i) => (
                     <div key={i} className="group relative rounded-3xl overflow-hidden h-72 shadow-md border bg-slate-100">
                       <Image 
