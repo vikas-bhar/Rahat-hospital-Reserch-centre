@@ -5,11 +5,6 @@ export const dynamic = 'force-dynamic';
 import React, { useState, useEffect } from 'react';
 import { RaahatLogo } from './components/RaahatLogo';
 import Image from 'next/image';
-import Link from 'next/link';
-import { specialties, doctors, slugify, normalizeSpecialty, normalizeDoctorName } from '@/lib/data';
-import { DoctorCard } from '@/components/DoctorCard';
-import { AppointmentModal } from '@/components/AppointmentModal';
-import { DoctorDetailsModal } from '@/components/DoctorDetailsModal';
 import hospitalBuildingExterior from '../src/assets/images/hospital_building_exterior_1783836010507.jpg';
 import raahatHospitalBuilding from '../src/assets/images/raahat_hospital_building_1784042731776.jpg';
 import healthcareExcellenceAward from '../src/assets/images/healthcare_excellence_award_1783931161840.jpg';
@@ -51,7 +46,273 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
-// Our Dedicated Staff Gallery Images
+// Specialized department structures with custom visual attributes
+const specialties = [
+  { 
+    icon: Stethoscope, 
+    title: '🏥 Medicine', 
+    desc: 'General medicine, chronic disease management, diabetes and wellness care.',
+    color: 'bg-blue-50 text-blue-700 border-blue-200',
+    accent: 'bg-blue-600'
+  },
+  { 
+    icon: Activity, 
+    title: '🦴 Orthopedics', 
+    desc: 'Comprehensive bone, joint, spine diagnostics and complex trauma care.',
+    color: 'bg-amber-50 text-amber-700 border-amber-200',
+    accent: 'bg-amber-600'
+  },
+  { 
+    icon: Scissors, 
+    title: '✂️ General & Endo-Laparoscopic Surgery', 
+    desc: 'Minimally invasive keyhole procedures and endo-laparoscopic surgeries.',
+    color: 'bg-red-50 text-red-700 border-red-200',
+    accent: 'bg-red-600'
+  },
+  { 
+    icon: Baby, 
+    title: '👶 Pediatrics & Neonatology', 
+    desc: 'Newborn care, infant wellness, and pediatric critical support.',
+    color: 'bg-rose-50 text-rose-700 border-rose-200',
+    accent: 'bg-rose-500'
+  },
+  { 
+    icon: HeartHandshake, 
+    title: '🤰 Gynocology & Obstretics', 
+    desc: 'Full-spectrum women\'s wellness, advanced maternity, and obstetric care.',
+    color: 'bg-purple-50 text-purple-700 border-purple-200',
+    accent: 'bg-purple-600'
+  },
+  { 
+    icon: Droplets, 
+    title: '💧 Urology', 
+    desc: 'Expert care for kidney, bladder, prostate, and urinary disorders.',
+    color: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+    accent: 'bg-cyan-600'
+  },
+  { 
+    icon: Scissors, 
+    title: '🔪 General Surgery', 
+    desc: 'Surgical interventions for major systemic diseases and trauma.',
+    color: 'bg-orange-50 text-orange-700 border-orange-200',
+    accent: 'bg-orange-600'
+  },
+  { 
+    icon: Brain, 
+    title: '🧠 Neurology', 
+    desc: 'Advanced diagnosis and therapies for brain, nerve, and spinal disorders.',
+    color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    accent: 'bg-indigo-600'
+  },
+  { 
+    icon: Brain, 
+    title: '🧠💬 Neuropsychiatry', 
+    desc: 'Dual care for interrelated neurological conditions and mental health.',
+    color: 'bg-violet-50 text-violet-700 border-violet-200',
+    accent: 'bg-violet-600'
+  },
+  { 
+    icon: Eye, 
+    title: '👁️ Ophthamology', 
+    desc: 'Comprehensive vision correction, cataract surgeries, and retina care.',
+    color: 'bg-teal-50 text-teal-700 border-teal-200',
+    accent: 'bg-teal-600'
+  },
+  { 
+    icon: Ear, 
+    title: '👂 ENT', 
+    desc: 'Advanced ear, nose, throat, head and neck therapies.',
+    color: 'bg-orange-50 text-orange-700 border-orange-200',
+    accent: 'bg-orange-600'
+  },
+  { 
+    icon: FlaskConical, 
+    title: '🔬 Pathology', 
+    desc: 'Advanced diagnostic screening, laboratory analyses, and comprehensive histopathology services.',
+    color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    accent: 'bg-emerald-600'
+  }
+];
+
+// Official Doctor List
+const doctors = [
+  { 
+    name: 'Dr. Ariful Hoque', 
+    specialty: '🏥 Medicine', 
+    details: 'MBBS, MD | Consultant Medicine Specialist',
+    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Consultant Medicine Specialist with over 10 years of experience in adult diagnosis and systemic treatments.',
+    education: 'MBBS, MD',
+    experience: 'Over 10 years',
+    reviews: '98% Patient Approval',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Ashif Ikbal', 
+    specialty: '🏥 Medicine', 
+    details: 'MBBS, MD, PGT | Consultant Medicine Specialist & Diabetes Specialist',
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
+    bio: 'Consultant Medicine Specialist with post-graduate training in Diabetics Management.',
+    education: 'MBBS, MD, PGT (Diabetes Management)',
+    experience: 'Over 5 years',
+    reviews: '99% Patient Approval',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Rimli Kaushik Barua', 
+    specialty: '🏥 Medicine', 
+    details: 'MBBS, MD | Consultant Medicine Specialist',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    bio: 'Dedicated Consultant Medicine Specialist focused on internal medicine and metabolic syndromes.',
+    education: 'MBBS, MD',
+    experience: '8+ years',
+    reviews: '97% Patient Trust',
+    timings: 'Monday to Sunday'
+  },
+  { 
+    name: 'DR . NIPUNI CH', 
+    specialty: '🦴 Orthopedics', 
+    details: 'MBBS, MS | Consultant Orthopedic Surgeon',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    bio: 'Consultant Orthopedic Surgeon specializing in bone, joint, and spine diagnostics.',
+    education: 'MBBS, MS',
+    experience: '8+ years',
+    reviews: '98% Patient Approval',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Husni Mubarak Akand', 
+    specialty: '✂️ General & Endo-Laparoscopic Surgery', 
+    details: 'MBBS, MS, FMS | Endo-Laparoscopic Surgeon',
+    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Endo-Laparoscopic Surgeon specializing in minimally invasive procedures and keyhole surgeries.',
+    education: 'MBBS, MS, FMS',
+    experience: '10+ years',
+    reviews: '99% Success Rate',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Surgical Support Team', 
+    specialty: '✂️ General & Endo-Laparoscopic Surgery', 
+    details: 'Qualified OT Technicians & Anesthesiology Support',
+    avatar: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&h=600&auto=format&fit=crop',
+    bio: 'Our dedicated surgical support team ensures clinical safety and precision during complex endo-laparoscopic operations.',
+    education: 'OT Management Certified',
+    experience: 'Multi-specialty Coordination',
+    reviews: '100% Patient Safety',
+    timings: '24/7 Coverage'
+  },
+  { 
+    name: 'Dr. Nur Yeasin', 
+    specialty: '👶 Pediatrics & Neonatology', 
+    details: 'MBBS, DCH | Pediatrician & Neonatologist',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=300&h=300&auto=format&fit=crop',
+    bio: 'Pediatric specialist focused on neonatal intensive care and infant wellness.',
+    education: 'MBBS, DCH',
+    experience: '6+ years',
+    reviews: '98% Happy Families',
+    timings: 'Monday to Sunday'
+  },
+  { 
+    name: 'Dr. Nazrul Islam', 
+    specialty: '🤰 Gynocology & Obstretics', 
+    details: 'MBBS, MS, DGO | Consultant Gynaecologist',
+    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=300&h=300&auto=format&fit=crop',
+    bio: 'Consultant Gynaecologist focused on advanced maternity and obstetric care.',
+    education: 'MBBS, MS, DGO',
+    experience: '12+ years',
+    reviews: '99% Patient Approval',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. S.M.A Zakaria', 
+    specialty: '🤰 Gynocology & Obstretics', 
+    details: 'MBBS, MS (O&G) | Consultant Gynaecologist Obstetrician',
+    avatar: 'https://images.unsplash.com/photo-1584432810601-6c7f27d2362b?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Consultant Gynaecologist and Obstetrician specializing in women’s health and obstetric services.',
+    education: 'MBBS, MS (O&G)',
+    experience: '10+ years',
+    reviews: '97% Positive Feedback',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Noushim Akram Huda', 
+    specialty: '💧 Urology', 
+    details: 'MBBS, MS, MCh | Consultant Urology Specialist',
+    avatar: 'https://images.unsplash.com/photo-1637059824899-a441006a6875?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Consultant Urology Specialist specializing in kidney, bladder, and urinary tract disorders.',
+    education: 'MBBS, MS, MCh',
+    experience: '8+ years',
+    reviews: '98% Success Rate',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Asif Afsar', 
+    specialty: '🔪 General Surgery', 
+    details: 'MBBS, MS | Consultant General Surgeon',
+    avatar: 'https://images.unsplash.com/photo-1618498082410-b4aa22193b38?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Consultant General Surgeon specializing in surgical critical care and trauma operations.',
+    education: 'MBBS, MS',
+    experience: '9+ years',
+    reviews: '96% Success Rate',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Khursid Alam', 
+    specialty: '🧠 Neurology', 
+    details: 'MBBS, MS | Consultant Neurologist',
+    avatar: 'https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Consultant Neurologist focused on diagnosing brain, nerve, and spinal conditions.',
+    education: 'MBBS, MS',
+    experience: '8+ years',
+    reviews: '99% Patient Satisfaction',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Nivedita Chauhan', 
+    specialty: '🧠💬 Neuropsychiatry', 
+    details: 'MBBS, MD | Neuropsychiatry Specialist',
+    avatar: 'https://images.unsplash.com/photo-1527613426441-4da17471b66d?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Expert in Neuropsychiatry, treating complex neurological and mental health conditions.',
+    education: 'MBBS, MD',
+    experience: '7+ years',
+    reviews: '98% Patient Trust',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Minhaz Uddin Ahmed', 
+    specialty: '👁️ Ophthamology', 
+    details: 'MBBS, MS | Consultant Ophthalmology Specialist',
+    avatar: 'https://images.unsplash.com/photo-1591604021695-0c69b7c05981?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Esteemed Ophthalmology Specialist specializing in eye surgeries and vision health.',
+    education: 'MBBS, MS',
+    experience: '9+ years',
+    reviews: '97% Success Rate',
+    timings: 'Monday to Saturday'
+  },
+  { 
+    name: 'Dr. Mohd Abdul Halim', 
+    specialty: '👂 ENT', 
+    details: 'MBBS | Consultant ENT Specialist',
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=300&h=300&auto=format&fit=crop',
+    bio: 'Consultant ENT Specialist dedicated to ear, nose, and throat diagnostic care.',
+    education: 'MBBS',
+    experience: '6+ years',
+    reviews: '98% Positive Feedback',
+    timings: 'Monday to Saturday'
+  },
+  {
+    name: 'Dr. Sudipta Das',
+    specialty: '🔬 Pathology',
+    details: 'MD | Consultant Pathologist',
+    avatar: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=300&h=300&q=80',
+    bio: 'Consultant Pathologist focused on accurate histopathology and clinical laboratory diagnostics.',
+    education: 'MD',
+    experience: '10+ years',
+    reviews: '100% Precision',
+    timings: 'Monday to Saturday'
+  }
+];
 
 
 // Our Dedicated Staff Gallery Images
@@ -71,49 +332,49 @@ const teamGalleryImages = [
     title: 'Advanced Diagnostic Infrastructure',
     role: 'Pharmacy & Medicine',
     category: 'Infrastructure',
-    url: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?q=80&w=800&h=600&auto=format&fit=crop',
+    url: '/team-gallery/pharmacy.jpg',
     desc: 'High-tech pharmaceutical storage and 24/7 precision medicine dispensation systems.'
   },
   {
     title: 'Clinical Pathology & Cell Analysis',
     role: 'Laboratory Tech',
     category: 'Diagnostics',
-    url: 'https://images.unsplash.com/photo-1579154204601-01588f35116f?q=80&w=800&h=600&auto=format&fit=crop',
+    url: '/team-gallery/laboratory.jpg',
     desc: 'Cutting-edge microscopic and biochemical analyzers for cell-level diagnostic accuracy.'
   },
   {
     title: 'Advanced Life Support Systems',
     role: 'ICU Infrastructure',
     category: 'Clinical',
-    url: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=800&h=600&auto=format&fit=crop',
+    url: '/team-gallery/icu.jpg',
     desc: 'Modern ICU patient monitoring, ventilators, and robotic critical care systems.'
   },
   {
     title: 'Rapid Emergency Response',
     role: 'Ambulance Services',
     category: 'Emergency',
-    url: 'https://images.unsplash.com/photo-1587350859728-117622bc936e?q=80&w=800&h=600&auto=format&fit=crop',
+    url: '/team-gallery/ambulance.jpg',
     desc: 'Advanced life-support ambulance fleet equipped for mobile critical interventions.'
   },
   {
     title: 'Digital Radiography Suite',
     role: 'X-Ray Facility',
     category: 'Diagnostics',
-    url: 'https://images.unsplash.com/photo-1559757175-5700dde675bc?q=80&w=800&h=600&auto=format&fit=crop',
+    url: '/team-gallery/xray.jpg',
     desc: 'High-precision digital X-ray systems for rapid skeletal and systemic imaging.'
   },
   {
     title: 'Next-Gen CT Imaging Center',
     role: 'CT Scan Facility',
     category: 'Diagnostics',
-    url: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=800&h=600&auto=format&fit=crop',
+    url: '/team-gallery/ctscan.jpg',
     desc: 'Advanced helical CT scanners providing high-resolution cross-sectional diagnostics.'
   },
   {
     title: 'Advanced Surgical Unit',
     role: 'Operation Theater',
     category: 'Surgery',
-    url: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=800&h=600&auto=format&fit=crop',
+    url: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&h=600&auto=format&fit=crop',
     desc: 'State-of-the-art modular operation theaters equipped for complex endo-laparoscopic procedures.'
   }
 ];
@@ -499,22 +760,22 @@ export default function HospitalLandingPage() {
     return raw.filter(d => {
       if (!d || !d.name) return false;
       // Normalize key to handle case, extra spaces, and trailing periods
-      const key = normalizeDoctorName(d.name);
+      const key = d.name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, '');
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
-    }).map(d => {
-      // Find matching static doctor to ensure the avatar is always high quality and synced
-      const staticDoc = doctors.find(sd => normalizeDoctorName(sd.name) === normalizeDoctorName(d.name));
-      if (staticDoc) {
-        return {
-          ...d,
-          avatar: staticDoc.avatar
-        };
-      }
-      return d;
     });
   })();
+
+  // Helper to normalize specialty strings for reliable filtering
+  const normalizeSpecialty = (str: string) => {
+    if (!str) return '';
+    // Remove non-alphanumeric characters (including emojis), then trim and lowercase
+    return str.replace(/[^\w\s]/g, '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase();
+  };
 
   // Handle appointment form change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -816,21 +1077,172 @@ export default function HospitalLandingPage() {
                   <p className="text-sm opacity-80 leading-relaxed mb-6 font-sans line-clamp-3">{spec.desc}</p>
                 </div>
                 
-                <Link 
-                  href={`/departments/${slugify(spec.title)}`}
-                  prefetch={true}
+                <button 
+                  onClick={() => {
+                    setSelectedDepartment(spec.title);
+                    document.getElementById('doctors')?.scrollIntoView({ behavior: 'auto' });
+                  }}
                   className={`text-sm font-bold flex items-center group/btn cursor-pointer mt-auto w-fit`}
                 >
                   <span className="border-b-2 border-transparent group-hover:border-current transition-all">Learn more</span>
                   <ChevronRight className="w-4 h-4 ml-1 group-hover/btn:translate-x-1 transition-transform" />
-                </Link>
+                </button>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CORE VALUES SECTION */}
+
+
+      {/* OUR DOCTORS SECTION */}
+      <section id="doctors" className="px-6 py-24 bg-gradient-to-b from-white to-slate-50/40 relative">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.03),transparent)] pointer-events-none"></div>
+        <div className="max-w-7xl mx-auto relative z-10">
+          
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="inline-block bg-blue-50 text-blue-700 border border-blue-100 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Our Clinical Team</div>
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit">Meet the Specialists Behind Your Care</h2>
+            <p className="text-base text-slate-600 mt-4 leading-relaxed">
+              Our clinical department consultants possess multi-decade practice and a strong compassion-driven approach.
+            </p>
+          </div>
+
+          {/* DEPARTMENT FILTER CAPSULES */}
+          <div className="mb-12">
+            {/* Desktop and Tablet: Wrapped Flex layout */}
+            <div className="hidden md:flex md:flex-wrap md:justify-center gap-2.5">
+              {['All', ...specialties.map(s => s.title)].map((dept) => (
+                <button
+                  key={dept}
+                  onClick={() => setSelectedDepartment(dept)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer text-center ${
+                    selectedDepartment === dept
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100'
+                      : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  {dept}
+                </button>
+              ))}
+            </div>
+
+            {/* Mobile: Horizontal scrolling pills with indicator */}
+            <div className="md:hidden space-y-2 w-full">
+              <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest pl-1">Filter by Department</p>
+              <div className="flex overflow-x-auto pb-3 gap-2 scrollbar-none snap-x snap-mandatory -mx-6 px-6">
+                {['All', ...specialties.map(s => s.title)].map((dept) => (
+                  <button
+                    key={dept}
+                    onClick={() => setSelectedDepartment(dept)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap snap-start border shrink-0 transition-all ${
+                      selectedDepartment === dept
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                        : 'bg-white text-slate-600 border-slate-200/80'
+                    }`}
+                  >
+                    {dept}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* DOCTOR CARDS GRID */}
+          <motion.div 
+            layout 
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+          >
+            <AnimatePresence mode="popLayout">
+              {displayDoctors
+                .filter(doc => {
+                  if (selectedDepartment === 'All') return true;
+                  const normalizedSelected = normalizeSpecialty(selectedDepartment);
+                  const normalizedDoc = normalizeSpecialty(doc.specialty);
+                  
+                  // Use strict equality for reliable mapping, especially for Neurology vs Urology
+                  return normalizedDoc === normalizedSelected;
+                })
+                .map((doc, i) => (
+                  <motion.div 
+                    layout
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.2 }}
+                    key={doc.id || doc.name} 
+                    className="bg-white border border-slate-200/60 p-8 rounded-3xl hover:border-blue-500/30 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div 
+                        onClick={() => setSelectedDoctor(doc)}
+                        className="relative w-full h-[280px] rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-6 group-hover:shadow-md transition-all duration-500 shrink-0"
+                      >
+                        <Image 
+                          src={doc.avatar} 
+                          alt={doc.name} 
+                          fill 
+                          className="object-cover transition-transform duration-500 group-hover:scale-105" 
+                          referrerPolicy="no-referrer"
+                        />
+                        <div className="absolute top-4 right-4 z-10">
+                          <span className="inline-block text-[10px] font-extrabold bg-blue-600/95 text-white backdrop-blur-sm px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow-sm">
+                            Active Slot
+                          </span>
+                        </div>
+                        <div className="absolute bottom-4 right-4 bg-emerald-500 text-white rounded-full p-1.5 border-2 border-white shadow-md">
+                          <Check className="w-3.5 h-3.5" />
+                        </div>
+                      </div>
+
+                      <h4 
+                        onClick={() => setSelectedDoctor(doc)}
+                        className="text-xl font-extrabold text-slate-900 font-outfit tracking-tight hover:text-blue-600 cursor-pointer transition duration-200"
+                      >
+                        {doc.name}
+                      </h4>
+                      <p className="text-blue-600 text-xs font-bold uppercase tracking-widest mt-1 mb-2">{doc.specialty}</p>
+                      <p className="text-slate-500 text-xs font-medium leading-relaxed mb-6">{doc.details}</p>
+                    </div>
+                    
+                    <div className="space-y-4 pt-4 border-t border-slate-100">
+                      <div className="text-xs text-slate-600 flex items-center gap-1.5 font-semibold">
+                        <Clock className="w-3.5 h-3.5 text-blue-500" /> {doc.timings}
+                      </div>
+                      <div className="flex gap-3">
+                        <button 
+                          onClick={() => setSelectedDoctor(doc)}
+                          className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-full transition text-center cursor-pointer"
+                        >
+                          View Profile
+                        </button>
+                        <button 
+                          onClick={() => {
+                            setFormData(prev => ({ ...prev, specialty: doc.specialty, doctor: doc.name }));
+                            setIsAppointmentModalOpen(true);
+                          }}
+                          className="flex-1 bg-blue-600 text-white font-extrabold text-xs py-2.5 rounded-full hover:bg-blue-700 transition shadow-sm hover:shadow-md hover:shadow-blue-500/10"
+                        >
+                          Book Slot
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+            </AnimatePresence>
+          </motion.div>
+
+          <div className="text-center mt-12">
+            <button 
+              onClick={() => setIsAppointmentModalOpen(true)}
+              className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-bold px-8 py-3.5 rounded-full transition inline-flex items-center gap-2 text-sm"
+            >
+              <Users className="w-4 h-4 text-blue-600" /> Consult With Any Specialist Now
+            </button>
+          </div>
+        </div>
+      </section>
+
       <section id="values" className="px-6 py-24 bg-slate-50 border-y border-slate-100">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -1204,98 +1616,7 @@ export default function HospitalLandingPage() {
         </div>
       </section>
 
-      {/* OUR DOCTORS SECTION */}
-      <section id="doctors" className="px-6 py-24 bg-gradient-to-b from-white to-slate-50/40 relative">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.03),transparent)] pointer-events-none"></div>
-        <div className="max-w-7xl mx-auto relative z-10">
-          
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="inline-block bg-blue-50 text-blue-700 border border-blue-100 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Our Clinical Team</div>
-            <h2 className="text-3xl md:text-5xl font-black text-slate-900 font-outfit">Meet the Specialists Behind Your Care</h2>
-            <p className="text-base text-slate-600 mt-4 leading-relaxed">
-              Our clinical department consultants possess multi-decade practice and a strong compassion-driven approach.
-            </p>
-          </div>
-
-          {/* DEPARTMENT FILTER CAPSULES */}
-          <div className="mb-12">
-            {/* Desktop and Tablet: Wrapped Flex layout */}
-            <div className="hidden md:flex md:flex-wrap md:justify-center gap-2.5">
-              {['All', ...specialties.map(s => s.title)].map((dept) => (
-                <button
-                  key={dept}
-                  onClick={() => setSelectedDepartment(dept)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer text-center ${
-                    selectedDepartment === dept
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100'
-                      : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  {dept}
-                </button>
-              ))}
-            </div>
-
-            {/* Mobile: Horizontal scrolling pills with indicator */}
-            <div className="md:hidden space-y-2 w-full">
-              <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest pl-1">Filter by Department</p>
-              <div className="flex overflow-x-auto pb-3 gap-2 scrollbar-none snap-x snap-mandatory -mx-6 px-6">
-                {['All', ...specialties.map(s => s.title)].map((dept) => (
-                  <button
-                    key={dept}
-                    onClick={() => setSelectedDepartment(dept)}
-                    className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap snap-start border shrink-0 transition-all ${
-                      selectedDepartment === dept
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-white text-slate-600 border-slate-200/80'
-                    }`}
-                  >
-                    {dept}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* DOCTOR CARDS GRID */}
-          <motion.div 
-            layout 
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
-          >
-            <AnimatePresence mode="popLayout">
-              {displayDoctors
-                .filter(doc => {
-                  if (selectedDepartment === 'All') return true;
-                  const normalizedSelected = normalizeSpecialty(selectedDepartment);
-                  const normalizedDoc = normalizeSpecialty(doc.specialty);
-                  
-                  // Use strict equality for reliable mapping, especially for Neurology vs Urology
-                  return normalizedDoc === normalizedSelected;
-                })
-                .map((doc, i) => (
-                  <DoctorCard 
-                    key={doc.id || doc.name} 
-                    doc={doc} 
-                    onViewProfile={setSelectedDoctor} 
-                    onBookSlot={(doc) => {
-                      setFormData(prev => ({ ...prev, specialty: doc.specialty, doctor: doc.name }));
-                      setIsAppointmentModalOpen(true);
-                    }} 
-                  />
-                ))}
-            </AnimatePresence>
-          </motion.div>
-
-          <div className="text-center mt-12">
-            <button 
-              onClick={() => setIsAppointmentModalOpen(true)}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-bold px-8 py-3.5 rounded-full transition inline-flex items-center gap-2 text-sm"
-            >
-              <Users className="w-4 h-4 text-blue-600" /> Consult With Any Specialist Now
-            </button>
-          </div>
-        </div>
-      </section>
+      {/* CORE VALUES SECTION */}
 
 
 
@@ -1602,12 +1923,232 @@ export default function HospitalLandingPage() {
         </div>
       </footer>
 
-      <AppointmentModal 
-        isOpen={isAppointmentModalOpen} 
-        onClose={() => setIsAppointmentModalOpen(false)} 
-        initialSpecialty={formData.specialty}
-        initialDoctor={formData.doctor}
-      />
+      {/* APPOINTMENT BOOKING MODAL */}
+      <AnimatePresence>
+        {isAppointmentModalOpen && (
+          <div className="fixed inset-0 z-50 overflow-y-auto">
+            <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+              
+              {/* Overlay background */}
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsAppointmentModalOpen(false)}
+                className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm z-0"
+              ></motion.div>
+
+              <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+              {/* Modal Box */}
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                className="relative z-50 inline-block w-full max-w-lg p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
+              >
+                
+                {/* Close Button */}
+                <button 
+                  onClick={() => {
+                    setIsAppointmentModalOpen(false);
+                    handleResetForm();
+                  }}
+                  className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                {!formSubmitted ? (
+                  <div>
+                    <div className="mb-6 flex items-center gap-3">
+                      <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center">
+                        <Calendar className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-extrabold text-slate-900 font-outfit">Book Appointment</h3>
+                        <p className="text-xs text-slate-500">Pick details and submit slot details instantly</p>
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleFormSubmit} className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Your Full Name</label>
+                        <input 
+                          type="text" 
+                          name="name"
+                          required
+                          value={formData.name}
+                          onChange={handleInputChange}
+                          placeholder="e.g. Rahul Sharma" 
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mobile Phone</label>
+                          <input 
+                            type="tel" 
+                            name="phone"
+                            required
+                            value={formData.phone}
+                            onChange={handleInputChange}
+                            placeholder="+91 XXXXX XXXXX" 
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Email (Optional)</label>
+                          <input 
+                            type="email" 
+                            name="email"
+                            value={formData.email}
+                            onChange={handleInputChange}
+                            placeholder="name@gmail.com" 
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Select Clinical Specialty</label>
+                        <select 
+                          name="specialty"
+                          required
+                          value={formData.specialty}
+                          onChange={handleInputChange}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                        >
+                          <option value="">-- Select Specialty --</option>
+                          {specialties.map((s, idx) => (
+                            <option key={idx} value={s.title}>{s.title}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Service</label>
+                        <select 
+                          name="service"
+                          required
+                          value={formData.service}
+                          onChange={handleInputChange}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                        >
+                          <option value="">Select Service</option>
+                          <option value="General Consultation">General Consultation</option>
+                          <option value="Check-up">Check-up</option>
+                          <option value="Follow-up">Follow-up</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Choose Doctor</label>
+                        <select 
+                          name="doctor"
+                          required
+                          value={formData.doctor}
+                          onChange={handleInputChange}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                        >
+                          <option value="">-- Select Consultant --</option>
+                          {displayDoctors
+                            .filter(d => normalizeSpecialty(d.specialty) === normalizeSpecialty(formData.specialty) || formData.specialty === '')
+                            .map((doc, idx) => (
+                              <option key={idx} value={doc.name}>{doc.name} ({doc.details.split('|')[1]?.trim() || doc.specialty})</option>
+                            ))
+                          }
+                          <option value="Any Specialist">Any On-Duty Consultant</option>
+                        </select>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Appointment Date</label>
+                          <input 
+                            type="date" 
+                            name="date"
+                            required
+                            min={new Date().toISOString().split('T')[0]}
+                            value={formData.date}
+                            onChange={handleInputChange}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Preferred Timing</label>
+                          <select 
+                            name="timeSlot"
+                            value={formData.timeSlot}
+                            onChange={handleInputChange}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          >
+                            <option value="Morning">Morning (9:00 AM - 12:00 PM)</option>
+                            <option value="Afternoon">Afternoon (1:00 PM - 4:00 PM)</option>
+                            <option value="Evening">Evening (5:00 PM - 8:00 PM)</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <button 
+                        type="submit"
+                        disabled={submitting}
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm transition shadow-md shadow-blue-100 mt-6 flex items-center justify-center gap-2"
+                      >
+                        {submitting ? (
+                          <>
+                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                            Processing Slot Request...
+                          </>
+                        ) : (
+                          <>
+                            Confirm Appointment <ChevronRight className="w-4 h-4" />
+                          </>
+                        )}
+                      </button>
+                    </form>
+                  </div>
+                ) : (
+                  <motion.div 
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="text-center py-6 space-y-4"
+                  >
+                    <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-emerald-50">
+                      <Check className="w-8 h-8 font-black" />
+                    </div>
+                    <h3 className="text-2xl font-black text-slate-900 font-outfit">Appointment Submitted!</h3>
+                    <div className="bg-slate-50 border p-5 rounded-2xl text-left space-y-2 text-sm max-w-sm mx-auto">
+                      <p className="text-slate-500">A verification SMS has been sent to <span className="font-bold text-slate-900">{formData.phone}</span>. Please review details:</p>
+                      <div className="pt-2 space-y-1 border-t border-slate-200/60 text-xs">
+                        <p><span className="text-slate-400 font-bold uppercase">PATIENT:</span> {formData.name}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">SPECIALTY:</span> {formData.specialty}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">SERVICE:</span> {formData.service}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">DOCTOR:</span> {formData.doctor || 'Any Specialist'}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">DATE & SLOT:</span> {formData.date} ({formData.timeSlot})</p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-slate-400 pt-2 leading-relaxed">
+                      Our OPD administration desk will confirm the finalized token number within 15 minutes. No diagnostic fee is required beforehand.
+                    </p>
+                    <button 
+                      onClick={() => {
+                        setIsAppointmentModalOpen(false);
+                        handleResetForm();
+                      }}
+                      className="bg-blue-600 text-white font-bold text-xs px-6 py-2.5 rounded-full hover:bg-blue-700 transition inline-block shadow-md"
+                    >
+                      Done, Close Panel
+                    </button>
+                  </motion.div>
+                )}
+
+              </motion.div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* EMERGENCY SUPPORT MODAL */}
       <AnimatePresence>
@@ -1694,22 +2235,122 @@ export default function HospitalLandingPage() {
                     </button>
                   </div>
                 </div>
+
               </motion.div>
             </div>
           </div>
         )}
       </AnimatePresence>
 
-      <DoctorDetailsModal 
-        doctor={selectedDoctor} 
-        onClose={() => setSelectedDoctor(null)} 
-        onBookAppointment={(doc) => {
-          setSelectedDoctor(null);
-          setFormData(prev => ({ ...prev, specialty: doc.specialty, doctor: doc.name }));
-          setIsAppointmentModalOpen(true);
-        }} 
-      />
+      {/* DOCTOR BIO PROFILE DRAWER MODAL */}
+      <AnimatePresence>
+        {selectedDoctor && (
+          <div className="fixed inset-0 z-50 overflow-y-auto">
+            <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+              
+              {/* Overlay background */}
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setSelectedDoctor(null)}
+                className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm z-0"
+              ></motion.div>
 
+              <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+              {/* Modal Box */}
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="relative z-50 inline-block w-full max-w-lg p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
+              >
+                
+                {/* Close Button */}
+                <button 
+                  onClick={() => setSelectedDoctor(null)}
+                  className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+                    <div className="relative w-32 h-32 md:w-36 md:h-36 rounded-3xl overflow-hidden border-4 border-slate-50 shadow-md bg-slate-50 flex-shrink-0">
+                      <Image 
+                        src={selectedDoctor.avatar} 
+                        alt={selectedDoctor.name} 
+                        fill 
+                        className="object-cover" 
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                    <div className="pt-2">
+                      <h3 className="text-2xl font-black text-slate-900 font-outfit">{selectedDoctor.name}</h3>
+                      <p className="text-blue-600 text-xs font-bold tracking-widest uppercase mt-0.5">{selectedDoctor.specialty}</p>
+                      <p className="text-slate-500 text-xs mt-1">{selectedDoctor.details.split('|')[0]}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">About Doctor</h5>
+                      <p className="text-sm text-slate-600 leading-relaxed">{selectedDoctor.bio}</p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                      <div>
+                        <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">Education</h5>
+                        <p className="text-xs text-slate-700 leading-tight font-semibold">{selectedDoctor.education}</p>
+                      </div>
+                      <div>
+                        <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">Experience</h5>
+                        <p className="text-xs text-slate-700 leading-tight font-semibold">{selectedDoctor.experience}</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 pt-2">
+                      <div>
+                        <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">OPD Hours</h5>
+                        <p className="text-xs text-slate-700 leading-tight font-semibold">{selectedDoctor.timings}</p>
+                      </div>
+                      <div>
+                        <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">Satisfaction</h5>
+                        <p className="text-xs text-emerald-600 leading-tight font-semibold">{selectedDoctor.reviews}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-6 border-t border-slate-100 flex gap-3">
+                    <button 
+                      onClick={() => setSelectedDoctor(null)}
+                      className="flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-200 transition text-sm text-center"
+                    >
+                      Dismiss Bio
+                    </button>
+                    <button 
+                      onClick={() => {
+                        const docName = selectedDoctor.name;
+                        const docSpec = selectedDoctor.specialty;
+                        setSelectedDoctor(null);
+                        setTimeout(() => {
+                          setFormData(prev => ({ ...prev, specialty: docSpec, doctor: docName }));
+                          setIsAppointmentModalOpen(true);
+                        }, 200);
+                      }}
+                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl transition text-sm text-center shadow-md shadow-blue-100"
+                    >
+                      Book Appointment
+                    </button>
+                  </div>
+                </div>
+
+              </motion.div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* ADMIN PORTAL MODAL */}
       <AnimatePresence>
