@@ -10,6 +10,11 @@ import raahatHospitalBuilding from '../src/assets/images/raahat_hospital_buildin
 import raahatHospitalExteriorNew from '../src/assets/images/raahat_hospital_exterior_1784395124030.jpg';
 import healthcareExcellenceAward from '../src/assets/images/healthcare_excellence_award_1783931161840.jpg';
 import raahatMedicalLogo from '../src/assets/images/raahat_medical_logo_1783931445903.jpg';
+import clinicalCellAnalysis from '../src/assets/images/clinical_cell_analysis_1784461282717.jpg';
+import modernAmbulance from '../src/assets/images/raahat_ambulance_1784462471197.jpg';
+import pharmacyMedicine from '../src/assets/images/pharmacy_medicine_1784461309330.jpg';
+import digitalXrayCard from '../src/assets/images/digital_xray_card_1784461321923.jpg';
+import icuLabImage from '../src/assets/images/raahat_icu_lab_1784462850766.jpg';
 import { 
   Heart, 
   Stethoscope, 
@@ -333,35 +338,35 @@ const teamGalleryImages = [
     title: 'Advanced Diagnostic Infrastructure',
     role: 'Pharmacy & Medicine',
     category: 'Infrastructure',
-    url: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    url: pharmacyMedicine,
     desc: 'High-tech pharmaceutical storage and 24/7 precision medicine dispensation systems.'
   },
   {
     title: 'Clinical Pathology & Cell Analysis',
     role: 'Laboratory Tech',
     category: 'Diagnostics',
-    url: 'https://i.ibb.co/WWfSzsWQ/Whats-App-Image-2026-07-15-at-21-54-56.jpg',
+    url: clinicalCellAnalysis,
     desc: 'Cutting-edge microscopic and biochemical analyzers for cell-level diagnostic accuracy.'
   },
   {
     title: 'Advanced Life Support Systems',
     role: 'ICU Infrastructure',
     category: 'Clinical',
-    url: 'https://i.ibb.co/BV9yd6rK/Whats-App-Image-2026-07-15-at-21-29-28.jpg',
+    url: icuLabImage,
     desc: 'Modern ICU patient monitoring, ventilators, and robotic critical care systems.'
   },
   {
     title: 'Rapid Emergency Response',
     role: 'Ambulance Services',
     category: 'Emergency',
-    url: 'https://i.ibb.co/sJcsFddL/Whats-App-Image-2026-07-15-at-21-28-50.jpg',
+    url: modernAmbulance,
     desc: 'Advanced life-support ambulance fleet equipped for mobile critical interventions.'
   },
   {
     title: 'Digital Radiography Suite',
     role: 'X-Ray Facility',
     category: 'Diagnostics',
-    url: 'https://i.ibb.co/5gxDSRTW/Whats-App-Image-2026-07-15-at-21-37-10.jpg',
+    url: digitalXrayCard,
     desc: 'High-precision digital X-ray systems for rapid skeletal and systemic imaging.'
   },
   {
@@ -862,7 +867,7 @@ export default function HospitalLandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 font-sans text-slate-900 overflow-x-hidden selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-slate-50/50 font-sans text-slate-900 overflow-y-auto overflow-x-hidden selection:bg-blue-600 selection:text-white">
       
       {/* HEADER SECTION */}
       <header className="px-6 py-4 border-b bg-white/90 backdrop-blur-md sticky top-0 z-40 transition-all shadow-sm">
@@ -977,6 +982,8 @@ export default function HospitalLandingPage() {
             fill 
             className="object-cover object-center blur-none" 
             priority
+            unoptimized
+            quality={100}
             referrerPolicy="no-referrer"
           />
         </div>
@@ -1560,6 +1567,7 @@ export default function HospitalLandingPage() {
                 >
                   {[
                     ...galleryImages,
+                    { title: 'Raahat Hospital Building', desc: 'The modern multi-story glass facade, yellow architectural pillars, and main entrance of Raahat Hospital and Research Centre.', url: 'https://i.ibb.co/svbS7PbX/Gemini-Generated-Image-7dobl17dobl17dob.png' },
                     { title: 'Digital X-Ray Unit', desc: 'Modern high-frequency digital radiography for rapid and accurate diagnosis.', url: 'https://i.ibb.co/LDNZRs20/Whats-App-Image-2026-07-15-at-21-54-00.jpg' },
                     { title: 'Color Doppler Ultrasound', desc: 'Advanced non-invasive diagnostic scanning with real-time multi-dimensional imaging.', url: 'https://i.ibb.co/yF8MJHtW/Whats-App-Image-2026-07-15-at-21-54-18.jpg' },
                     { title: 'Advanced CT Scan Facility', desc: 'State-of-the-art computed tomography imaging offering comprehensive diagnostic details.', url: 'https://i.ibb.co/dwHHgRGT/Whats-App-Image-2026-07-15-at-21-54-31.jpg' },
@@ -1677,33 +1685,37 @@ export default function HospitalLandingPage() {
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.3 }}
                     key={img.id || img.title || idx}
-                    className="group relative rounded-3xl overflow-hidden h-80 bg-slate-900 border border-slate-150 shadow-sm hover:shadow-xl hover:border-blue-500/20 transition-all duration-300 flex flex-col justify-end"
+                    className="group relative rounded-3xl overflow-hidden h-[390px] bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-blue-500/30 transition-all duration-300 flex flex-col"
                   >
-                    <Image 
-                      src={img.url}
-                      alt={img.desc}
-                      fill
-                      className="object-cover transition-transform duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-90"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent transition-opacity duration-300"></div>
-                    
-                    {/* Role badge */}
-                    <div className="absolute top-4 left-4 z-10">
-                      <span className="bg-blue-600/90 text-white backdrop-blur-sm text-[9px] font-black tracking-wider uppercase px-2.5 py-1 rounded-full">
-                        {img.role}
-                      </span>
+                    {/* Image Container with full sharpness, no overlays, no masks */}
+                    <div className="relative w-full h-48 overflow-hidden bg-slate-50">
+                      <Image 
+                        src={img.url}
+                        alt={img.desc}
+                        fill
+                        className="object-cover transition-transform duration-700 group-hover:scale-105 opacity-100"
+                        unoptimized
+                        referrerPolicy="no-referrer"
+                      />
+                      {/* Role badge */}
+                      <div className="absolute top-4 left-4 z-10">
+                        <span className="bg-blue-600 text-white text-[9px] font-black tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
+                          {img.role}
+                        </span>
+                      </div>
                     </div>
 
                     {/* Image details */}
-                    <div className="p-6 relative z-10 transform translate-y-3 group-hover:translate-y-0 transition-transform duration-300">
-                      <span className="text-[10px] text-emerald-400 font-extrabold uppercase tracking-widest block mb-1">
-                        {img.category} Unit
-                      </span>
-                      <h4 className="text-base font-bold text-white font-sans leading-snug">
-                        {img.title}
-                      </h4>
-                      <p className="text-xs text-slate-300 mt-2 line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 leading-relaxed font-sans">
+                    <div className="p-5 flex-1 flex flex-col justify-between bg-white">
+                      <div>
+                        <span className="text-[10px] text-emerald-600 font-extrabold uppercase tracking-widest block mb-1">
+                          {img.category} Unit
+                        </span>
+                        <h4 className="text-base font-bold text-slate-900 font-outfit leading-snug group-hover:text-blue-600 transition-colors">
+                          {img.title}
+                        </h4>
+                      </div>
+                      <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed font-sans mt-2">
                         {img.desc}
                       </p>
                     </div>
