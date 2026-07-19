@@ -15,6 +15,8 @@ import modernAmbulance from '../src/assets/images/raahat_ambulance_1784462471197
 import pharmacyMedicine from '../src/assets/images/pharmacy_medicine_1784461309330.jpg';
 import digitalXrayCard from '../src/assets/images/digital_xray_card_1784461321923.jpg';
 import icuLabImage from '../src/assets/images/raahat_icu_lab_1784462850766.jpg';
+import ctScanImage from '../src/assets/images/raahat_ct_scan_infrastructure_1784478585347.jpg';
+import modularOtImage from '../src/assets/images/raahat_modular_ot_1784478603947.jpg';
 import { 
   Heart, 
   Stethoscope, 
@@ -329,7 +331,7 @@ const staffGalleryImages = [
   { title: 'ICU Team', desc: 'Specialized critical care staff providing round-the-clock monitoring and life support.', url: 'https://i.ibb.co/BV9yd6rK/Whats-App-Image-2026-07-15-at-21-29-28.jpg' },
   { title: 'CT Scan Team', desc: 'Advanced imaging specialists operating state-of-the-art helical CT scanners.', url: 'https://i.ibb.co/BVMSGGmR/Whats-App-Image-2026-07-15-at-21-34-22-1.jpg' },
   { title: 'X-Ray Team', desc: 'Dedicated radiology technicians providing high-precision digital diagnostic imaging.', url: 'https://i.ibb.co/5gxDSRTW/Whats-App-Image-2026-07-15-at-21-37-10.jpg' },
-  { title: 'Surgical Team', desc: 'Expert surgeons and OT technicians ensuring safety during complex procedures.', url: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg' }
+
 ];
 
 // Team Gallery Images (Infrastructure & Tech)
@@ -373,14 +375,14 @@ const teamGalleryImages = [
     title: 'Next-Gen CT Imaging Center',
     role: 'CT Scan Facility',
     category: 'Diagnostics',
-    url: 'https://i.ibb.co/BVMSGGmR/Whats-App-Image-2026-07-15-at-21-34-22-1.jpg',
+    url: ctScanImage,
     desc: 'Advanced helical CT scanners providing high-resolution cross-sectional diagnostics.'
   },
   {
     title: 'Advanced Surgical Unit',
     role: 'Operation Theater',
     category: 'Surgery',
-    url: 'https://i.ibb.co/DPYnk5qP/Whats-App-Image-2026-07-15-at-21-29-07.jpg',
+    url: modularOtImage,
     desc: 'State-of-the-art modular operation theaters equipped for complex endo-laparoscopic procedures.'
   }
 ];
@@ -1448,6 +1450,43 @@ export default function HospitalLandingPage() {
                 </p>
                 <p className="text-base text-slate-600 leading-relaxed font-sans">
                   Combining professional excellence with social responsibility, Dr. Ahmed has dedicated his life to serving humanity through healthcare, education, and leadership. His unique ability to bridge the fields of medicine and entrepreneurship has enabled him to make a lasting impact on both individual lives and institutional development.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* DR. MANJUL ISLAM SECTION */}
+          <div className="pt-16 border-t border-slate-200">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              {/* Left Column: Image */}
+              <div className="lg:col-span-5 order-2 lg:order-1">
+                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/5] w-full group">
+                  <Image 
+                    src="https://i.ibb.co/CsBC9mBc/Whats-App-Image-2026-07-19-at-22-26-35.jpg" 
+                    alt="Dr. Manjul Islam"
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              </div>
+
+              {/* Right Column: Bio */}
+              <div className="lg:col-span-7 space-y-6 text-left order-1 lg:order-2">
+                <div className="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200/60 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                  EXECUTIVE DIRECTOR
+                </div>
+                <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit tracking-tight leading-tight">
+                  Dr. Manjul Islam
+                </h3>
+                <p className="text-base text-slate-600 leading-relaxed font-sans">
+                  Dr. Manjul Islam is a visionary healthcare leader and the Executive Director of Raahat Hospital, dedicated to building a patient-first healthcare ecosystem based on compassion, excellence, and innovation. With a strong commitment to quality medical services and ethical healthcare practices, he has played a vital role in the growth and development of the hospital.
+                </p>
+                <p className="text-base text-slate-600 leading-relaxed font-sans">
+                  Under his leadership, Raahat Hospital continues to enhance its clinical standards, modern infrastructure, and patient care experience, ensuring accessible and affordable healthcare for the community. His focus on continuous improvement, advanced medical technology, and a highly skilled healthcare team reflects his mission to provide world-class treatment with a human touch.
+                </p>
+                <p className="text-base text-slate-600 leading-relaxed font-sans">
+                  Driven by integrity, leadership, and a passion for serving society, Dr. Manjul Islam remains committed to transforming healthcare and improving the lives of patients through excellence in medical care and compassionate service.
                 </p>
               </div>
             </div>
