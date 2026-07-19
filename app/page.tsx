@@ -7,6 +7,7 @@ import { RaahatLogo } from './components/RaahatLogo';
 import Image from 'next/image';
 import hospitalBuildingExterior from '../src/assets/images/hospital_building_exterior_1783836010507.jpg';
 import raahatHospitalBuilding from '../src/assets/images/raahat_hospital_building_1784042731776.jpg';
+import raahatHospitalExteriorNew from '../src/assets/images/raahat_hospital_exterior_1784395124030.jpg';
 import healthcareExcellenceAward from '../src/assets/images/healthcare_excellence_award_1783931161840.jpg';
 import raahatMedicalLogo from '../src/assets/images/raahat_medical_logo_1783931445903.jpg';
 import { 
@@ -976,7 +977,6 @@ export default function HospitalLandingPage() {
             fill 
             className="object-cover object-center blur-none" 
             priority
-            unoptimized
             referrerPolicy="no-referrer"
           />
         </div>
