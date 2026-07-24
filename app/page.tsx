@@ -393,13 +393,40 @@ import { db } from '../lib/firebase';
 import { collection, query, orderBy, onSnapshot, addDoc, doc, updateDoc } from 'firebase/firestore';
 
 export default function HospitalLandingPage() {
-  // Dynamic Gallery Images state
+  // Dynamic Gallery Images & Appointments state
   const [galleryImages, setGalleryImages] = useState<any[]>([]);
   const [dynamicTeamImages, setDynamicTeamImages] = useState<any[]>([]);
   const [dynamicStaffImages, setDynamicStaffImages] = useState<any[]>([]);
   const [dynamicDoctors, setDynamicDoctors] = useState<any[]>([]);
+  const [appointments, setAppointments] = useState<any[]>([]);
 
   useEffect(() => {
+    // 0. Appointments subscription for real-time slot checking
+    const getLocalAppointments = () => {
+      try {
+        return JSON.parse(localStorage.getItem('raahat_local_appointments') || '[]');
+      } catch {
+        return [];
+      }
+    };
+    setAppointments(getLocalAppointments());
+
+    const qAppts = query(collection(db, 'appointments'), orderBy('createdAt', 'desc'));
+    const unsubscribeAppts = onSnapshot(qAppts, (snapshot) => {
+      const fetched = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const local = getLocalAppointments();
+      const fetchedIds = new Set(fetched.map((a: any) => a.id));
+      const merged = [...fetched, ...local.filter((la: any) => !fetchedIds.has(la.id))];
+      setAppointments(merged);
+    }, (error) => {
+      console.warn("Firestore appointments subscription failed. Using local appointments fallback.", error);
+      setAppointments(getLocalAppointments());
+    });
+
+    const handleLocalApptsUpdate = () => {
+      setAppointments(getLocalAppointments());
+    };
+    window.addEventListener('raahat_appointments_updated', handleLocalApptsUpdate);
     // 1. Hospital gallery
     const getLocalImages = () => {
       try {
@@ -533,26 +560,20 @@ export default function HospitalLandingPage() {
 
     const qDoctors = query(collection(db, 'doctors'), orderBy('createdAt', 'asc'));
     const unsubscribeDoctors = onSnapshot(qDoctors, async (snapshot) => {
+      const local = getLocalDoctors();
       if (snapshot.empty) {
-        // Seed doctors collection with static doctors
-        for (let i = 0; i < doctors.length; i++) {
-          const docData = {
-            ...doctors[i],
-            createdAt: new Date(Date.now() + i * 1000).toISOString()
-          };
-          try {
-            await addDoc(collection(db, 'doctors'), docData);
-          } catch (e) {
-            console.error("Error seeding doctor:", e);
-          }
-        }
-        setDynamicDoctors(getLocalDoctors());
+        setDynamicDoctors(local);
       } else {
         const fetchedDocs = snapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data()
         }));
-        setDynamicDoctors(fetchedDocs);
+        const fetchedNames = new Set(fetchedDocs.map((d: any) => d.name?.trim().toLowerCase()));
+        const merged = [
+          ...fetchedDocs,
+          ...local.filter((ld: any) => !fetchedNames.has(ld.name?.trim().toLowerCase()))
+        ];
+        setDynamicDoctors(merged);
       }
     }, (error) => {
       console.warn("Firestore doctors subscription failed. Using local storage fallback.", error);
@@ -565,10 +586,12 @@ export default function HospitalLandingPage() {
     window.addEventListener('raahat_doctors_updated', handleLocalDoctorsUpdate);
 
     return () => {
+      unsubscribeAppts();
       unsubscribe();
       unsubscribeTeam();
       unsubscribeStaff();
       unsubscribeDoctors();
+      window.removeEventListener('raahat_appointments_updated', handleLocalApptsUpdate);
       window.removeEventListener('raahat_images_updated', handleLocalImagesUpdate);
       window.removeEventListener('raahat_team_images_updated', handleLocalTeamUpdate);
       window.removeEventListener('raahat_staff_images_updated', handleLocalStaffUpdate);
@@ -654,10 +677,32 @@ export default function HospitalLandingPage() {
     });
   };
 
+  // Helper to calculate booked slots for a doctor on a specific date (Max 20 slots per doctor)
+  const getBookedSlotCount = (doctorName: string, dateStr: string) => {
+    if (!doctorName || !dateStr) return 0;
+    const normDoc = doctorName.trim().toLowerCase();
+    return appointments.filter(a => {
+      if (a.status === 'Cancelled') return false;
+      const docMatch = (a.doctor || '').trim().toLowerCase() === normDoc;
+      const dateMatch = a.date === dateStr;
+      return docMatch && dateMatch;
+    }).length;
+  };
+
   // Handle submit
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+
+    // Enforce strict 20 slots limit per doctor per date
+    if (formData.doctor && formData.doctor !== 'Any Specialist' && formData.date) {
+      const booked = getBookedSlotCount(formData.doctor, formData.date);
+      if (booked >= 20) {
+        alert(`Slot Limit Full: Dr. ${formData.doctor} has already reached the maximum 20 appointment slots limit for ${formData.date}. Please choose another date or consult with another specialist.`);
+        setSubmitting(false);
+        return;
+      }
+    }
 
     const appointmentData = {
       name: formData.name.trim(),
@@ -1038,7 +1083,7 @@ export default function HospitalLandingPage() {
                         />
                         <div className="absolute top-4 right-4 z-10">
                           <span className="inline-block text-[10px] font-extrabold bg-blue-600/95 text-white backdrop-blur-sm px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow-sm">
-                            Active Slot
+                            20 Slots Max / Day
                           </span>
                         </div>
                         <div className="absolute bottom-4 right-4 bg-emerald-500 text-white rounded-full p-1.5 border-2 border-white shadow-md">
@@ -1053,12 +1098,17 @@ export default function HospitalLandingPage() {
                         {doc.name}
                       </h4>
                       <p className="text-blue-600 text-xs font-bold uppercase tracking-widest mt-1 mb-2">{doc.specialty}</p>
-                      <p className="text-slate-500 text-xs font-medium leading-relaxed mb-6">{doc.details}</p>
+                      <p className="text-slate-500 text-xs font-medium leading-relaxed mb-4">{doc.details}</p>
                     </div>
                     
-                    <div className="space-y-4 pt-4 border-t border-slate-100">
-                      <div className="text-xs text-slate-600 flex items-center gap-1.5 font-semibold">
-                        <Clock className="w-3.5 h-3.5 text-blue-500" /> {doc.timings}
+                    <div className="space-y-3 pt-4 border-t border-slate-100">
+                      <div className="text-xs text-slate-700 flex items-center justify-between font-semibold bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <span className="flex items-center gap-1.5 text-blue-700">
+                          <Clock className="w-3.5 h-3.5 text-blue-600" /> {doc.timings}
+                        </span>
+                        <span className="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-black uppercase">
+                          20 Slots
+                        </span>
                       </div>
                       <div className="flex gap-3">
                         <button 
@@ -1728,7 +1778,7 @@ export default function HospitalLandingPage() {
             </div>
             <div>
               <h5 className="font-extrabold text-slate-900">Operating Hours</h5>
-              <p className="text-sm text-slate-600 mt-1">Outpatient (OPD): 9:00 AM — 8:00 PM</p>
+              <p className="text-sm text-slate-600 mt-1">Outpatient (OPD): 6:00 PM — 12:00 AM</p>
               <p className="text-xs text-slate-500 mt-0.5">In-patient & Emergency Care: 24 Hours Active</p>
             </div>
           </div>
@@ -1796,7 +1846,7 @@ export default function HospitalLandingPage() {
               <p className="text-slate-300 font-semibold">Raahat Hospital, India</p>
               <p className="text-slate-300 font-semibold">+91 86383 38913</p>
               <p className="text-slate-300 font-semibold">raahathosp2022@gmail.com</p>
-              <p className="text-slate-400 text-xs">24 x 7 Emergency • OPD: 9:00 AM – 8:00 PM</p>
+              <p className="text-slate-400 text-xs">24 x 7 Emergency • OPD: 6:00 PM – 12:00 AM</p>
             </div>
           </div>
         </div>
@@ -1860,11 +1910,41 @@ export default function HospitalLandingPage() {
                       </div>
                       <div>
                         <h3 className="text-xl font-extrabold text-slate-900 font-outfit">Book Appointment</h3>
-                        <p className="text-xs text-slate-500">Pick details and submit slot details instantly</p>
+                        <p className="text-xs text-blue-600 font-semibold">Hospital OPD Hours: 6:00 PM — 12:00 AM | Max 20 slots/doctor</p>
                       </div>
                     </div>
 
                     <form onSubmit={handleFormSubmit} className="space-y-4">
+                      {formData.doctor && formData.doctor !== 'Any Specialist' && formData.date && (
+                        <div className={`p-3 rounded-2xl border text-xs font-semibold transition-all ${
+                          getBookedSlotCount(formData.doctor, formData.date) >= 20
+                            ? 'bg-rose-50 border-rose-200 text-rose-800'
+                            : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        }`}>
+                          <div className="flex items-center justify-between">
+                            <span className="flex items-center gap-1.5 font-bold">
+                              <Clock className="w-4 h-4 text-emerald-600" />
+                              {formData.doctor} Slot Status:
+                            </span>
+                            <span className={`px-2.5 py-0.5 rounded-full font-black text-[11px] ${
+                              getBookedSlotCount(formData.doctor, formData.date) >= 20
+                                ? 'bg-rose-600 text-white'
+                                : 'bg-emerald-600 text-white'
+                            }`}>
+                              {getBookedSlotCount(formData.doctor, formData.date)} / 20 Booked
+                            </span>
+                          </div>
+                          {getBookedSlotCount(formData.doctor, formData.date) >= 20 ? (
+                            <p className="text-[11px] text-rose-700 mt-1 font-bold">
+                              ⚠️ This doctor is fully booked for {formData.date} (20/20 slots reached). Please pick another date or specialist.
+                            </p>
+                          ) : (
+                            <p className="text-[11px] text-emerald-700 mt-1">
+                              ✓ {20 - getBookedSlotCount(formData.doctor, formData.date)} available slots remaining for {formData.date}.
+                            </p>
+                          )}
+                        </div>
+                      )}
                       <div>
                         <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Your Full Name</label>
                         <input 
@@ -1977,9 +2057,11 @@ export default function HospitalLandingPage() {
                             onChange={handleInputChange}
                             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                           >
-                            <option value="Morning">Morning (9:00 AM - 12:00 PM)</option>
-                            <option value="Afternoon">Afternoon (1:00 PM - 4:00 PM)</option>
-                            <option value="Evening">Evening (5:00 PM - 8:00 PM)</option>
+                            <option value="6:00 PM - 7:30 PM">Evening (6:00 PM - 7:30 PM)</option>
+                            <option value="7:30 PM - 9:00 PM">Evening (7:30 PM - 9:00 PM)</option>
+                            <option value="9:00 PM - 10:30 PM">Night (9:00 PM - 10:30 PM)</option>
+                            <option value="10:30 PM - 12:00 AM">Night (10:30 PM - 12:00 AM)</option>
+                            <option value="Doctor Specific OPD Time">Doctor Specific OPD Time</option>
                           </select>
                         </div>
                       </div>

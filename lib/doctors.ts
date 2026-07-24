@@ -9,183 +9,224 @@ export interface Doctor {
   experience: string;
   reviews: string;
   timings: string;
+  maxSlots?: number;
 }
 
 export const staticDoctors: Doctor[] = [
+  // Department of Gynaecology & Obstetrics
   { 
-    name: 'Dr. Ariful Hoque', 
-    specialty: '🏥 Medicine', 
-    details: 'MBBS, MD | Consultant Medicine Specialist',
+    name: 'Dr. Nazrul Islam', 
+    specialty: '🤰 Gynaecology & Obstetrics', 
+    details: 'DGO | Consultant Gynaecologist & Obstetrician',
     avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant Medicine Specialist with over 10 years of experience in adult diagnosis and systemic treatments.',
+    bio: 'Consultant Gynaecologist & Obstetrician focused on advanced maternity and female reproductive health care.',
+    education: 'MBBS, DGO',
+    experience: '12+ years',
+    reviews: '99% Patient Approval',
+    timings: 'OPD: 11:30 AM (Daily)',
+    maxSlots: 20
+  },
+  { 
+    name: 'Dr. S.M.A Zakaria', 
+    specialty: '🤰 Gynaecology & Obstetrics', 
+    details: 'MS | Consultant Gynaecologist Obstetrician',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    bio: 'Consultant Gynaecologist and Obstetrician specializing in women’s health, high-risk pregnancy, and obstetric services.',
+    education: 'MBBS, MS (O&G)',
+    experience: '10+ years',
+    reviews: '97% Positive Feedback',
+    timings: 'OPD: 2:00 PM (Daily)',
+    maxSlots: 20
+  },
+
+  // Department of Medicine
+  { 
+    name: 'Dr. Ariful Haque', 
+    specialty: '🏥 Medicine', 
+    details: 'MD | Consultant Medicine Specialist',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    bio: 'Consultant Medicine Specialist with extensive experience in adult diagnosis, chronic disease, and systemic treatments.',
     education: 'MBBS, MD',
     experience: 'Over 10 years',
     reviews: '98% Patient Approval',
-    timings: 'Monday to Saturday'
+    timings: 'OPD: 3:00 PM (Daily)',
+    maxSlots: 20
   },
   { 
     name: 'Dr. Ashif Ikbal', 
     specialty: '🏥 Medicine', 
-    details: 'MBBS, MD, PGT | Consultant Medicine Specialist & Diabetes Specialist',
+    details: 'MD | Consultant Medicine & Diabetes Specialist',
     avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant Medicine Specialist with post-graduate training in Diabetics Management.',
-    education: 'MBBS, MD, PGT (Diabetes Management)',
+    bio: 'Consultant Medicine Specialist with advanced post-graduate training in Diabetes & Metabolic Care.',
+    education: 'MBBS, MD',
     experience: 'Over 5 years',
     reviews: '99% Patient Approval',
-    timings: 'Monday to Saturday'
+    timings: 'OPD: 11:00 AM (Daily)',
+    maxSlots: 20
   },
   { 
     name: 'Dr. Rimli Kaushik Barua', 
     specialty: '🏥 Medicine', 
-    details: 'MBBS, MD | Consultant Medicine Specialist',
+    details: 'MD | Consultant Medicine Specialist',
     avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Dedicated Consultant Medicine Specialist focused on internal medicine and metabolic syndromes.',
+    bio: 'Dedicated Consultant Medicine Specialist focused on internal medicine and systemic patient care.',
     education: 'MBBS, MD',
     experience: '8+ years',
     reviews: '97% Patient Trust',
-    timings: 'Monday to Sunday'
+    timings: 'OPD: 11:00 AM (Daily)',
+    maxSlots: 20
   },
-  { 
-    name: 'DR . NIPUNI CH', 
-    specialty: '🦴 Orthopedics', 
-    details: 'MBBS, MS | Consultant Orthopedic Surgeon',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant Orthopedic Surgeon specializing in bone, joint, and spine diagnostics.',
-    education: 'MBBS, MS',
-    experience: '8+ years',
-    reviews: '98% Patient Approval',
-    timings: 'Monday to Saturday'
-  },
+
+  // Department of Gen. & Endo-Lap Surgery
   { 
     name: 'Dr. Husni Mubarak Akand', 
-    specialty: '✂️ General & Endo-Laparoscopic Surgery', 
-    details: 'MBBS, MS, FMS | Endo-Laparoscopic Surgeon',
+    specialty: '✂️ General & Endo-Lap Surgery', 
+    details: 'MS, FMS | Endo-Laparoscopic Surgeon',
     avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Endo-Laparoscopic Surgeon specializing in minimally invasive procedures and keyhole surgeries.',
+    bio: 'Endo-Laparoscopic Surgeon specializing in minimally invasive laparoscopic procedures and keyhole surgeries.',
     education: 'MBBS, MS, FMS',
     experience: '10+ years',
     reviews: '99% Success Rate',
-    timings: 'Monday to Saturday'
+    timings: 'OPD: 2:00 PM (Daily)',
+    maxSlots: 20
   },
-  { 
-    name: 'Surgical Support Team', 
-    specialty: '✂️ General & Endo-Laparoscopic Surgery', 
-    details: 'Qualified OT Technicians & Anesthesiology Support',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Our dedicated surgical support team ensures clinical safety and precision during complex endo-laparoscopic operations.',
-    education: 'OT Management Certified',
-    experience: 'Multi-specialty Coordination',
-    reviews: '100% Patient Safety',
-    timings: '24/7 Coverage'
-  },
-  { 
-    name: 'Dr. Nur Yeasin', 
-    specialty: '👶 Pediatrics & Neonatology', 
-    details: 'MBBS, DCH | Pediatrician & Neonatologist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Pediatric specialist focused on neonatal intensive care and infant wellness.',
-    education: 'MBBS, DCH',
-    experience: '6+ years',
-    reviews: '98% Happy Families',
-    timings: 'Monday to Sunday'
-  },
-  { 
-    name: 'Dr. Nazrul Islam', 
-    specialty: '🤰 Gynocology & Obstretics', 
-    details: 'MBBS, MS, DGO | Consultant Gynaecologist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant Gynaecologist focused on advanced maternity and obstetric care.',
-    education: 'MBBS, MS, DGO',
-    experience: '12+ years',
-    reviews: '99% Patient Approval',
-    timings: 'Monday to Saturday'
-  },
-  { 
-    name: 'Dr. S.M.A Zakaria', 
-    specialty: '🤰 Gynocology & Obstretics', 
-    details: 'MBBS, MS (O&G) | Consultant Gynaecologist Obstetrician',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant Gynaecologist and Obstetrician specializing in women’s health and obstetric services.',
-    education: 'MBBS, MS (O&G)',
-    experience: '10+ years',
-    reviews: '97% Positive Feedback',
-    timings: 'Monday to Saturday'
-  },
+
+  // Department of Urology
   { 
     name: 'Dr. Noushim Akram Huda', 
     specialty: '💧 Urology', 
-    details: 'MBBS, MS, MCh | Consultant Urology Specialist',
+    details: 'MCH | Consultant Urology Specialist',
     avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant Urology Specialist specializing in kidney, bladder, and urinary tract disorders.',
+    bio: 'Consultant Urology Specialist specializing in kidney, bladder, prostate, and urinary tract disorders.',
     education: 'MBBS, MS, MCh',
     experience: '8+ years',
     reviews: '98% Success Rate',
-    timings: 'Monday to Saturday'
+    timings: 'OPD: 12:00 PM (Daily)',
+    maxSlots: 20
   },
+
+  // Department of Pediatrics & Neonatology
   { 
-    name: 'Dr. Asif Afsar', 
-    specialty: '🔪 General Surgery', 
-    details: 'MBBS, MS | Consultant General Surgeon',
+    name: 'Dr. Nur Yeasin', 
+    specialty: '👶 Pediatrics & Neonatology', 
+    details: 'DCH | Pediatrician & Neonatologist',
     avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant General Surgeon specializing in surgical critical care and trauma operations.',
-    education: 'MBBS, MS',
-    experience: '9+ years',
-    reviews: '96% Success Rate',
-    timings: 'Monday to Saturday'
+    bio: 'Pediatric specialist focused on neonatal intensive care, child health, and infant wellness.',
+    education: 'MBBS, DCH',
+    experience: '6+ years',
+    reviews: '98% Happy Families',
+    timings: 'OPD: 2:30 PM (Daily)',
+    maxSlots: 20
   },
-  { 
-    name: 'Dr. Khursid Alam', 
-    specialty: '🧠 Neurology', 
-    details: 'MBBS, MS | Consultant Neurologist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant Neurologist focused on diagnosing brain, nerve, and spinal conditions.',
-    education: 'MBBS, MS',
-    experience: '8+ years',
-    reviews: '99% Patient Satisfaction',
-    timings: 'Monday to Saturday'
-  },
-  { 
-    name: 'Dr. Nivedita Chauhan', 
-    specialty: '🧠💬 Neuropsychiatry', 
-    details: 'MBBS, MD | Neuropsychiatry Specialist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Expert in Neuropsychiatry, treating complex neurological and mental health conditions.',
-    education: 'MBBS, MD',
-    experience: '7+ years',
-    reviews: '98% Patient Trust',
-    timings: 'Monday to Saturday'
-  },
+
+  // Department of Ophthalmology
   { 
     name: 'Dr. Minhaz Uddin Ahmed', 
-    specialty: '👁️ Ophthamology', 
-    details: 'MBBS, MS | Consultant Ophthalmology Specialist',
+    specialty: '👁️ Ophthalmology', 
+    details: 'MS | Consultant Ophthalmology Specialist',
     avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Esteemed Ophthalmology Specialist specializing in eye surgeries and vision health.',
+    bio: 'Ophthalmology Specialist specializing in eye care, microsurgery, vision care, and cataracts.',
     education: 'MBBS, MS',
     experience: '9+ years',
     reviews: '97% Success Rate',
-    timings: 'Monday to Saturday'
+    timings: 'OPD: 8:00 AM - 9:30 AM, 1:30 PM & 2:30 PM & 7:00 PM Onward',
+    maxSlots: 20
   },
+
+  // Department of Orthopaedics
+  { 
+    name: 'Dr. Nipuni CH', 
+    specialty: '🦴 Orthopaedics', 
+    details: 'MS | Consultant Orthopedic Surgeon',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    bio: 'Consultant Orthopedic Surgeon specializing in bone, joint, trauma, and spine diagnostics.',
+    education: 'MBBS, MS',
+    experience: '8+ years',
+    reviews: '98% Patient Approval',
+    timings: 'OPD: 10:00 AM (Daily)',
+    maxSlots: 20
+  },
+
+  // Department of ENT
   { 
     name: 'Dr. Mohd Abdul Halim', 
     specialty: '👂 ENT', 
-    details: 'MBBS | Consultant ENT Specialist',
+    details: 'DLO | Consultant ENT Specialist',
     avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant ENT Specialist dedicated to ear, nose, and throat diagnostic care.',
-    education: 'MBBS',
+    bio: 'Consultant ENT Specialist dedicated to ear, nose, and throat diagnostic and surgical care.',
+    education: 'MBBS, DLO',
     experience: '6+ years',
     reviews: '98% Positive Feedback',
-    timings: 'Monday to Saturday'
+    timings: 'OPD: 1:00 PM (Daily)',
+    maxSlots: 20
   },
+  { 
+    name: 'Dr. Rubia Parbin', 
+    specialty: '👂 ENT', 
+    details: 'DLO | Consultant ENT Specialist',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    bio: 'Experienced ENT Specialist diagnosing and treating complex auditory, sinus, and throat conditions.',
+    education: 'MBBS, DLO',
+    experience: '7+ years',
+    reviews: '98% Patient Trust',
+    timings: 'OPD: 2:00 PM (Daily)',
+    maxSlots: 20
+  },
+
+  // Department of Dermatology
+  { 
+    name: 'Dr. M.I. Afsar', 
+    specialty: '🩺 Dermatology', 
+    details: 'MD (Dermatologist) | Skin Specialist',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    bio: 'Consultant Dermatologist specializing in clinical dermatology, skin disorders, and cosmetology.',
+    education: 'MBBS, MD',
+    experience: '9+ years',
+    reviews: '99% Patient Approval',
+    timings: 'OPD: 11:00 AM (Only Sunday)',
+    maxSlots: 20
+  },
+
+  // Department of Neuropsychiatry
+  { 
+    name: 'Dr. Nivedita Chauhan', 
+    specialty: '🧠 Neuropsychiatry', 
+    details: 'MD (Neuropsychiatrist) | Specialist',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    bio: 'Expert in Neuropsychiatry, treating complex neurological, cognitive, and mental health conditions.',
+    education: 'MBBS, MD',
+    experience: '7+ years',
+    reviews: '98% Patient Trust',
+    timings: 'OPD: 3:00 PM (Daily)',
+    maxSlots: 20
+  },
+
+  // Department of Gen. Surgery
+  { 
+    name: 'Dr. Asif Afsar', 
+    specialty: '✂️ General Surgery', 
+    details: 'MS | Consultant General Surgeon',
+    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    bio: 'Consultant General Surgeon specializing in abdominal operations, trauma, and surgical critical care.',
+    education: 'MBBS, MS',
+    experience: '9+ years',
+    reviews: '96% Success Rate',
+    timings: 'OPD: 11:00 AM (Daily)',
+    maxSlots: 20
+  },
+
+  // Additional Clinical Support
   {
     name: 'Dr. Sudipta Das',
     specialty: '🔬 Pathology',
     details: 'MD | Consultant Pathologist',
     avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant Pathologist focused on accurate histopathology and clinical laboratory diagnostics.',
-    education: 'MD',
+    bio: 'Consultant Pathologist focused on accurate histopathology, blood chemistry, and clinical laboratory diagnostics.',
+    education: 'MBBS, MD',
     experience: '10+ years',
     reviews: '100% Precision',
-    timings: 'Monday to Saturday'
+    timings: 'OPD: 9:00 AM - 5:00 PM',
+    maxSlots: 20
   }
 ];
+

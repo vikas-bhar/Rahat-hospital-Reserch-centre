@@ -37,7 +37,7 @@ interface AdminPanelProps {
 }
 
 export default function AdminPanel({ onClose }: AdminPanelProps) {
-  const [activeTab, setActiveTab] = useState<'appointments' | 'gallery' | 'notices' | 'settings' | 'doctors'>('appointments');
+  const [activeTab, setActiveTab] = useState<'appointments' | 'gallery' | 'notices' | 'doctors'>('appointments');
   const [notice, setNotice] = useState('');
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticePriority, setNoticePriority] = useState('General');
@@ -84,6 +84,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [existingAppointments, setExistingAppointments] = useState<any[]>([]);
   const [siteSettings, setSiteSettings] = useState<any>(null);
   const [logoUrlInput, setLogoUrlInput] = useState('');
+  const [logoMode, setLogoMode] = useState<'url' | 'file'>('url');
 
   // Doctor management states
   const [existingDoctors, setExistingDoctors] = useState<any[]>([]);
@@ -98,6 +99,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [doctorTimings, setDoctorTimings] = useState('Monday to Saturday');
   const [editingDoctorId, setEditingDoctorId] = useState<string | null>(null);
   const [doctorFileLoading, setDoctorFileLoading] = useState(false);
+  const [doctorImageMode, setDoctorImageMode] = useState<'url' | 'file'>('url');
 
   // Individual loading state for confirming/cancelling appointments
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
@@ -316,14 +318,20 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       console.warn("Firestore site settings subscription failed in AdminPanel.", error);
     });
 
-    // Listen to Firestore doctors
+    // Listen to Firestore doctors and merge with site doctors
     const qDoctors = query(collection(db, 'doctors'), orderBy('createdAt', 'asc'));
     const unsubscribeDoctors = onSnapshot(qDoctors, (snapshot) => {
       const fetchedDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const local = getLocalDoctors();
       if (fetchedDocs.length > 0) {
-        setExistingDoctors(fetchedDocs);
+        const fetchedNames = new Set(fetchedDocs.map((d: any) => d.name?.trim().toLowerCase()));
+        const merged = [
+          ...fetchedDocs,
+          ...local.filter((ld: any) => !fetchedNames.has(ld.name?.trim().toLowerCase()))
+        ];
+        setExistingDoctors(merged);
       } else {
-        setExistingDoctors(getLocalDoctors());
+        setExistingDoctors(local);
       }
     }, (error) => {
       console.warn("Firestore doctors subscription failed in AdminPanel. Using local fallback.", error);
@@ -336,7 +344,14 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       setExistingTeamImages(getLocalTeamImages());
       setExistingNotices(getLocalNotices());
       setExistingAppointments(getLocalAppointments());
-      setExistingDoctors(getLocalDoctors());
+      
+      const local = getLocalDoctors();
+      setExistingDoctors(prev => {
+        if (!prev || prev.length === 0) return local;
+        const localNames = new Set(local.map((d: any) => d.name?.trim().toLowerCase()));
+        const fetchedOnly = prev.filter((d: any) => !localNames.has(d.name?.trim().toLowerCase()));
+        return [...fetchedOnly, ...local];
+      });
     };
     window.addEventListener('raahat_images_updated', handleLocalUpdate);
     window.addEventListener('raahat_team_images_updated', handleLocalUpdate);
@@ -979,10 +994,10 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       )}
 
       {/* Dynamic Tab Navigation */}
-      <div className="flex border-b border-slate-200 gap-1 font-sans w-[286px]">
+      <div className="flex border-b border-slate-200 gap-1 font-sans w-full overflow-x-auto pb-0.5">
         <button
           onClick={() => { setActiveTab('appointments'); setErrorMessage(''); setSuccessMessage(''); }}
-          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 text-left w-[111.703px] ${
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
             activeTab === 'appointments'
               ? 'border-blue-600 text-blue-600 font-black'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -998,18 +1013,18 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         </button>
         <button
           onClick={() => { setActiveTab('gallery'); setErrorMessage(''); setSuccessMessage(''); }}
-          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 w-[973.047px] ${
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
             activeTab === 'gallery'
               ? 'border-emerald-600 text-emerald-600 font-black'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <ImageIcon className="w-4 h-4 text-emerald-500" />
-          <span className="text-left">Gallery Desk</span>
+          <span>Gallery Desk</span>
         </button>
         <button
           onClick={() => { setActiveTab('notices'); setErrorMessage(''); setSuccessMessage(''); }}
-          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 text-left w-[96.742px] ${
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
             activeTab === 'notices'
               ? 'border-blue-600 text-blue-600 font-black'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -1019,19 +1034,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           <span>Public Notices</span>
         </button>
         <button
-          onClick={() => { setActiveTab('settings'); setErrorMessage(''); setSuccessMessage(''); }}
-          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 text-left w-[92.055px] ${
-            activeTab === 'settings'
-              ? 'border-blue-600 text-blue-600 font-black'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <span className="w-4 h-4 text-slate-500">⚙️</span>
-          <span>Site Settings</span>
-        </button>
-        <button
           onClick={() => { setActiveTab('doctors'); setErrorMessage(''); setSuccessMessage(''); }}
-          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 w-[98.625px] ${
+          className={`px-4 py-2.5 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
             activeTab === 'doctors'
               ? 'border-indigo-600 text-indigo-600 font-black'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -1597,53 +1601,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           </div>
         )}
 
-        {activeTab === 'settings' && (
-          <div className="space-y-6">
-            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
-              <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-                <span className="text-sm">⚙️</span>
-                <span>Update Site Logo</span>
-              </div>
-              
-              <div className="space-y-2">
-                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Current Logo</label>
-                 <div className="flex items-center gap-4">
-                     {siteSettings?.logoUrl ? (
-                         <img src={siteSettings.logoUrl} alt="Logo" className="w-16 h-16 object-contain border border-slate-200 rounded-xl" />
-                     ) : (
-                         <div className="w-16 h-16 bg-slate-100 flex items-center justify-center rounded-xl text-xs text-slate-400">No Logo</div>
-                     )}
-                 </div>
-              </div>
-
-              <div className="space-y-2">
-                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Upload New Logo (Image File)</label>
-                 <input type="file" onChange={handleLogoUpload} className="w-full text-xs" />
-              </div>
-
-              <div className="space-y-2">
-                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Or Enter Logo URL</label>
-                 <div className="flex gap-2">
-                    <input 
-                        type="url" 
-                        value={logoUrlInput} 
-                        onChange={(e) => setLogoUrlInput(e.target.value)}
-                        placeholder="https://example.com/logo.png"
-                        className="w-full text-xs p-2 border border-slate-200 rounded-lg"
-                    />
-                    <button 
-                        onClick={handleLogoUrlUpdate}
-                        disabled={loading}
-                        className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 disabled:opacity-50"
-                    >
-                        {loading ? 'Updating...' : 'Update'}
-                    </button>
-                 </div>
-              </div>
-            </div>
-          </div>
-        )}
-
         {activeTab === 'doctors' && (
           <div className="space-y-6">
             <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
@@ -1747,29 +1704,59 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-1 md:col-span-2">
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Profile Photo (Uploader / URL)</label>
-                    <div className="flex gap-2 items-center">
-                      <input 
-                        type="file"
-                        accept="image/*"
-                        onChange={handleDoctorAvatarUpload}
-                        className="text-xs max-w-[150px]"
-                      />
-                      <span className="text-[10px] font-bold text-slate-400">OR</span>
-                      <input 
-                        type="url"
-                        value={doctorAvatar}
-                        onChange={(e) => setDoctorAvatar(e.target.value)}
-                        placeholder="https://example.com/photo.jpg"
-                        className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg focus:outline-none"
-                      />
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Profile Photo</label>
+                      <div className="flex bg-slate-200/60 p-0.5 rounded-lg text-[10px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => setDoctorImageMode('url')}
+                          className={`px-2.5 py-1 rounded-md transition cursor-pointer ${doctorImageMode === 'url' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                        >
+                          Paste Image URL
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDoctorImageMode('file')}
+                          className={`px-2.5 py-1 rounded-md transition cursor-pointer ${doctorImageMode === 'file' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                        >
+                          Upload File
+                        </button>
+                      </div>
                     </div>
+
+                    {doctorImageMode === 'url' ? (
+                      <div className="space-y-1">
+                        <input 
+                          type="url"
+                          value={doctorAvatar}
+                          onChange={(e) => setDoctorAvatar(e.target.value)}
+                          placeholder="Paste image URL (e.g. https://i.ibb.co/... or https://images.unsplash.com/...)"
+                          className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-medium"
+                        />
+                        <p className="text-[10px] text-slate-400">Direct image link from ImgBB, Unsplash, or web server</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        <input 
+                          type="file"
+                          accept="image/*"
+                          onChange={handleDoctorAvatarUpload}
+                          className="w-full text-xs p-1.5 bg-white border border-slate-200 rounded-xl focus:outline-none"
+                        />
+                        <p className="text-[10px] text-slate-400">Choose file to auto-compress and attach</p>
+                      </div>
+                    )}
                     {doctorFileLoading && <div className="text-[10px] text-indigo-600 animate-pulse font-bold mt-1">Compressing image...</div>}
                   </div>
 
-                  <div className="flex flex-col items-center justify-center p-2 border border-slate-200 rounded-xl bg-white h-20 w-20 self-end mx-auto md:mx-0">
+                  <div className="flex flex-col items-center justify-center p-2 border border-slate-200 rounded-xl bg-white h-24 w-24 self-end mx-auto md:mx-0 shadow-xs">
                     {doctorAvatar ? (
-                      <img src={doctorAvatar} alt="Doctor preview" className="w-full h-full object-cover rounded-lg" />
+                      <img 
+                        src={doctorAvatar} 
+                        alt="Doctor preview" 
+                        className="w-full h-full object-cover rounded-lg" 
+                        onError={(e) => { (e.target as any).src = 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80'; }} 
+                      />
                     ) : (
                       <span className="text-[9px] text-slate-400 text-center font-bold">No Photo</span>
                     )}
