@@ -632,6 +632,8 @@ export default function HospitalLandingPage() {
   // Form States
   const [formData, setFormData] = useState({
     name: '',
+    age: '',
+    gender: '',
     phone: '',
     email: '',
     specialty: '',
@@ -695,6 +697,30 @@ export default function HospitalLandingPage() {
     });
   };
 
+  // Helper to calculate minimum booking date (Same-day OPD bookings close after 10:00 AM)
+  const getMinBookingDate = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const todayStr = `${year}-${month}-${day}`;
+
+    if (now.getHours() >= 10) {
+      const tomorrow = new Date(now);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tYear = tomorrow.getFullYear();
+      const tMonth = String(tomorrow.getMonth() + 1).padStart(2, '0');
+      const tDay = String(tomorrow.getDate()).padStart(2, '0');
+      return `${tYear}-${tMonth}-${tDay}`;
+    }
+    return todayStr;
+  };
+
+  const isTodayPast10AM = () => {
+    const now = new Date();
+    return now.getHours() >= 10;
+  };
+
   // Helper to calculate booked slots for a doctor on a specific date (Max 20 slots per doctor)
   const getBookedSlotCount = (doctorName: string, dateStr: string) => {
     if (!doctorName || !dateStr) return 0;
@@ -712,6 +738,26 @@ export default function HospitalLandingPage() {
     e.preventDefault();
     setSubmitting(true);
 
+    // Enforce 10:00 AM same-day booking cutoff rule
+    const minBookingDate = getMinBookingDate();
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const todayStr = `${year}-${month}-${day}`;
+
+    if (formData.date === todayStr && now.getHours() >= 10) {
+      alert("🚫 Same-Day Bookings Closed: Online OPD appointments for today close at 10:00 AM. Please select tomorrow or a future date for your appointment.");
+      setSubmitting(false);
+      return;
+    }
+
+    if (formData.date < minBookingDate) {
+      alert(`🚫 Invalid Booking Date: Bookings for today close at 10:00 AM. Please select ${minBookingDate} or a later date.`);
+      setSubmitting(false);
+      return;
+    }
+
     // Enforce strict 20 slots limit per doctor per date
     if (formData.doctor && formData.doctor !== 'Any Specialist' && formData.date) {
       const booked = getBookedSlotCount(formData.doctor, formData.date);
@@ -724,6 +770,8 @@ export default function HospitalLandingPage() {
 
     const appointmentData = {
       name: formData.name.trim(),
+      age: formData.age ? formData.age.trim() : '',
+      gender: formData.gender || '',
       phone: formData.phone.trim(),
       email: formData.email.trim(),
       specialty: formData.specialty,
@@ -762,6 +810,8 @@ export default function HospitalLandingPage() {
   const handleResetForm = () => {
     setFormData({
       name: '',
+      age: '',
+      gender: '',
       phone: '',
       email: '',
       specialty: '',
@@ -1978,6 +2028,38 @@ export default function HospitalLandingPage() {
 
                       <div className="grid grid-cols-2 gap-4">
                         <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Age (Years)</label>
+                          <input 
+                            type="number" 
+                            name="age"
+                            required
+                            min="1"
+                            max="120"
+                            value={formData.age}
+                            onChange={handleInputChange}
+                            placeholder="e.g. 28" 
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Gender</label>
+                          <select 
+                            name="gender"
+                            required
+                            value={formData.gender}
+                            onChange={handleInputChange}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          >
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mobile Phone</label>
                           <input 
                             type="tel" 
@@ -2054,6 +2136,26 @@ export default function HospitalLandingPage() {
                         </select>
                       </div>
 
+                      {/* 10:00 AM Booking Cutoff Notice */}
+                      <div className={`p-3 rounded-xl border flex items-start gap-2 text-xs transition ${
+                        isTodayPast10AM() 
+                          ? 'bg-amber-50 border-amber-200 text-amber-900' 
+                          : 'bg-blue-50/80 border-blue-150 text-blue-900'
+                      }`}>
+                        <Clock className={`w-4 h-4 shrink-0 mt-0.5 ${isTodayPast10AM() ? 'text-amber-600' : 'text-blue-600'}`} />
+                        <div>
+                          <p className="font-bold">
+                            {isTodayPast10AM() ? '⚠️ Same-Day OPD Bookings Closed for Today' : '⏰ Booking Cutoff Notice'}
+                          </p>
+                          <p className="mt-0.5 opacity-90">
+                            {isTodayPast10AM() 
+                              ? 'Same-day online OPD bookings close at 10:00 AM. Online bookings are now open for tomorrow onwards.' 
+                              : 'Online bookings for today are open until 10:00 AM. After 10:00 AM, bookings will apply to tomorrow onwards.'
+                            }
+                          </p>
+                        </div>
+                      </div>
+
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Appointment Date</label>
@@ -2061,7 +2163,7 @@ export default function HospitalLandingPage() {
                             type="date" 
                             name="date"
                             required
-                            min={new Date().toISOString().split('T')[0]}
+                            min={getMinBookingDate()}
                             value={formData.date}
                             onChange={handleInputChange}
                             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
@@ -2115,7 +2217,7 @@ export default function HospitalLandingPage() {
                     <div className="bg-slate-50 border p-5 rounded-2xl text-left space-y-2 text-sm max-w-sm mx-auto">
                       <p className="text-slate-500">A verification SMS has been sent to <span className="font-bold text-slate-900">{formData.phone}</span>. Please review details:</p>
                       <div className="pt-2 space-y-1 border-t border-slate-200/60 text-xs">
-                        <p><span className="text-slate-400 font-bold uppercase">PATIENT:</span> {formData.name}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">PATIENT:</span> {formData.name} {formData.age ? `(${formData.age} Yrs, ${formData.gender})` : ''}</p>
                         <p><span className="text-slate-400 font-bold uppercase">SPECIALTY:</span> {formData.specialty}</p>
                         <p><span className="text-slate-400 font-bold uppercase">SERVICE:</span> {formData.service}</p>
                         <p><span className="text-slate-400 font-bold uppercase">DOCTOR:</span> {formData.doctor || 'Any Specialist'}</p>

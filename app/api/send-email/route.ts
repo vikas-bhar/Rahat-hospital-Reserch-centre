@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { to, subject, patientName, doctorName, date, timeSlot, status, specialty } = body;
+    const { to, subject, patientName, age, gender, doctorName, date, timeSlot, status, specialty } = body;
 
     if (!to) {
       return NextResponse.json({ success: false, error: 'Recipient email is required' }, { status: 400 });
@@ -91,7 +91,7 @@ Subject:     ${subject || `Raahat Hospital - Appointment ${status}`}
                 <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
                   <tr>
                     <td style="padding: 6px 0; color: #64748b; width: 40%;"><strong>Patient Name:</strong></td>
-                    <td style="padding: 6px 0; color: #1e293b;">${patientName}</td>
+                    <td style="padding: 6px 0; color: #1e293b;">${patientName} ${age ? `(${age} Yrs, ${gender})` : ''}</td>
                   </tr>
                   <tr>
                     <td style="padding: 6px 0; color: #64748b;"><strong>Specialty / Dept:</strong></td>

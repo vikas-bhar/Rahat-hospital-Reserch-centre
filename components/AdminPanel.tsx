@@ -859,6 +859,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
               to: recipientEmail,
               subject: `Raahat Hospital - Clinical Appointment ${newStatus === 'Confirmed' ? 'Secured ✅' : 'Cancelled ❌'}`,
               patientName: appointment.name,
+              age: appointment.age,
+              gender: appointment.gender,
               doctorName: appointment.doctor || 'Any Specialist',
               date: appointment.date,
               timeSlot: appointment.timeSlot,
@@ -1104,6 +1106,11 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                               <User className="w-3.5 h-3.5 text-blue-500" />
                               {appt.name}
                             </span>
+                            {(appt.age || appt.gender) && (
+                              <span className="px-2 py-0.5 bg-slate-100 text-slate-700 font-bold text-[10px] rounded-md border border-slate-200">
+                                {appt.age ? `${appt.age} Yrs` : ''}{appt.age && appt.gender ? ' • ' : ''}{appt.gender || ''}
+                              </span>
+                            )}
                             <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${statusColor}`}>
                               {status}
                             </span>
