@@ -27,7 +27,7 @@ Subject:     ${subject || `Raahat Hospital - Appointment ${status}`}
 +------------------------------------------------------------------+
 |                          RAAHAT HOSPITAL                         |
 |             "Compassionate Care, Advanced Diagnostics"           |
-|            Bhalukdubi, Goalpara, Assam, India - 783121           |
+|      Ward No. 11, Shohratgarh, Siddharthnagar, UP - 272205     |
 +------------------------------------------------------------------+
 |                                                                  |
 |  Dear ${patientName},                                              |
@@ -123,7 +123,7 @@ Subject:     ${subject || `Raahat Hospital - Appointment ${status}`}
                   In case of questions, please call our 24/7 hotline helpline or visit the OPD desk.
                 </p>
                 <p style="margin: 4px 0 0 0; font-size: 12px; color: #64748b; font-weight: 700;">
-                  Bhalukdubi, Goalpara, Assam, India - 783121
+                  Ward No. 11, Shohratgarh, Siddharthnagar, UP, India - 272205
                 </p>
               </div>
             </div>

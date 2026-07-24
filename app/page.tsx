@@ -551,7 +551,7 @@ const faqs = [
   },
   {
     question: "Where is Raahat Hospital located?",
-    answer: "We are located at Bhalukdubi, Goalpara, Assam - 783121, near the Goalpara Civil Hospital. It is easily accessible by main roads with ample vehicle parking."
+    answer: "We are located at Ward No. 11, Shohratgarh (near Shohratgarh Railway Station), District: Siddharthnagar, Uttar Pradesh - 272205. The hospital is easily accessible by major road networks and public transport."
   },
   {
     question: "Do you offer ICU, NICU, and Dialysis facilities?",
@@ -1857,9 +1857,9 @@ export default function HospitalLandingPage() {
             </div>
             <div>
               <h5 className="font-extrabold text-slate-900">Hospital Address</h5>
-              <p className="text-sm text-slate-600 mt-1">Bhalukdubi, Near Goalpara Civil Hospital, Goalpara, Assam - 783121</p>
+              <p className="text-sm text-slate-600 mt-1">Ward No. 11, Shohratgarh, Near Shohratgarh Railway Station, Siddharthnagar, Uttar Pradesh - 272205</p>
               <a 
-                href="https://maps.google.com/?q=Raahat+Hospital+Goalpara" 
+                href="https://www.google.com/search?client=ms-android-oppo&hs=oQeV&sca_esv=fd7ebb06f35fc00e&cs=1&hl=en-US&output=search&kgmid=%2Fg%2F11y8zv2rkc&q=Raahat%20Hospital%20and%20Research%20Centre&shem=epsd1%2Cltae&shndl=30&source=sh%2Fx%2Floc%2Fact%2Fm1%2F4&kgs=3619926d2e7a41c4" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1 mt-1.5"

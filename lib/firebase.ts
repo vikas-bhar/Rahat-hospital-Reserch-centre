@@ -7,7 +7,7 @@ const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0
 
 export const db = typeof window !== 'undefined' ? initializeFirestore(app, {
   experimentalForceLongPolling: true,
-}, firebaseConfig.firestoreDatabaseId) : null as any;
+}, firebaseConfig.firestoreDatabaseId || undefined) : null as any;
 
 export const auth = getAuth(app);
 
@@ -58,15 +58,4 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
-if (typeof window !== 'undefined') {
-  const testConnection = async () => {
-    try {
-      await getDocFromServer(doc(db, 'test', 'connection'));
-    } catch (error) {
-      if (error instanceof Error && error.message.includes('the client is offline')) {
-        console.error("Please check your Firebase configuration.");
-      }
-    }
-  };
-  testConnection();
-}
+

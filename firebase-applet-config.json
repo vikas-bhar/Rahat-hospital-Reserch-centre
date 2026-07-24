@@ -1,11 +1,11 @@
 {
-  "projectId": "aerial-era-4szp9",
-  "appId": "1:681095953411:web:bb76482efa612ccfa36236",
-  "apiKey": "AIzaSyC7-ZRnUM9QnFgaDEHqD9MrDUAu3dPq-FU",
-  "authDomain": "aerial-era-4szp9.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-raahatmultispeci-ea2de53f-f316-4a03-ab7f-bf049e837a77",
-  "storageBucket": "aerial-era-4szp9.firebasestorage.app",
-  "messagingSenderId": "681095953411",
-  "measurementId": "",
-  "oAuthClientId": "681095953411-b74ksq8gdoa7qplbqegss21fk3kf9e5a.apps.googleusercontent.com"
+  "projectId": "lssss-academy",
+  "appId": "1:268034841009:web:50ae721c7922ef74498590",
+  "apiKey": "AIzaSyC8F-Ba8eHcGlFK_fawC7jbCJXy4pCKGus",
+  "authDomain": "lssss-academy.firebaseapp.com",
+  "databaseURL": "https://lssss-academy-default-rtdb.firebaseio.com",
+  "storageBucket": "lssss-academy.firebasestorage.app",
+  "messagingSenderId": "268034841009",
+  "measurementId": "G-VK2BSM3L2X",
+  "firestoreDatabaseId": ""
 }
