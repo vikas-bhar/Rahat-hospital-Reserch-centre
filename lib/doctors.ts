@@ -12,6 +12,17 @@ export interface Doctor {
   maxSlots?: number;
 }
 
+export function getDirectImageUrl(url: string): string {
+  if (!url) return 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80';
+  const trimmed = url.trim();
+  // Transform share links like https://ibb.co/HASH to direct image URL https://i.ibb.co/HASH/image.jpg
+  const match = trimmed.match(/^https?:\/\/ibb\.co\/([a-zA-Z0-9]+)\/?$/);
+  if (match && match[1]) {
+    return `https://i.ibb.co/${match[1]}/image.jpg`;
+  }
+  return trimmed;
+}
+
 export const staticDoctors: Doctor[] = [
   // Department of Gynaecology & Obstetrics
   { 
@@ -30,7 +41,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. S.M.A Zakaria', 
     specialty: '🤰 Gynaecology & Obstetrics', 
     details: 'MS | Consultant Gynaecologist Obstetrician',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: 'https://i.ibb.co/cPc4ZDj/image.jpg',
     bio: 'Consultant Gynaecologist and Obstetrician specializing in women’s health, high-risk pregnancy, and obstetric services.',
     education: 'MBBS, MS (O&G)',
     experience: '10+ years',
@@ -44,7 +55,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Ariful Haque', 
     specialty: '🏥 Medicine', 
     details: 'MD | Consultant Medicine Specialist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: 'https://i.ibb.co/ynd3hPh7/image.jpg',
     bio: 'Consultant Medicine Specialist with extensive experience in adult diagnosis, chronic disease, and systemic treatments.',
     education: 'MBBS, MD',
     experience: 'Over 10 years',
@@ -56,7 +67,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Ashif Ikbal', 
     specialty: '🏥 Medicine', 
     details: 'MD | Consultant Medicine & Diabetes Specialist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: 'https://i.ibb.co/1YYknD2G/image.jpg',
     bio: 'Consultant Medicine Specialist with advanced post-graduate training in Diabetes & Metabolic Care.',
     education: 'MBBS, MD',
     experience: 'Over 5 years',
@@ -68,7 +79,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Rimli Kaushik Barua', 
     specialty: '🏥 Medicine', 
     details: 'MD | Consultant Medicine Specialist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: 'https://i.ibb.co/BH1cPV2h/image.jpg',
     bio: 'Dedicated Consultant Medicine Specialist focused on internal medicine and systemic patient care.',
     education: 'MBBS, MD',
     experience: '8+ years',
@@ -82,7 +93,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Husni Mubarak Akand', 
     specialty: '✂️ General & Endo-Lap Surgery', 
     details: 'MS, FMS | Endo-Laparoscopic Surgeon',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: 'https://i.ibb.co/xtFpp98h/image.jpg',
     bio: 'Endo-Laparoscopic Surgeon specializing in minimally invasive laparoscopic procedures and keyhole surgeries.',
     education: 'MBBS, MS, FMS',
     experience: '10+ years',
@@ -96,7 +107,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Noushim Akram Huda', 
     specialty: '💧 Urology', 
     details: 'MCH | Consultant Urology Specialist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: 'https://i.ibb.co/j9sdMw17/image.jpg',
     bio: 'Consultant Urology Specialist specializing in kidney, bladder, prostate, and urinary tract disorders.',
     education: 'MBBS, MS, MCh',
     experience: '8+ years',
@@ -124,7 +135,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Minhaz Uddin Ahmed', 
     specialty: '👁️ Ophthalmology', 
     details: 'MS | Consultant Ophthalmology Specialist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: 'https://i.ibb.co/Rkxfgr16/image.jpg',
     bio: 'Ophthalmology Specialist specializing in eye care, microsurgery, vision care, and cataracts.',
     education: 'MBBS, MS',
     experience: '9+ years',
@@ -138,7 +149,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Nipuni CH', 
     specialty: '🦴 Orthopaedics', 
     details: 'MS | Consultant Orthopedic Surgeon',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: 'https://i.ibb.co/BHsRdfz2/image.jpg',
     bio: 'Consultant Orthopedic Surgeon specializing in bone, joint, trauma, and spine diagnostics.',
     education: 'MBBS, MS',
     experience: '8+ years',
@@ -192,7 +203,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Nivedita Chauhan', 
     specialty: '🧠 Neuropsychiatry', 
     details: 'MD (Neuropsychiatrist) | Specialist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: 'https://i.ibb.co/1GzNsdMK/image.jpg',
     bio: 'Expert in Neuropsychiatry, treating complex neurological, cognitive, and mental health conditions.',
     education: 'MBBS, MD',
     experience: '7+ years',
@@ -220,7 +231,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Sudipta Das',
     specialty: '🔬 Pathology',
     details: 'MD | Consultant Pathologist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: 'https://i.ibb.co/5xt0hJff/image.jpg',
     bio: 'Consultant Pathologist focused on accurate histopathology, blood chemistry, and clinical laboratory diagnostics.',
     education: 'MBBS, MD',
     experience: '10+ years',

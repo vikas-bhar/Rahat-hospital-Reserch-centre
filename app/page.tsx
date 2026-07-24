@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { staticDoctors as doctors } from '../lib/doctors';
+import { staticDoctors as doctors, getDirectImageUrl } from '../lib/doctors';
 
 import React, { useState, useEffect } from 'react';
 import { RaahatLogo } from './components/RaahatLogo';
@@ -548,9 +548,27 @@ export default function HospitalLandingPage() {
     const getLocalDoctors = () => {
       try {
         const stored = localStorage.getItem('raahat_local_doctors');
-        if (stored) return JSON.parse(stored);
-        localStorage.setItem('raahat_local_doctors', JSON.stringify(doctors));
-        return doctors;
+        let currentList = doctors;
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              currentList = parsed;
+            }
+          } catch {}
+        }
+        const updatedList = currentList.map((d: any) => {
+          const staticMatch = doctors.find(s => s.name.trim().toLowerCase() === (d.name || '').trim().toLowerCase());
+          let avatar = d.avatar;
+          if (staticMatch && (avatar.includes('Whats-App-Image') || avatar.includes('ibb.co/'))) {
+            avatar = staticMatch.avatar;
+          } else {
+            avatar = getDirectImageUrl(avatar);
+          }
+          return { ...d, avatar };
+        });
+        localStorage.setItem('raahat_local_doctors', JSON.stringify(updatedList));
+        return updatedList;
       } catch {
         return doctors;
       }
@@ -1749,9 +1767,9 @@ export default function HospitalLandingPage() {
             </div>
             <div>
               <h5 className="font-extrabold text-slate-900">Hospital Address</h5>
-              <p className="text-sm text-slate-600 mt-1">Ward No. 11, Shohratgarh, Near Shohratgarh Railway Station, Siddharthnagar, Uttar Pradesh - 272205</p>
+              <p className="text-sm text-slate-600 mt-1">9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam 782002</p>
               <a 
-                href="https://www.google.com/search?client=ms-android-oppo&hs=oQeV&sca_esv=fd7ebb06f35fc00e&cs=1&hl=en-US&output=search&kgmid=%2Fg%2F11y8zv2rkc&q=Raahat%20Hospital%20and%20Research%20Centre&shem=epsd1%2Cltae&shndl=30&source=sh%2Fx%2Floc%2Fact%2Fm1%2F4&kgs=3619926d2e7a41c4" 
+                href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1 mt-1.5"
@@ -1843,7 +1861,7 @@ export default function HospitalLandingPage() {
           <div>
             <h5 className="font-bold text-white mb-4 uppercase tracking-wider text-xs">Contact</h5>
             <div className="space-y-3 text-sm">
-              <p className="text-slate-300 font-semibold">Raahat Hospital, India</p>
+              <p className="text-slate-300 font-semibold">Raahat Hospital, Nagaon, Assam</p>
               <p className="text-slate-300 font-semibold">+91 86383 38913</p>
               <p className="text-slate-300 font-semibold">raahathosp2022@gmail.com</p>
               <p className="text-slate-400 text-xs">24 x 7 Emergency • OPD: 6:00 PM – 12:00 AM</p>

@@ -4,23 +4,38 @@
 import { useState, useEffect } from 'react';
 import { db, auth } from '../lib/firebase';
 import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, updateDoc, setDoc } from 'firebase/firestore';
-import { staticDoctors } from '../lib/doctors';
+import { staticDoctors, getDirectImageUrl } from '../lib/doctors';
 
 const getLocalDoctors = () => {
-  const withIds = (arr: any[]) => arr.map((d, index) => ({
-    id: d.id || `local-${d.name.replace(/\s+/g, '-').toLowerCase()}-${index}`,
-    ...d
-  }));
+  const withIds = (arr: any[]) => arr.map((d, index) => {
+    const staticMatch = staticDoctors.find(s => s.name.trim().toLowerCase() === (d.name || '').trim().toLowerCase());
+    let avatar = d.avatar;
+    if (staticMatch && (avatar.includes('Whats-App-Image') || avatar.includes('ibb.co/'))) {
+      avatar = staticMatch.avatar;
+    } else {
+      avatar = getDirectImageUrl(avatar);
+    }
+    return {
+      id: d.id || `local-${d.name.replace(/\s+/g, '-').toLowerCase()}-${index}`,
+      ...d,
+      avatar
+    };
+  });
   if (typeof window === 'undefined') return withIds(staticDoctors);
   try {
     const local = localStorage.getItem('raahat_local_doctors');
+    let currentList = staticDoctors;
     if (local) {
-      return withIds(JSON.parse(local));
-    } else {
-      const initial = withIds(staticDoctors);
-      localStorage.setItem('raahat_local_doctors', JSON.stringify(initial));
-      return initial;
+      try {
+        const parsed = JSON.parse(local);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          currentList = parsed;
+        }
+      } catch {}
     }
+    const processed = withIds(currentList);
+    localStorage.setItem('raahat_local_doctors', JSON.stringify(processed));
+    return processed;
   } catch {
     return withIds(staticDoctors);
   }
