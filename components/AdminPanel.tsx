@@ -4,6 +4,27 @@
 import { useState, useEffect } from 'react';
 import { db, auth } from '../lib/firebase';
 import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, updateDoc, setDoc } from 'firebase/firestore';
+import { staticDoctors } from '../lib/doctors';
+
+const getLocalDoctors = () => {
+  const withIds = (arr: any[]) => arr.map((d, index) => ({
+    id: d.id || `local-${d.name.replace(/\s+/g, '-').toLowerCase()}-${index}`,
+    ...d
+  }));
+  if (typeof window === 'undefined') return withIds(staticDoctors);
+  try {
+    const local = localStorage.getItem('raahat_local_doctors');
+    if (local) {
+      return withIds(JSON.parse(local));
+    } else {
+      const initial = withIds(staticDoctors);
+      localStorage.setItem('raahat_local_doctors', JSON.stringify(initial));
+      return initial;
+    }
+  } catch {
+    return withIds(staticDoctors);
+  }
+};
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebase/auth';
 import { 
   Lock, Mail, LogOut, PlusCircle, Image as ImageIcon, FileText, CheckCircle2, 
@@ -299,9 +320,14 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     const qDoctors = query(collection(db, 'doctors'), orderBy('createdAt', 'asc'));
     const unsubscribeDoctors = onSnapshot(qDoctors, (snapshot) => {
       const fetchedDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setExistingDoctors(fetchedDocs);
+      if (fetchedDocs.length > 0) {
+        setExistingDoctors(fetchedDocs);
+      } else {
+        setExistingDoctors(getLocalDoctors());
+      }
     }, (error) => {
-      console.warn("Firestore doctors subscription failed in AdminPanel.", error);
+      console.warn("Firestore doctors subscription failed in AdminPanel. Using local fallback.", error);
+      setExistingDoctors(getLocalDoctors());
     });
 
     // Sync state on local updates (dispatched from admin forms or other triggers)
@@ -310,11 +336,13 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       setExistingTeamImages(getLocalTeamImages());
       setExistingNotices(getLocalNotices());
       setExistingAppointments(getLocalAppointments());
+      setExistingDoctors(getLocalDoctors());
     };
     window.addEventListener('raahat_images_updated', handleLocalUpdate);
     window.addEventListener('raahat_team_images_updated', handleLocalUpdate);
     window.addEventListener('raahat_notices_updated', handleLocalUpdate);
     window.addEventListener('raahat_appointments_updated', handleLocalUpdate);
+    window.addEventListener('raahat_doctors_updated', handleLocalUpdate);
 
     return () => {
       unsubscribeAuth();
@@ -329,6 +357,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       window.removeEventListener('raahat_team_images_updated', handleLocalUpdate);
       window.removeEventListener('raahat_notices_updated', handleLocalUpdate);
       window.removeEventListener('raahat_appointments_updated', handleLocalUpdate);
+      window.removeEventListener('raahat_doctors_updated', handleLocalUpdate);
     };
   }, []);
 
@@ -423,11 +452,41 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       };
 
       if (editingDoctorId) {
-        await updateDoc(doc(db, 'doctors', editingDoctorId), docData);
-        setSuccessMessage('Doctor info updated successfully!');
+        if (editingDoctorId.startsWith('local-')) {
+          const local = getLocalDoctors();
+          const updated = local.map((d: any) => d.id === editingDoctorId ? { ...d, ...docData } : d);
+          localStorage.setItem('raahat_local_doctors', JSON.stringify(updated));
+          window.dispatchEvent(new Event('raahat_doctors_updated'));
+          setSuccessMessage('Doctor info updated successfully (locally)!');
+        } else {
+          try {
+            await updateDoc(doc(db, 'doctors', editingDoctorId), docData);
+            setSuccessMessage('Doctor info updated successfully!');
+          } catch (fireErr) {
+            console.warn("Firestore update failed, updating local copy", fireErr);
+            const local = getLocalDoctors();
+            const updated = local.map((d: any) => d.id === editingDoctorId ? { ...d, ...docData } : d);
+            localStorage.setItem('raahat_local_doctors', JSON.stringify(updated));
+            window.dispatchEvent(new Event('raahat_doctors_updated'));
+            setSuccessMessage('Doctor info updated successfully (stored locally)!');
+          }
+        }
       } else {
-        await addDoc(collection(db, 'doctors'), docData);
-        setSuccessMessage('New doctor added successfully!');
+        try {
+          await addDoc(collection(db, 'doctors'), docData);
+          setSuccessMessage('New doctor added successfully!');
+        } catch (fireErr) {
+          console.warn("Firestore add failed, saving to local storage fallback", fireErr);
+          const local = getLocalDoctors();
+          const newDoc = {
+            id: 'local-' + Date.now(),
+            ...docData
+          };
+          local.push(newDoc);
+          localStorage.setItem('raahat_local_doctors', JSON.stringify(local));
+          window.dispatchEvent(new Event('raahat_doctors_updated'));
+          setSuccessMessage('New doctor added successfully (stored locally for preview)!');
+        }
       }
 
       setDoctorName('');
@@ -449,7 +508,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   };
 
   const handleEditDoctor = (docItem: any) => {
-    setEditingDoctorId(docItem.id);
+    setEditingDoctorId(docItem.id || `local-${docItem.name}`);
     setDoctorName(docItem.name || '');
     setDoctorSpecialty(docItem.specialty || '');
     setDoctorDetails(docItem.details || '');
@@ -472,8 +531,25 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         try {
           setLoading(true);
           setErrorMessage('');
-          await deleteDoc(doc(db, 'doctors', doctorId));
-          setSuccessMessage('Doctor profile removed successfully!');
+          if (doctorId.startsWith('local-')) {
+            const local = getLocalDoctors();
+            const updated = local.filter((d: any) => d.id !== doctorId && `local-${d.name}` !== doctorId);
+            localStorage.setItem('raahat_local_doctors', JSON.stringify(updated));
+            window.dispatchEvent(new Event('raahat_doctors_updated'));
+            setSuccessMessage('Doctor profile removed successfully.');
+          } else {
+            try {
+              await deleteDoc(doc(db, 'doctors', doctorId));
+              setSuccessMessage('Doctor profile removed successfully!');
+            } catch (fireErr) {
+              console.warn("Firestore delete failed, removing from local storage fallback", fireErr);
+              const local = getLocalDoctors();
+              const updated = local.filter((d: any) => d.id !== doctorId && `local-${d.name}` !== doctorId);
+              localStorage.setItem('raahat_local_doctors', JSON.stringify(updated));
+              window.dispatchEvent(new Event('raahat_doctors_updated'));
+              setSuccessMessage('Doctor profile removed successfully.');
+            }
+          }
           setTimeout(() => setSuccessMessage(''), 3000);
         } catch (err: any) {
           setErrorMessage(err.message || 'Error removing doctor profile.');
@@ -986,7 +1062,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
               </div>
             ) : (
               <div className="space-y-3.5 max-h-[500px] overflow-y-auto pr-1 w-[446px]">
-                {existingAppointments.map((appt) => {
+                {existingAppointments.map((appt, idx) => {
                   const status = appt.status || 'Pending';
                   let statusColor = "bg-amber-50 text-amber-700 border border-amber-100";
                   if (status === 'Confirmed') statusColor = "bg-emerald-50 text-emerald-700 border border-emerald-100";
@@ -994,7 +1070,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
                   return (
                     <div 
-                      key={appt.id} 
+                      key={appt.id || `appt-${idx}`} 
                       className={`p-4 rounded-2xl border transition shadow-xs ${
                         status === 'Pending' 
                           ? 'bg-amber-50/20 border-amber-200/60 hover:border-amber-300' 
@@ -1330,8 +1406,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                   <p className="text-[10px] text-slate-400 italic text-center py-2">Empty.</p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
-                    {existingImages.map((img) => (
-                      <div key={img.id} className="group relative bg-white border rounded-lg overflow-hidden flex flex-col">
+                    {existingImages.map((img, idx) => (
+                      <div key={img.id || `hospital-img-${idx}`} className="group relative bg-white border rounded-lg overflow-hidden flex flex-col">
                         <div className="relative aspect-video w-full bg-slate-100">
                            <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
                           <button
@@ -1359,8 +1435,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                   <p className="text-[10px] text-slate-400 italic text-center py-2">Empty.</p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
-                    {existingTeamImages.map((img) => (
-                      <div key={img.id} className="group relative bg-white border rounded-lg overflow-hidden flex flex-col">
+                    {existingTeamImages.map((img, idx) => (
+                      <div key={img.id || `team-img-${idx}`} className="group relative bg-white border rounded-lg overflow-hidden flex flex-col">
                         <div className="relative aspect-video w-full bg-slate-100">
                           <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
                           <button
@@ -1388,8 +1464,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                   <p className="text-[10px] text-slate-400 italic text-center py-2">Empty.</p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
-                    {existingStaffImages.map((img) => (
-                      <div key={img.id} className="group relative bg-white border rounded-lg overflow-hidden flex flex-col">
+                    {existingStaffImages.map((img, idx) => (
+                      <div key={img.id || `staff-img-${idx}`} className="group relative bg-white border rounded-lg overflow-hidden flex flex-col">
                         <div className="relative aspect-video w-full bg-slate-100">
                           <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
                           <button
@@ -1480,13 +1556,13 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                 <p className="text-xs text-slate-400 italic text-center py-4">No active notices published.</p>
               ) : (
                 <div className="space-y-2.5 max-h-[350px] overflow-y-auto pr-1">
-                  {existingNotices.map((n) => {
+                  {existingNotices.map((n, idx) => {
                     let badgeColor = "bg-blue-50 text-blue-600 border border-blue-100";
                     if (n.priority === 'Emergency') badgeColor = "bg-rose-50 text-rose-600 border border-rose-100";
                     else if (n.priority === 'Important') badgeColor = "bg-amber-50 text-amber-700 border border-amber-100";
                     
                     return (
-                      <div key={n.id} className="flex items-start justify-between gap-3 bg-white p-3.5 border border-slate-150 rounded-2xl shadow-xs hover:border-slate-300 transition duration-150">
+                      <div key={n.id || `notice-${idx}`} className="flex items-start justify-between gap-3 bg-white p-3.5 border border-slate-150 rounded-2xl shadow-xs hover:border-slate-300 transition duration-150">
                         <div className="space-y-1.5 flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${badgeColor}`}>
@@ -1754,8 +1830,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-3 max-h-[350px] overflow-y-auto pr-1">
-                  {existingDoctors.map((docItem) => (
-                    <div key={docItem.id} className="p-3 bg-white border border-slate-150 rounded-2xl flex items-center justify-between gap-3 shadow-sm hover:border-indigo-100 transition">
+                  {existingDoctors.map((docItem, idx) => (
+                    <div key={docItem.id || `doctor-${idx}`} className="p-3 bg-white border border-slate-150 rounded-2xl flex items-center justify-between gap-3 shadow-sm hover:border-indigo-100 transition">
                       <div className="flex items-center gap-3 min-w-0">
                         <img 
                           src={docItem.avatar} 
