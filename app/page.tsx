@@ -1146,6 +1146,8 @@ export default function HospitalLandingPage() {
                           src={doc.avatar} 
                           alt={doc.name} 
                           fill 
+                          unoptimized
+                          quality={95}
                           className="object-cover transition-transform duration-500 group-hover:scale-105" 
                           referrerPolicy="no-referrer"
                         />
@@ -2377,6 +2379,8 @@ export default function HospitalLandingPage() {
                         src={selectedDoctor.avatar} 
                         alt={selectedDoctor.name} 
                         fill 
+                        unoptimized
+                        quality={95}
                         className="object-cover" 
                         referrerPolicy="no-referrer"
                       />

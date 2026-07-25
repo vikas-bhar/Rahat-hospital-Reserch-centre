@@ -129,7 +129,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           const canvas = document.createElement('canvas');
           let width = img.width;
           let height = img.height;
-          const maxDim = 1000; // Optimal HD bounding box dimension for public screens & performance
+          const maxDim = 2000; // Ultra HD resolution bounding box for maximum sharpness
 
           if (width > maxDim || height > maxDim) {
             if (width > height) {
@@ -145,8 +145,10 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           if (ctx) {
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, width, height);
-            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.75);
+            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.95);
             resolve(compressedBase64);
           } else {
             resolve(e.target?.result as string);
