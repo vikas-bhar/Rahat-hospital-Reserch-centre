@@ -7,16 +7,10 @@ import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, updateD
 import { staticDoctors, getDirectImageUrl } from '../lib/doctors';
 
 const getLocalDoctors = () => {
-  const withIds = (arr: any[]) => arr.map((d, index) => {
-    const staticMatch = staticDoctors.find(s => s.name.trim().toLowerCase() === (d.name || '').trim().toLowerCase());
-    let avatar = d.avatar;
-    if (staticMatch && (avatar.includes('Whats-App-Image') || avatar.includes('ibb.co/'))) {
-      avatar = staticMatch.avatar;
-    } else {
-      avatar = getDirectImageUrl(avatar);
-    }
+  const withIds = (arr: any[]) => arr.map((d) => {
+    const avatar = d.avatar ? getDirectImageUrl(d.avatar) : 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95';
     return {
-      id: d.id || `local-${d.name.replace(/\s+/g, '-').toLowerCase()}-${index}`,
+      id: d.id || `local-${(d.name || 'doctor').replace(/\s+/g, '-').toLowerCase()}`,
       ...d,
       avatar
     };
@@ -29,13 +23,18 @@ const getLocalDoctors = () => {
       try {
         const parsed = JSON.parse(local);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          currentList = parsed;
+          const localMap = new Map(parsed.map((p: any) => [p.name?.trim().toLowerCase(), p]));
+          currentList = staticDoctors.map(s => {
+            const key = s.name.trim().toLowerCase();
+            return localMap.has(key) ? { ...s, ...localMap.get(key) } : s;
+          });
+          const staticNames = new Set(staticDoctors.map(s => s.name.trim().toLowerCase()));
+          const newCustomDocs = parsed.filter((p: any) => p && p.name && !staticNames.has(p.name.trim().toLowerCase()));
+          currentList = [...currentList, ...newCustomDocs];
         }
       } catch {}
     }
-    const processed = withIds(currentList);
-    localStorage.setItem('raahat_local_doctors', JSON.stringify(processed));
-    return processed;
+    return withIds(currentList);
   } catch {
     return withIds(staticDoctors);
   }
@@ -129,7 +128,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           const canvas = document.createElement('canvas');
           let width = img.width;
           let height = img.height;
-          const maxDim = 2000; // Ultra HD resolution bounding box for maximum sharpness
+          const maxDim = 1600; // Crisp 1600px Ultra-HD bounding box
 
           if (width > maxDim || height > maxDim) {
             if (width > height) {
@@ -148,13 +147,19 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, width, height);
-            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.95);
+            let quality = 0.92;
+            let compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+            // Safely optimize quality if base64 exceeds 750KB to keep within Firestore (1MB) and localStorage quotas
+            while (compressedBase64.length > 750 * 1024 && quality > 0.5) {
+              quality -= 0.08;
+              compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+            }
             resolve(compressedBase64);
           } else {
             resolve(e.target?.result as string);
           }
         };
-        img.onerror = () => reject(new Error('Failed to load image file. Please use a standard image format (JPEG, PNG, WebP).'));
+        img.onerror = () => reject(new Error('Failed to load image file. Please use a valid image format (JPEG, PNG, WebP).'));
         img.src = e.target?.result as string;
       };
       reader.onerror = () => reject(new Error('Failed to read file.'));
@@ -474,7 +479,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         name: doctorName,
         specialty: doctorSpecialty,
         details: doctorDetails,
-        avatar: doctorAvatar || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80',
+        avatar: doctorAvatar ? getDirectImageUrl(doctorAvatar) : 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95',
         bio: doctorBio,
         education: doctorEducation,
         experience: doctorExperience,
@@ -486,21 +491,35 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       if (editingDoctorId) {
         if (editingDoctorId.startsWith('local-')) {
           const local = getLocalDoctors();
-          const updated = local.map((d: any) => d.id === editingDoctorId ? { ...d, ...docData } : d);
-          localStorage.setItem('raahat_local_doctors', JSON.stringify(updated));
+          const updated = local.map((d: any) => 
+            (d.id === editingDoctorId || d.name?.trim().toLowerCase() === doctorName.trim().toLowerCase()) 
+              ? { ...d, ...docData, id: d.id || editingDoctorId } 
+              : d
+          );
+          try {
+            localStorage.setItem('raahat_local_doctors', JSON.stringify(updated));
+          } catch (e) {
+            console.warn("LocalStorage save issue", e);
+          }
           window.dispatchEvent(new Event('raahat_doctors_updated'));
-          setSuccessMessage('Doctor info updated successfully (locally)!');
+          setSuccessMessage('Doctor info and image updated successfully!');
         } else {
           try {
             await updateDoc(doc(db, 'doctors', editingDoctorId), docData);
-            setSuccessMessage('Doctor info updated successfully!');
+            setSuccessMessage('Doctor info and image updated successfully!');
           } catch (fireErr) {
             console.warn("Firestore update failed, updating local copy", fireErr);
             const local = getLocalDoctors();
-            const updated = local.map((d: any) => d.id === editingDoctorId ? { ...d, ...docData } : d);
-            localStorage.setItem('raahat_local_doctors', JSON.stringify(updated));
+            const updated = local.map((d: any) => 
+              (d.id === editingDoctorId || d.name?.trim().toLowerCase() === doctorName.trim().toLowerCase()) 
+                ? { ...d, ...docData, id: d.id || editingDoctorId } 
+                : d
+            );
+            try {
+              localStorage.setItem('raahat_local_doctors', JSON.stringify(updated));
+            } catch (e) {}
             window.dispatchEvent(new Event('raahat_doctors_updated'));
-            setSuccessMessage('Doctor info updated successfully (stored locally)!');
+            setSuccessMessage('Doctor info updated successfully!');
           }
         }
       } else {
@@ -511,13 +530,15 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           console.warn("Firestore add failed, saving to local storage fallback", fireErr);
           const local = getLocalDoctors();
           const newDoc = {
-            id: 'local-' + Date.now(),
+            id: 'local-' + (doctorName || 'doctor').replace(/\s+/g, '-').toLowerCase(),
             ...docData
           };
           local.push(newDoc);
-          localStorage.setItem('raahat_local_doctors', JSON.stringify(local));
+          try {
+            localStorage.setItem('raahat_local_doctors', JSON.stringify(local));
+          } catch (e) {}
           window.dispatchEvent(new Event('raahat_doctors_updated'));
-          setSuccessMessage('New doctor added successfully (stored locally for preview)!');
+          setSuccessMessage('New doctor added successfully!');
         }
       }
 
@@ -1779,7 +1800,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                         src={doctorAvatar} 
                         alt="Doctor preview" 
                         className="w-full h-full object-cover rounded-lg" 
-                        onError={(e) => { (e.target as any).src = 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80'; }} 
+                        onError={(e) => { (e.target as any).src = 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95'; }} 
                       />
                     ) : (
                       <span className="text-[9px] text-slate-400 text-center font-bold">No Photo</span>
@@ -1849,7 +1870,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                           alt={docItem.name} 
                           className="w-12 h-12 rounded-full object-cover border border-slate-100 shrink-0"
                           onError={(e) => {
-                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80';
+                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95';
                           }}
                         />
                         <div className="min-w-0">

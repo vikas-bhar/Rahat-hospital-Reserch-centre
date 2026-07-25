@@ -553,24 +553,35 @@ export default function HospitalLandingPage() {
           try {
             const parsed = JSON.parse(stored);
             if (Array.isArray(parsed) && parsed.length > 0) {
-              currentList = parsed;
+              const localMap = new Map(parsed.map((p: any) => [p.name?.trim().toLowerCase(), p]));
+              currentList = doctors.map(s => {
+                const key = s.name.trim().toLowerCase();
+                return localMap.has(key) ? { ...s, ...localMap.get(key) } : s;
+              });
+              const staticNames = new Set(doctors.map(s => s.name.trim().toLowerCase()));
+              const customDocs = parsed.filter((p: any) => p && p.name && !staticNames.has(p.name.trim().toLowerCase()));
+              currentList = [...currentList, ...customDocs];
             }
           } catch {}
         }
         const updatedList = currentList.map((d: any) => {
-          const staticMatch = doctors.find(s => s.name.trim().toLowerCase() === (d.name || '').trim().toLowerCase());
-          let avatar = d.avatar;
-          if (staticMatch && (avatar.includes('Whats-App-Image') || avatar.includes('ibb.co/'))) {
-            avatar = staticMatch.avatar;
-          } else {
-            avatar = getDirectImageUrl(avatar);
-          }
-          return { ...d, avatar };
+          const avatar = d.avatar ? getDirectImageUrl(d.avatar) : 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95';
+          return {
+            id: d.id || `local-${(d.name || 'doctor').replace(/\s+/g, '-').toLowerCase()}`,
+            ...d,
+            avatar
+          };
         });
-        localStorage.setItem('raahat_local_doctors', JSON.stringify(updatedList));
+        try {
+          localStorage.setItem('raahat_local_doctors', JSON.stringify(updatedList));
+        } catch (e) {}
         return updatedList;
       } catch {
-        return doctors;
+        return doctors.map((d) => ({
+          id: `local-${(d.name || 'doctor').replace(/\s+/g, '-').toLowerCase()}`,
+          ...d,
+          avatar: getDirectImageUrl(d.avatar)
+        }));
       }
     };
 
@@ -1143,12 +1154,11 @@ export default function HospitalLandingPage() {
                         className="relative w-full h-[280px] rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-6 group-hover:shadow-md transition-all duration-500 shrink-0"
                       >
                         <Image 
-                          src={doc.avatar} 
+                          src={doc.avatar || (doc as any).image || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95'} 
                           alt={doc.name} 
                           fill 
                           unoptimized
-                          quality={95}
-                          className="object-cover transition-transform duration-500 group-hover:scale-105" 
+                          className="object-cover object-center transition-transform duration-500 group-hover:scale-105" 
                           referrerPolicy="no-referrer"
                         />
                         <div className="absolute top-4 right-4 z-10">
@@ -1316,6 +1326,8 @@ export default function HospitalLandingPage() {
                   src="https://i.ibb.co/kVz7ZjRB/Gemini-Generated-Image-tgc2ghtgc2ghtgc2.png" 
                   alt="Raahat Hospital lobby interior"
                   fill
+                  unoptimized
+                  quality={100}
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                   referrerPolicy="no-referrer"
                 />
@@ -1390,6 +1402,8 @@ export default function HospitalLandingPage() {
                     src="https://i.ibb.co/mFRNwLKh/Whats-App-Image-2026-07-15-at-21-27-50-1.jpg" 
                     alt="Dr. Reaz Uddin Ahmed"
                     fill
+                    unoptimized
+                    quality={100}
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     referrerPolicy="no-referrer"
                   />
@@ -1427,6 +1441,8 @@ export default function HospitalLandingPage() {
                     src="https://i.ibb.co/qFBqg7BS/Whats-App-Image-2026-07-19-at-22-26-35.jpg" 
                     alt="Dr. Manjul Islam"
                     fill
+                    unoptimized
+                    quality={100}
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     referrerPolicy="no-referrer"
                   />
@@ -1580,6 +1596,8 @@ export default function HospitalLandingPage() {
                         src={img.url}
                         alt={img.desc} 
                         fill 
+                        unoptimized
+                        quality={100}
                         className="object-cover transition-transform duration-700 group-hover:scale-110" 
                         referrerPolicy="no-referrer" 
                       />
@@ -1607,6 +1625,8 @@ export default function HospitalLandingPage() {
                         src={img.url}
                         alt={img.desc} 
                         fill 
+                        unoptimized
+                        quality={100}
                         className="object-cover transition-transform duration-700 group-hover:scale-110" 
                         referrerPolicy="no-referrer" 
                       />
@@ -1696,6 +1716,7 @@ export default function HospitalLandingPage() {
                         fill
                         className="object-cover transition-transform duration-700 group-hover:scale-105 opacity-100"
                         unoptimized
+                        quality={100}
                         referrerPolicy="no-referrer"
                       />
                       {/* Role badge */}
@@ -2376,12 +2397,11 @@ export default function HospitalLandingPage() {
                   <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
                     <div className="relative w-32 h-32 md:w-36 md:h-36 rounded-3xl overflow-hidden border-4 border-slate-50 shadow-md bg-slate-50 flex-shrink-0">
                       <Image 
-                        src={selectedDoctor.avatar} 
+                        src={selectedDoctor.avatar || (selectedDoctor as any).image || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95'} 
                         alt={selectedDoctor.name} 
                         fill 
                         unoptimized
-                        quality={95}
-                        className="object-cover" 
+                        className="object-cover object-center" 
                         referrerPolicy="no-referrer"
                       />
                     </div>

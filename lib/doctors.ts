@@ -13,12 +13,15 @@ export interface Doctor {
 }
 
 export function getDirectImageUrl(url: string): string {
-  if (!url) return 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80';
+  if (!url) return 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95';
   const trimmed = url.trim();
   // Transform share links like https://ibb.co/HASH to direct image URL https://i.ibb.co/HASH/image.jpg
   const match = trimmed.match(/^https?:\/\/ibb\.co\/([a-zA-Z0-9]+)\/?$/);
   if (match && match[1]) {
     return `https://i.ibb.co/${match[1]}/image.jpg`;
+  }
+  if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://') && !trimmed.startsWith('data:') && !trimmed.startsWith('/')) {
+    return '/' + trimmed;
   }
   return trimmed;
 }
@@ -203,7 +206,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Nivedita Chauhan', 
     specialty: '🧠 Neuropsychiatry', 
     details: 'MD (Neuropsychiatrist) | Specialist',
-    avatar: 'https://i.ibb.co/1GzNsdMK/image.jpg',
+    avatar: 'IMG_20260724_211154.jpg',
     bio: 'Expert in Neuropsychiatry, treating complex neurological, cognitive, and mental health conditions.',
     education: 'MBBS, MD',
     experience: '7+ years',
