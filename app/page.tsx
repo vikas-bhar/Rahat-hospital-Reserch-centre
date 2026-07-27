@@ -57,6 +57,31 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 
 // Specialized department structures with custom visual attributes
+function DoctorAvatarImage({ src, alt, className = "object-cover object-center" }: { src: string; alt: string; className?: string }) {
+  const fallback = 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95';
+  const [imgSrc, setImgSrc] = useState(src || fallback);
+
+  useEffect(() => {
+    setImgSrc(src || fallback);
+  }, [src]);
+
+  return (
+    <Image 
+      src={imgSrc} 
+      alt={alt} 
+      fill 
+      unoptimized
+      className={className} 
+      onError={() => {
+        if (imgSrc !== fallback) {
+          setImgSrc(fallback);
+        }
+      }}
+      referrerPolicy="no-referrer"
+    />
+  );
+}
+
 const specialties = [
   { 
     icon: Stethoscope, 
@@ -556,7 +581,15 @@ export default function HospitalLandingPage() {
               const localMap = new Map(parsed.map((p: any) => [p.name?.trim().toLowerCase(), p]));
               currentList = doctors.map(s => {
                 const key = s.name.trim().toLowerCase();
-                return localMap.has(key) ? { ...s, ...localMap.get(key) } : s;
+                if (localMap.has(key)) {
+                  const localDoc = localMap.get(key);
+                  return {
+                    ...localDoc,
+                    ...s,
+                    avatar: (localDoc.avatar && !localDoc.avatar.includes('i.ibb.co')) ? localDoc.avatar : s.avatar
+                  };
+                }
+                return s;
               });
               const staticNames = new Set(doctors.map(s => s.name.trim().toLowerCase()));
               const customDocs = parsed.filter((p: any) => p && p.name && !staticNames.has(p.name.trim().toLowerCase()));
@@ -1153,13 +1186,10 @@ export default function HospitalLandingPage() {
                         onClick={() => setSelectedDoctor(doc)}
                         className="relative w-full h-[280px] rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-6 group-hover:shadow-md transition-all duration-500 shrink-0"
                       >
-                        <Image 
-                          src={doc.avatar || (doc as any).image || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95'} 
+                        <DoctorAvatarImage 
+                          src={doc.avatar || (doc as any).image || ''} 
                           alt={doc.name} 
-                          fill 
-                          unoptimized
                           className="object-cover object-center transition-transform duration-500 group-hover:scale-105" 
-                          referrerPolicy="no-referrer"
                         />
                         <div className="absolute top-4 right-4 z-10">
                           <span className="inline-block text-[10px] font-extrabold bg-blue-600/95 text-white backdrop-blur-sm px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow-sm">
@@ -1869,7 +1899,7 @@ export default function HospitalLandingPage() {
             </div>
             <div>
               <h5 className="font-extrabold text-slate-900">Operating Hours</h5>
-              <p className="text-sm text-slate-600 mt-1">Outpatient (OPD): 6:00 PM — 12:00 AM</p>
+              <p className="text-sm text-slate-600 mt-1">Outpatient (OPD): 6:00 PM — 10:00 AM</p>
               <p className="text-xs text-slate-500 mt-0.5">In-patient & Emergency Care: 24 Hours Active</p>
             </div>
           </div>
@@ -1937,7 +1967,7 @@ export default function HospitalLandingPage() {
               <p className="text-slate-300 font-semibold">Raahat Hospital, Nagaon, Assam</p>
               <p className="text-slate-300 font-semibold">+91 86383 38913</p>
               <p className="text-slate-300 font-semibold">raahathosp2022@gmail.com</p>
-              <p className="text-slate-400 text-xs">24 x 7 Emergency • OPD: 6:00 PM – 12:00 AM</p>
+              <p className="text-slate-400 text-xs">24 x 7 Emergency • OPD: 6:00 PM – 10:00 AM</p>
             </div>
           </div>
         </div>
@@ -2001,7 +2031,7 @@ export default function HospitalLandingPage() {
                       </div>
                       <div>
                         <h3 className="text-xl font-extrabold text-slate-900 font-outfit">Book Appointment</h3>
-                        <p className="text-xs text-blue-600 font-semibold">Hospital OPD Hours: 6:00 PM — 12:00 AM | Max 20 slots/doctor</p>
+                        <p className="text-xs text-blue-600 font-semibold">Hospital OPD Hours: 6:00 PM — 10:00 AM | 7 active hours of doctors</p>
                       </div>
                     </div>
 
@@ -2396,13 +2426,10 @@ export default function HospitalLandingPage() {
                 <div className="space-y-6">
                   <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
                     <div className="relative w-32 h-32 md:w-36 md:h-36 rounded-3xl overflow-hidden border-4 border-slate-50 shadow-md bg-slate-50 flex-shrink-0">
-                      <Image 
-                        src={selectedDoctor.avatar || (selectedDoctor as any).image || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95'} 
+                      <DoctorAvatarImage 
+                        src={selectedDoctor.avatar || (selectedDoctor as any).image || ''} 
                         alt={selectedDoctor.name} 
-                        fill 
-                        unoptimized
                         className="object-cover object-center" 
-                        referrerPolicy="no-referrer"
                       />
                     </div>
                     <div className="pt-2">
