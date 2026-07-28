@@ -152,7 +152,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Nipuni CH', 
     specialty: '🦴 Orthopaedics', 
     details: 'MS | Consultant Orthopedic Surgeon',
-    avatar: 'https://i.ibb.co/BHsRdfz2/image.jpg',
+    avatar: 'https://imgh.in/host/zkgxfy',
     bio: 'Consultant Orthopedic Surgeon specializing in bone, joint, trauma, and spine diagnostics.',
     education: 'MBBS, MS',
     experience: '8+ years',
