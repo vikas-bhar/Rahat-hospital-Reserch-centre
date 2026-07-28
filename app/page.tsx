@@ -584,8 +584,8 @@ export default function HospitalLandingPage() {
                 if (localMap.has(key)) {
                   const localDoc = localMap.get(key);
                   return {
-                    ...localDoc,
                     ...s,
+                    ...localDoc,
                     avatar: (localDoc.avatar && !localDoc.avatar.includes('i.ibb.co')) ? localDoc.avatar : s.avatar
                   };
                 }
@@ -1034,16 +1034,16 @@ export default function HospitalLandingPage() {
             {/* STATS LISTED */}
             <div className="grid grid-cols-3 gap-4 pt-8 border-t border-slate-200 w-full text-left max-w-md">
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">4+</h4>
-                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">4+ YEARS OF TRUST</p>
+                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">2+</h4>
+                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">2+ YEARS OF TRUST</p>
               </div>
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">30+</h4>
-                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">30+ SPECIALTIES</p>
+                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">35+</h4>
+                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">35+ SPECIALTIES</p>
               </div>
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">15+</h4>
-                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">15+ EXPERT DOCTORS</p>
+                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">17+</h4>
+                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">17+ EXPERT DOCTORS</p>
               </div>
             </div>
           </div>

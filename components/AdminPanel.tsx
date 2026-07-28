@@ -506,21 +506,20 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         } else {
           try {
             await updateDoc(doc(db, 'doctors', editingDoctorId), docData);
-            setSuccessMessage('Doctor info and image updated successfully!');
           } catch (fireErr) {
             console.warn("Firestore update failed, updating local copy", fireErr);
-            const local = getLocalDoctors();
-            const updated = local.map((d: any) => 
-              (d.id === editingDoctorId || d.name?.trim().toLowerCase() === doctorName.trim().toLowerCase()) 
-                ? { ...d, ...docData, id: d.id || editingDoctorId } 
-                : d
-            );
-            try {
-              localStorage.setItem('raahat_local_doctors', JSON.stringify(updated));
-            } catch (e) {}
-            window.dispatchEvent(new Event('raahat_doctors_updated'));
-            setSuccessMessage('Doctor info updated successfully!');
           }
+          const local = getLocalDoctors();
+          const updated = local.map((d: any) => 
+            (d.id === editingDoctorId || d.name?.trim().toLowerCase() === doctorName.trim().toLowerCase()) 
+              ? { ...d, ...docData, id: d.id || editingDoctorId } 
+              : d
+          );
+          try {
+            localStorage.setItem('raahat_local_doctors', JSON.stringify(updated));
+          } catch (e) {}
+          window.dispatchEvent(new Event('raahat_doctors_updated'));
+          setSuccessMessage('Doctor info and OPD timings updated successfully!');
         }
       } else {
         try {
