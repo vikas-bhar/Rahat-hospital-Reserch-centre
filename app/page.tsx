@@ -590,10 +590,13 @@ export default function HospitalLandingPage() {
                 const key = s.name.trim().toLowerCase();
                 if (localMap.has(key)) {
                   const localDoc = localMap.get(key);
+                  const isLocalAvatarBroken = !localDoc.avatar || localDoc.avatar.startsWith('IMG_') || (!localDoc.avatar.startsWith('http://') && !localDoc.avatar.startsWith('https://'));
+                  const isLocalAvatarOldDefault = localDoc.avatar && localDoc.avatar.includes('i.ibb.co') && s.avatar && !s.avatar.includes('i.ibb.co');
+                  const useStaticAvatar = isLocalAvatarBroken || isLocalAvatarOldDefault;
                   return {
                     ...s,
                     ...localDoc,
-                    avatar: (localDoc.avatar && !localDoc.avatar.includes('i.ibb.co')) ? localDoc.avatar : s.avatar
+                    avatar: useStaticAvatar ? s.avatar : localDoc.avatar
                   };
                 }
                 return s;
@@ -633,10 +636,25 @@ export default function HospitalLandingPage() {
       if (snapshot.empty) {
         setDynamicDoctors(local);
       } else {
-        const fetchedDocs = snapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
+        const fetchedDocs = snapshot.docs.map(doc => {
+          const d = doc.data();
+          const staticDoc = doctors.find(s => s.name?.trim().toLowerCase() === d.name?.trim().toLowerCase());
+          if (staticDoc) {
+            const isLocalAvatarBroken = !d.avatar || d.avatar.startsWith('IMG_') || (!d.avatar.startsWith('http://') && !d.avatar.startsWith('https://'));
+            const isLocalAvatarOldDefault = d.avatar && d.avatar.includes('i.ibb.co') && staticDoc.avatar && !staticDoc.avatar.includes('i.ibb.co');
+            const useStaticAvatar = isLocalAvatarBroken || isLocalAvatarOldDefault;
+            return {
+              id: doc.id,
+              ...staticDoc,
+              ...d,
+              avatar: useStaticAvatar ? staticDoc.avatar : d.avatar
+            };
+          }
+          return {
+            id: doc.id,
+            ...d
+          };
+        });
         const fetchedNames = new Set(fetchedDocs.map((d: any) => d.name?.trim().toLowerCase()));
         const merged = [
           ...fetchedDocs,
