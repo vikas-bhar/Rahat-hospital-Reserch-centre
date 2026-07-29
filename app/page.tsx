@@ -92,14 +92,14 @@ const specialties = [
   },
   { 
     icon: Activity, 
-    title: '🦴 Orthopedics', 
+    title: '🦴 Orthopaedics', 
     desc: 'Comprehensive bone, joint, spine diagnostics and complex trauma care.',
     color: 'bg-amber-50 text-amber-700 border-amber-200',
     accent: 'bg-amber-600'
   },
   { 
     icon: Scissors, 
-    title: '✂️ General & Endo-Laparoscopic Surgery', 
+    title: '✂️ General & Endo-Lap Surgery', 
     desc: 'Minimally invasive keyhole procedures and endo-laparoscopic surgeries.',
     color: 'bg-red-50 text-red-700 border-red-200',
     accent: 'bg-red-600'
@@ -113,7 +113,7 @@ const specialties = [
   },
   { 
     icon: HeartHandshake, 
-    title: '🤰 Gynocology & Obstretics', 
+    title: '🤰 Gynaecology & Obstetrics', 
     desc: 'Full-spectrum women\'s wellness, advanced maternity, and obstetric care.',
     color: 'bg-purple-50 text-purple-700 border-purple-200',
     accent: 'bg-purple-600'
@@ -127,7 +127,7 @@ const specialties = [
   },
   { 
     icon: Scissors, 
-    title: '🔪 General Surgery', 
+    title: '✂️ General Surgery', 
     desc: 'Surgical interventions for major systemic diseases and trauma.',
     color: 'bg-orange-50 text-orange-700 border-orange-200',
     accent: 'bg-orange-600'
@@ -141,14 +141,14 @@ const specialties = [
   },
   { 
     icon: Brain, 
-    title: '🧠💬 Neuropsychiatry', 
+    title: '🧠 Neuropsychiatry', 
     desc: 'Dual care for interrelated neurological conditions and mental health.',
     color: 'bg-violet-50 text-violet-700 border-violet-200',
     accent: 'bg-violet-600'
   },
   { 
     icon: Eye, 
-    title: '👁️ Ophthamology', 
+    title: '👁️ Ophthalmology', 
     desc: 'Comprehensive vision correction, cataract surgeries, and retina care.',
     color: 'bg-teal-50 text-teal-700 border-teal-200',
     accent: 'bg-teal-600'
@@ -715,10 +715,19 @@ export default function HospitalLandingPage() {
   const normalizeSpecialty = (str: string) => {
     if (!str) return '';
     // Remove non-alphanumeric characters (including emojis), then trim and lowercase
-    return str.replace(/[^\w\s]/g, '')
-              .replace(/\s+/g, ' ')
-              .trim()
-              .toLowerCase();
+    let norm = str.replace(/[^\w\s]/g, '')
+                  .replace(/\s+/g, ' ')
+                  .trim()
+                  .toLowerCase();
+
+    // Standardize common variant spellings
+    if (norm.includes('orthoped') || norm.includes('orthopaed')) return 'orthopaedics';
+    if (norm.includes('gyn') || norm.includes('obstet') || norm.includes('obstret')) return 'gynaecology obstetrics';
+    if (norm.includes('ophth')) return 'ophthalmology';
+    if (norm.includes('endo') || (norm.includes('lap') && norm.includes('general'))) return 'general endo lap surgery';
+    if (norm.includes('neuropsychiatry')) return 'neuropsychiatry';
+
+    return norm;
   };
 
   // Handle appointment form change
