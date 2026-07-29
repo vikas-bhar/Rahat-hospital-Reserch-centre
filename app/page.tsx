@@ -166,6 +166,13 @@ const specialties = [
     desc: 'Advanced diagnostic screening, laboratory analyses, and comprehensive histopathology services.',
     color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     accent: 'bg-emerald-600'
+  },
+  { 
+    icon: Sparkles, 
+    title: '🩺 Dermatology', 
+    desc: 'Consultant skin care, treatment for skin disorders, allergies, hair, and clinical cosmetology.',
+    color: 'bg-pink-50 text-pink-700 border-pink-200',
+    accent: 'bg-pink-600'
   }
 ];
 
@@ -1954,6 +1961,7 @@ export default function HospitalLandingPage() {
               <li><a href="#specialties" className="hover:text-white transition">General & Endo-Laparoscopic Surgery</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Pediatrics & Neonatology</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Gynecology & Obstetrics</a></li>
+              <li><a href="#specialties" className="hover:text-white transition">Dermatology</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Urology</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Ophthalmology</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Pathology</a></li>

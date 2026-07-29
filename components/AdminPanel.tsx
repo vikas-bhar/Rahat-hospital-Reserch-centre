@@ -1706,6 +1706,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                       <option value="👁️ Ophthamology">👁️ Ophthamology</option>
                       <option value="👂 ENT">👂 ENT</option>
                       <option value="🔬 Pathology">🔬 Pathology</option>
+                      <option value="🩺 Dermatology">🩺 Dermatology</option>
                     </select>
                   </div>
                 </div>
