@@ -1022,10 +1022,10 @@ export default function HospitalLandingPage() {
         {/* Hospital building background wallpaper */}
         <div className="absolute inset-0 -z-10 pointer-events-none bg-transparent">
           <Image 
-            src="https://i.ibb.co/svbS7PbX/Gemini-Generated-Image-7dobl17dobl17dob.png" 
+            src="https://imgh.in/host/skc5jr" 
             alt="Raahat Hospital and Research Centre Building" 
             fill 
-            className="object-cover object-center blur-none" 
+            className="object-cover object-center blur-none opacity-100" 
             priority
             unoptimized
             quality={100}
@@ -1040,13 +1040,6 @@ export default function HospitalLandingPage() {
               <Heart className="w-4 h-4 fill-blue-600 text-blue-600 animate-pulse" />
               <span>Multi-Specialty Hospital · Care 4 Cure</span>
             </div>
-
-            {isTodayPast10AM() && (
-              <div className="flex items-center gap-2 bg-amber-50 border border-amber-300 px-4 py-2 rounded-2xl text-amber-900 text-xs md:text-sm font-bold shadow-sm">
-                <Clock className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>⚠️ Same-Day OPD Bookings Closed for Today — Online bookings open for tomorrow onwards</span>
-              </div>
-            )}
 
             <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-none tracking-tight font-outfit">
               Compassion.<br />
@@ -1665,7 +1658,7 @@ export default function HospitalLandingPage() {
                 >
                   {[
                     ...galleryImages,
-                    { title: 'Raahat Hospital Building', desc: 'The modern multi-story glass facade, yellow architectural pillars, and main entrance of Raahat Hospital and Research Centre.', url: 'https://i.ibb.co/svbS7PbX/Gemini-Generated-Image-7dobl17dobl17dob.png' },
+                    { title: 'Raahat Hospital Building', desc: 'The modern multi-story glass facade, yellow architectural pillars, and main entrance of Raahat Hospital and Research Centre.', url: 'https://imgh.in/host/skc5jr' },
                     { title: 'Digital X-Ray Unit', desc: 'Modern high-frequency digital radiography for rapid and accurate diagnosis.', url: 'https://i.ibb.co/LDNZRs20/Whats-App-Image-2026-07-15-at-21-54-00.jpg' },
                     { title: 'Color Doppler Ultrasound', desc: 'Advanced non-invasive diagnostic scanning with real-time multi-dimensional imaging.', url: 'https://i.ibb.co/yF8MJHtW/Whats-App-Image-2026-07-15-at-21-54-18.jpg' },
                     { title: 'Advanced CT Scan Facility', desc: 'State-of-the-art computed tomography imaging offering comprehensive diagnostic details.', url: 'https://i.ibb.co/dwHHgRGT/Whats-App-Image-2026-07-15-at-21-54-31.jpg' },
