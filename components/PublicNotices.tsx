@@ -27,6 +27,13 @@ const DEFAULT_NOTICES = [
     content: "🌟 Free Multi-Specialty Health Checkup Camp scheduled for this coming Sunday (9:00 AM to 2:00 PM). Complete examinations, sugar tests, and consultations. Register at front desk.",
     priority: "Important",
     createdAt: new Date(Date.now() - 120000).toISOString()
+  },
+  {
+    id: 'default-4',
+    title: "Same-Day OPD Booking Hours",
+    content: "⚠️ Same-Day OPD Bookings Closed for Today: Same-day online OPD bookings close at 10:00 AM. Online bookings are open for tomorrow onwards.",
+    priority: "Important",
+    createdAt: new Date(Date.now() - 180000).toISOString()
   }
 ];
 

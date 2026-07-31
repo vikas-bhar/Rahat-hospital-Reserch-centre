@@ -748,6 +748,16 @@ export default function HospitalLandingPage() {
     return norm;
   };
 
+  useEffect(() => {
+    if (isAppointmentModalOpen) {
+      const minDate = getMinBookingDate();
+      setFormData(prev => ({
+        ...prev,
+        date: prev.date && prev.date >= minDate ? prev.date : minDate
+      }));
+    }
+  }, [isAppointmentModalOpen]);
+
   // Handle appointment form change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -825,13 +835,13 @@ export default function HospitalLandingPage() {
     const todayStr = `${year}-${month}-${day}`;
 
     if (formData.date === todayStr && now.getHours() >= 10) {
-      alert("🚫 Same-Day Bookings Closed: Online OPD appointments for today close at 10:00 AM. Please select tomorrow or a future date for your appointment.");
+      alert("⚠️ Same-Day OPD Bookings Closed for Today\n\nSame-day online OPD bookings close at 10:00 AM. Online bookings are now open for tomorrow onwards.");
       setSubmitting(false);
       return;
     }
 
     if (formData.date < minBookingDate) {
-      alert(`🚫 Invalid Booking Date: Bookings for today close at 10:00 AM. Please select ${minBookingDate} or a later date.`);
+      alert(`⚠️ Same-Day OPD Bookings Closed for Today\n\nSame-day online OPD bookings close at 10:00 AM. Online bookings are now open for tomorrow onwards. Please select ${minBookingDate} or a later date.`);
       setSubmitting(false);
       return;
     }
@@ -1030,6 +1040,13 @@ export default function HospitalLandingPage() {
               <Heart className="w-4 h-4 fill-blue-600 text-blue-600 animate-pulse" />
               <span>Multi-Specialty Hospital · Care 4 Cure</span>
             </div>
+
+            {isTodayPast10AM() && (
+              <div className="flex items-center gap-2 bg-amber-50 border border-amber-300 px-4 py-2 rounded-2xl text-amber-900 text-xs md:text-sm font-bold shadow-sm">
+                <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>⚠️ Same-Day OPD Bookings Closed for Today — Online bookings open for tomorrow onwards</span>
+              </div>
+            )}
 
             <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-none tracking-tight font-outfit">
               Compassion.<br />
