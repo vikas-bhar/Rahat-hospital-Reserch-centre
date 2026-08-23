@@ -701,6 +701,7 @@ export default function HospitalLandingPage() {
   // Form States
   const [formData, setFormData] = useState({
     name: '',
+    address: '',
     age: '',
     gender: '',
     phone: '',
@@ -858,6 +859,7 @@ export default function HospitalLandingPage() {
 
     const appointmentData = {
       name: formData.name.trim(),
+      address: formData.address ? formData.address.trim() : '',
       age: formData.age ? formData.age.trim() : '',
       gender: formData.gender || '',
       phone: formData.phone.trim(),
@@ -898,6 +900,7 @@ export default function HospitalLandingPage() {
   const handleResetForm = () => {
     setFormData({
       name: '',
+      address: '',
       age: '',
       gender: '',
       phone: '',
@@ -930,11 +933,14 @@ export default function HospitalLandingPage() {
           </a>
 
           {/* Desktop Links */}
-          <nav className="hidden lg:flex items-center gap-8 font-semibold text-sm">
+          <nav className="hidden lg:flex items-center gap-7 font-semibold text-sm">
             <a href="#home" className="text-slate-600 hover:text-blue-600 transition">Home</a>
             <a href="#about" className="text-slate-600 hover:text-blue-600 transition">About Us</a>
             <a href="#specialties" className="text-slate-600 hover:text-blue-600 transition">Departments</a>
             <a href="#doctors" className="text-slate-600 hover:text-blue-600 transition">Doctors</a>
+            <a href="#hospital-address" className="text-slate-600 hover:text-blue-600 transition flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-blue-600" /> Address
+            </a>
             <a href="#team-gallery" className="text-slate-600 hover:text-blue-600 transition">Team Gallery</a>
             <a href="#services" className="text-slate-600 hover:text-blue-600 transition">Services</a>
             <a href="#contact" className="text-slate-600 hover:text-blue-600 transition">Contact</a>
@@ -980,6 +986,9 @@ export default function HospitalLandingPage() {
               <a href="#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">About Us</a>
               <a href="#specialties" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Departments</a>
               <a href="#doctors" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Doctors</a>
+              <a href="#hospital-address" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition flex items-center gap-1.5 text-blue-700">
+                <MapPin className="w-4 h-4 text-blue-600" /> Hospital Address &amp; Location
+              </a>
               <a href="#team-gallery" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Team Gallery</a>
               <a href="#services" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Services</a>
               <a href="#contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Contact</a>
@@ -1287,13 +1296,74 @@ export default function HospitalLandingPage() {
             </AnimatePresence>
           </motion.div>
 
-          <div className="text-center mt-12">
+          <div className="text-center mt-12 flex flex-wrap items-center justify-center gap-4">
             <button 
               onClick={() => setIsAppointmentModalOpen(true)}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-bold px-8 py-3.5 rounded-full transition inline-flex items-center gap-2 text-sm"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3.5 rounded-full transition inline-flex items-center gap-2 text-sm shadow-md shadow-blue-500/20"
             >
-              <Users className="w-4 h-4 text-blue-600" /> Consult With Any Specialist Now
+              <Calendar className="w-4 h-4" /> Book Appointment / Consultation
             </button>
+            <a 
+              href="#hospital-address"
+              className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/80 font-bold px-6 py-3.5 rounded-full transition inline-flex items-center gap-2 text-sm shadow-2xs"
+            >
+              <MapPin className="w-4 h-4 text-blue-600" /> Hospital Address & Location
+            </a>
+          </div>
+
+          {/* DEDICATED APPOINTMENT ADDRESS & LOCATION CARD */}
+          <div id="hospital-address" className="mt-14 max-w-4xl mx-auto scroll-mt-24">
+            <div className="bg-gradient-to-br from-white to-blue-50/40 rounded-3xl border border-blue-100/80 p-6 md:p-8 shadow-lg shadow-blue-500/5">
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-150">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/20">
+                    <MapPin className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="inline-block bg-blue-100 text-blue-800 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full mb-1">
+                      Hospital Location &amp; Physical Address
+                    </div>
+                    <h3 className="text-xl md:text-2xl font-black text-slate-900 font-outfit">
+                      Raahat Hospital, Nagaon
+                    </h3>
+                    <p className="text-sm font-semibold text-slate-600 mt-0.5">
+                      9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam 782002
+                    </p>
+                  </div>
+                </div>
+
+                <a 
+                  href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition inline-flex items-center gap-2 shadow-sm shrink-0"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> Open in Google Maps
+                </a>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 text-left">
+                <div className="bg-white/80 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/60">
+                  <p className="text-[10px] font-extrabold text-blue-600 uppercase tracking-wider mb-1">OPD Consultation</p>
+                  <p className="text-xs font-bold text-slate-900">6:00 PM — 10:00 AM</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Prior token &amp; walk-in slots</p>
+                </div>
+                <div className="bg-white/80 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/60">
+                  <p className="text-[10px] font-extrabold text-rose-600 uppercase tracking-wider mb-1">24×7 Emergency</p>
+                  <a href="tel:+917002430726" className="text-xs font-bold text-rose-600 hover:underline block">
+                    +91 70024 30726
+                  </a>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Trauma, ICU &amp; Ambulance</p>
+                </div>
+                <div className="bg-white/80 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/60">
+                  <p className="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider mb-1">Reception &amp; Inquiries</p>
+                  <a href="tel:+918638338913" className="text-xs font-bold text-emerald-700 hover:underline block">
+                    +91 86383 38913
+                  </a>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Appointment verification</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1973,7 +2043,7 @@ export default function HospitalLandingPage() {
 
       {/* CONTACT INFO / LOCATION MAP STRIP */}
       <section id="contact" className="px-6 py-12 bg-white border-b">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
               <MapPin className="w-6 h-6" />
@@ -1993,13 +2063,28 @@ export default function HospitalLandingPage() {
           </div>
 
           <div className="flex items-start gap-4">
+            <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center flex-shrink-0">
+              <PhoneCall className="w-6 h-6" />
+            </div>
+            <div>
+              <h5 className="font-extrabold text-slate-900">24×7 Emergency</h5>
+              <a href="tel:+917002430726" className="text-sm font-bold text-rose-600 hover:underline block mt-1">
+                +91 70024 30726
+              </a>
+              <p className="text-xs text-slate-500 mt-0.5">Trauma, ICU &amp; Ambulance 24/7</p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-4">
             <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center flex-shrink-0">
               <Phone className="w-6 h-6" />
             </div>
             <div>
-              <h5 className="font-extrabold text-slate-900">Patient Helpline</h5>
-              <p className="text-sm text-slate-600 mt-1">Direct Helpline: +91 86383 38913</p>
-              <p className="text-xs text-slate-500 mt-0.5">Emergency Trauma support available 24/7</p>
+              <h5 className="font-extrabold text-slate-900">Reception &amp; OPD</h5>
+              <a href="tel:+918638338913" className="text-sm font-bold text-emerald-700 hover:underline block mt-1">
+                +91 86383 38913
+              </a>
+              <p className="text-xs text-slate-500 mt-0.5">Appointments &amp; Inquiries</p>
             </div>
           </div>
 
@@ -2009,8 +2094,8 @@ export default function HospitalLandingPage() {
             </div>
             <div>
               <h5 className="font-extrabold text-slate-900">Operating Hours</h5>
-              <p className="text-sm text-slate-600 mt-1">Outpatient (OPD): 6:00 PM — 10:00 AM</p>
-              <p className="text-xs text-slate-500 mt-0.5">In-patient & Emergency Care: 24 Hours Active</p>
+              <p className="text-sm text-slate-600 mt-1">OPD: 6:00 PM — 10:00 AM</p>
+              <p className="text-xs text-slate-500 mt-0.5">In-patient &amp; Emergency: 24 Hours</p>
             </div>
           </div>
         </div>
@@ -2048,6 +2133,7 @@ export default function HospitalLandingPage() {
               <li><a href="#about" className="hover:text-white transition">About Us</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Departments</a></li>
               <li><a href="#doctors" className="hover:text-white transition">Doctors</a></li>
+              <li><a href="#hospital-address" className="hover:text-white transition">Address &amp; Location</a></li>
               <li><a href="#team-gallery" className="hover:text-white transition">Team Gallery</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Services</a></li>
               <li><button onClick={() => setIsAppointmentModalOpen(true)} className="hover:text-white text-left transition">Book Appointment</button></li>
@@ -2076,7 +2162,14 @@ export default function HospitalLandingPage() {
             <h5 className="font-bold text-white mb-4 uppercase tracking-wider text-xs">Contact</h5>
             <div className="space-y-3 text-sm">
               <p className="text-slate-300 font-semibold">Raahat Hospital, Nagaon, Assam</p>
-              <p className="text-slate-300 font-semibold">+91 86383 38913</p>
+              <div>
+                <p className="text-xs text-rose-400 font-bold uppercase tracking-wider">24×7 Emergency:</p>
+                <a href="tel:+917002430726" className="text-slate-200 font-semibold hover:text-white transition">+91 70024 30726</a>
+              </div>
+              <div>
+                <p className="text-xs text-emerald-400 font-bold uppercase tracking-wider">Reception / Help Desk:</p>
+                <a href="tel:+918638338913" className="text-slate-200 font-semibold hover:text-white transition">+91 86383 38913</a>
+              </div>
               <p className="text-slate-300 font-semibold">raahathosp2022@gmail.com</p>
               <p className="text-slate-400 text-xs">24 x 7 Emergency • OPD: 6:00 PM – 10:00 AM</p>
             </div>
@@ -2136,14 +2229,26 @@ export default function HospitalLandingPage() {
 
                 {!formSubmitted ? (
                   <div>
-                    <div className="mb-6 flex items-center gap-3">
-                      <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center">
-                        <Calendar className="w-5 h-5" />
+                    <div className="mb-6 flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center shrink-0">
+                          <Calendar className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h3 className="text-xl font-extrabold text-slate-900 font-outfit">Book Appointment</h3>
+                          <p className="text-xs text-blue-600 font-semibold">Hospital OPD Hours: 6:00 PM — 10:00 AM</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-xl font-extrabold text-slate-900 font-outfit">Book Appointment</h3>
-                        <p className="text-xs text-blue-600 font-semibold">Hospital OPD Hours: 6:00 PM — 10:00 AM | 7 active hours of doctors</p>
-                      </div>
+                      <a 
+                        href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002" 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200/80 text-xs font-bold transition shrink-0"
+                        title="View Hospital Address and Directions on Google Maps"
+                      >
+                        <MapPin className="w-3.5 h-3.5 text-blue-600" />
+                        <span>Address</span>
+                      </a>
                     </div>
 
                     <form onSubmit={handleFormSubmit} className="space-y-4">
@@ -2186,6 +2291,26 @@ export default function HospitalLandingPage() {
                           value={formData.name}
                           onChange={handleInputChange}
                           placeholder="e.g. Rahul Sharma" 
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                        />
+                      </div>
+
+                      {/* PATIENT ADDRESS ENTERING SECTION */}
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                          <span className="flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-blue-600" />
+                            Patient Address / Location
+                          </span>
+                          <span className="text-[10px] text-slate-400 font-medium lowercase">(City, Town, Village or Area)</span>
+                        </label>
+                        <input 
+                          type="text" 
+                          name="address"
+                          required
+                          value={formData.address}
+                          onChange={handleInputChange}
+                          placeholder="e.g. Haibargaon, Nagaon, Assam" 
                           className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                         />
                       </div>
@@ -2366,6 +2491,24 @@ export default function HospitalLandingPage() {
                           </>
                         )}
                       </button>
+
+                      {/* Hospital Address Quick Bar in Appointment Section */}
+                      <div className="pt-2">
+                        <a 
+                          href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full py-2.5 px-3.5 bg-slate-50 hover:bg-blue-50 border border-slate-200/80 hover:border-blue-200 rounded-xl text-xs font-semibold text-slate-700 hover:text-blue-700 transition flex items-center justify-between group"
+                        >
+                          <span className="flex items-center gap-2 truncate">
+                            <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                            <span className="truncate">Raahat Hospital: Dhing Rd, Nagaon, Assam</span>
+                          </span>
+                          <span className="text-[11px] font-bold text-blue-600 group-hover:underline flex items-center shrink-0 ml-1">
+                            Address & Directions <ChevronRight className="w-3 h-3 ml-0.5" />
+                          </span>
+                        </a>
+                      </div>
                     </form>
                   </div>
                 ) : (
@@ -2382,24 +2525,55 @@ export default function HospitalLandingPage() {
                       <p className="text-slate-500">A verification SMS has been sent to <span className="font-bold text-slate-900">{formData.phone}</span>. Please review details:</p>
                       <div className="pt-2 space-y-1 border-t border-slate-200/60 text-xs">
                         <p><span className="text-slate-400 font-bold uppercase">PATIENT:</span> {formData.name} {formData.age ? `(${formData.age} Yrs, ${formData.gender})` : ''}</p>
+                        {formData.address && (
+                          <p><span className="text-slate-400 font-bold uppercase">PATIENT LOCATION:</span> {formData.address}</p>
+                        )}
                         <p><span className="text-slate-400 font-bold uppercase">SPECIALTY:</span> {formData.specialty}</p>
                         <p><span className="text-slate-400 font-bold uppercase">SERVICE:</span> {formData.service}</p>
                         <p><span className="text-slate-400 font-bold uppercase">DOCTOR:</span> {formData.doctor || 'Any Specialist'}</p>
                         <p><span className="text-slate-400 font-bold uppercase">DATE & SLOT:</span> {formData.date} ({formData.timeSlot})</p>
                       </div>
+
+                      {/* Hospital Address Info on appointment confirmation */}
+                      <div className="pt-3 border-t border-slate-200/60">
+                        <p className="text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" /> Hospital Address:
+                        </p>
+                        <p className="text-xs text-slate-600">
+                          9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam 782002
+                        </p>
+                        <a 
+                          href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002" 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline"
+                        >
+                          Open Google Maps Directions <ChevronRight className="w-3 h-3" />
+                        </a>
+                      </div>
                     </div>
                     <p className="text-xs text-slate-400 pt-2 leading-relaxed">
                       Our OPD administration desk will confirm the finalized token number within 15 minutes. No diagnostic fee is required beforehand.
                     </p>
-                    <button 
-                      onClick={() => {
-                        setIsAppointmentModalOpen(false);
-                        handleResetForm();
-                      }}
-                      className="bg-blue-600 text-white font-bold text-xs px-6 py-2.5 rounded-full hover:bg-blue-700 transition inline-block shadow-md"
-                    >
-                      Done, Close Panel
-                    </button>
+                    <div className="flex items-center justify-center gap-3 pt-1">
+                      <a
+                        href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-full transition inline-flex items-center gap-1.5 border border-slate-200"
+                      >
+                        <MapPin className="w-3.5 h-3.5 text-blue-600" /> View Address
+                      </a>
+                      <button 
+                        onClick={() => {
+                          setIsAppointmentModalOpen(false);
+                          handleResetForm();
+                        }}
+                        className="bg-blue-600 text-white font-bold text-xs px-6 py-2.5 rounded-full hover:bg-blue-700 transition inline-block shadow-md"
+                      >
+                        Done, Close Panel
+                      </button>
+                    </div>
                   </motion.div>
                 )}
 
@@ -2455,14 +2629,20 @@ export default function HospitalLandingPage() {
 
                   <div className="p-4 bg-rose-50 border border-rose-100 rounded-2xl space-y-3">
                     <p className="text-xs text-rose-700 font-semibold leading-relaxed">
-                      If you are facing a severe health event, cardiac pain, breathing crisis, or an accident trauma, please contact our on-duty supervisors instantly:
+                      If you are facing a severe health event, cardiac pain, breathing crisis, or an accident trauma, please contact our on-duty emergency team instantly:
                     </p>
                     <div className="space-y-2">
                       <a 
-                        href="tel:+918638338913" 
+                        href="tel:+917002430726" 
                         className="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-center py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow"
                       >
-                        <Phone className="w-4 h-4 fill-current text-white" /> Dial Helpline: +91 86383 38913
+                        <PhoneCall className="w-4 h-4 text-white" /> Emergency Helpline: +91 70024 30726
+                      </a>
+                      <a 
+                        href="tel:+918638338913" 
+                        className="w-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-center py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs transition"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-emerald-600" /> Reception / Help Desk: +91 86383 38913
                       </a>
                     </div>
                   </div>

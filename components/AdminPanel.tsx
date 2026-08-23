@@ -43,7 +43,7 @@ import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebas
 import { 
   Lock, Mail, LogOut, PlusCircle, Image as ImageIcon, FileText, CheckCircle2, 
   AlertCircle, Loader2, Upload, X, FileImage, Link, Trash2, Calendar, Check, 
-  XCircle, Clock, User, Phone, CheckCircle, Briefcase, ChevronRight, Stethoscope
+  XCircle, Clock, User, Phone, CheckCircle, Briefcase, ChevronRight, Stethoscope, MapPin
 } from 'lucide-react';
 
 interface AdminPanelProps {
@@ -1146,6 +1146,12 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                               <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                               <span>Phone: <span className="font-bold text-slate-800">{appt.phone}</span></span>
                             </p>
+                            {appt.address && (
+                              <p className="flex items-center gap-1.5 font-medium">
+                                <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                                <span className="truncate">Location: <span className="font-bold text-slate-800">{appt.address}</span></span>
+                              </p>
+                            )}
                             {appt.email && (
                               <p className="flex items-center gap-1.5 font-medium">
                                 <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
