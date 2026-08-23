@@ -31,11 +31,11 @@ export const staticDoctors: Doctor[] = [
   { 
     name: 'Dr. Nazrul Islam', 
     specialty: '🤰 Gynaecology & Obstetrics', 
-    details: 'DGO | Consultant Gynaecologist & Obstetrician',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
-    bio: 'Consultant Gynaecologist & Obstetrician focused on advanced maternity and female reproductive health care.',
+    details: 'Chairman, Raahat Hospital | Senior Consultant – Gynaecology & Obstetrics',
+    avatar: 'https://imgh.in/host/gy51zz',
+    bio: 'Distinguished healthcare leader and Chairman of Raahat Hospital with over 25 years of clinical excellence in Gynaecology, high-risk obstetrics, and comprehensive women’s health.',
     education: 'MBBS, DGO',
-    experience: '12+ years',
+    experience: '25+ years',
     reviews: '99% Patient Approval',
     timings: 'OPD: 11:30 AM (Daily)',
     maxSlots: 20

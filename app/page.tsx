@@ -1466,6 +1466,72 @@ export default function HospitalLandingPage() {
 
           </div>
 
+          {/* DR. NAZRUL ISLAM (CHAIRMAN) SECTION */}
+          <div className="pt-16 border-t border-slate-200">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              {/* Left Column: Image */}
+              <div className="lg:col-span-5 order-2 lg:order-1">
+                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/5] w-full group">
+                  <Image 
+                    src="https://imgh.in/host/gy51zz" 
+                    alt="Dr. Nazrul Islam - Chairman, Raahat Hospital"
+                    fill
+                    unoptimized
+                    quality={100}
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-slate-200/80 shadow-sm">
+                    <p className="text-xs font-bold text-slate-900">Dr. Nazrul Islam</p>
+                    <p className="text-[11px] text-blue-700 font-semibold">Chairman & Senior Consultant</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Bio */}
+              <div className="lg:col-span-7 space-y-6 text-left order-1 lg:order-2">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="inline-block bg-blue-50 text-blue-800 border border-blue-200/60 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                    CHAIRMAN, RAAHAT HOSPITAL
+                  </div>
+                  <div className="inline-block bg-amber-50 text-amber-800 border border-amber-200/60 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                    25+ Years of Clinical Excellence
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit tracking-tight leading-tight">
+                    Dr. Nazrul Islam
+                  </h3>
+                  <p className="text-sm md:text-base font-bold text-blue-700 mt-1 font-sans">
+                    Senior Consultant – Gynaecology & Obstetrics
+                  </p>
+                </div>
+
+                <div className="space-y-4 text-sm md:text-base text-slate-600 leading-relaxed font-sans">
+                  <p>
+                    With over 25 years of experience in Gynaecology and Obstetrics, Dr. Nazrul Islam is a distinguished healthcare leader and the Chairman of Raahat Hospital. Throughout his career, he has been dedicated to providing exceptional care for women, combining extensive clinical expertise with compassion and integrity.
+                  </p>
+                  <p>
+                    Dr. Nazrul Islam specializes in comprehensive women&apos;s healthcare, including pregnancy care, high-risk obstetrics, gynecological disorders, infertility evaluation, preventive health, and advanced women&apos;s wellness services. His patient-centered approach, accurate diagnosis, and commitment to clinical excellence have earned him the trust and respect of thousands of patients.
+                  </p>
+                  <p>
+                    As the Chairman of Raahat Hospital, he is committed to building a center of excellence that delivers high-quality, ethical, and affordable healthcare. Under his leadership, the hospital continues to embrace modern medical technology, skilled professionals, and international standards of patient care to ensure the best possible outcomes.
+                  </p>
+                  <p>
+                    Recognized for his professionalism, leadership, and dedication, Dr. Nazrul Islam remains committed to advancing women&apos;s health and inspiring excellence in healthcare.
+                  </p>
+                </div>
+
+                {/* Quote highlight */}
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50/90 to-indigo-50/70 border border-blue-100 text-blue-950 font-semibold text-sm italic flex items-center gap-3">
+                  <span className="text-blue-500 text-2xl font-serif leading-none">&ldquo;</span>
+                  <span>25+ Years of Trusted Care, Compassion, and Commitment to Women&apos;s Health.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* DR. REAZ UDDIN AHMED SECTION */}
           <div className="pt-16 border-t border-slate-200">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
