@@ -594,9 +594,9 @@ export default function HospitalLandingPage() {
                   const isLocalAvatarOldDefault = localDoc.avatar && localDoc.avatar.includes('i.ibb.co') && s.avatar && !s.avatar.includes('i.ibb.co');
                   const useStaticAvatar = isLocalAvatarBroken || isLocalAvatarOldDefault;
                   return {
-                    ...s,
                     ...localDoc,
-                    avatar: useStaticAvatar ? s.avatar : localDoc.avatar
+                    ...s,
+                    avatar: useStaticAvatar ? s.avatar : (localDoc.avatar || s.avatar)
                   };
                 }
                 return s;
@@ -1220,6 +1220,10 @@ export default function HospitalLandingPage() {
                   if (selectedDepartment === 'All') return true;
                   const normalizedSelected = normalizeSpecialty(selectedDepartment);
                   const normalizedDoc = normalizeSpecialty(doc.specialty);
+                  
+                  if (normalizedSelected === 'urology' && doc.name?.toLowerCase().includes('noushim akram huda')) {
+                    return true;
+                  }
                   
                   // Use strict equality for reliable mapping, especially for Neurology vs Urology
                   return normalizedDoc === normalizedSelected;
@@ -2416,7 +2420,13 @@ export default function HospitalLandingPage() {
                         >
                           <option value="">-- Select Consultant --</option>
                           {displayDoctors
-                            .filter(d => normalizeSpecialty(d.specialty) === normalizeSpecialty(formData.specialty) || formData.specialty === '')
+                            .filter(d => {
+                              if (!formData.specialty) return true;
+                              const normForm = normalizeSpecialty(formData.specialty);
+                              const normDoc = normalizeSpecialty(d.specialty);
+                              if (normForm === 'urology' && d.name?.toLowerCase().includes('noushim akram huda')) return true;
+                              return normDoc === normForm;
+                            })
                             .map((doc, idx) => (
                               <option key={idx} value={doc.name}>{doc.name} ({doc.details.split('|')[1]?.trim() || doc.specialty})</option>
                             ))

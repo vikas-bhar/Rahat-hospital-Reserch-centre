@@ -105,14 +105,14 @@ export const staticDoctors: Doctor[] = [
     maxSlots: 20
   },
 
-  // Department of Urology
+  // Department of Neurology
   { 
     name: 'Dr. Noushim Akram Huda', 
-    specialty: '💧 Urology', 
-    details: 'MCH | Consultant Urology Specialist',
+    specialty: '🧠 Neurology', 
+    details: '(MBBS, MS, MCH) | Consultant Urology Specialist',
     avatar: 'https://imgh.in/host/uc9l8p',
-    bio: 'Consultant Urology Specialist specializing in kidney, bladder, prostate, and urinary tract disorders.',
-    education: 'MBBS, MS, MCh',
+    bio: 'Consultant Urology Specialist (MBBS, MS, MCH) providing comprehensive neurological and urological consultations, advanced diagnostics, and specialist care.',
+    education: 'MBBS, MS, MCH',
     experience: '8+ years',
     reviews: '98% Success Rate',
     timings: 'OPD: 12:00 PM (Daily)',
