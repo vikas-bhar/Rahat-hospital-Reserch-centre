@@ -113,16 +113,16 @@ export const staticDoctors: Doctor[] = [
     maxSlots: 20
   },
 
-  // Department of Neurology
+  // Department of Urology
   { 
     name: 'Dr. Noushim Akram Huda', 
-    specialty: '🧠 Neurology', 
-    details: '(MBBS, MS, MCH) | Consultant Neurology Specialist',
+    specialty: '💧 Urology', 
+    details: '(MBBS, MS, MCH) | Consultant Urologist & Surgeon',
     avatar: 'https://imgh.in/host/uc9l8p',
-    bio: 'Consultant Neurology Specialist (MBBS, MS, MCH) providing comprehensive neurological consultations, advanced brain, spine & nerve diagnostics, and specialist care.',
+    bio: 'Senior Consultant Urologist (MBBS, MS, MCH) specializing in comprehensive urological care, kidney stones, bladder health, prostate therapies, and endo-urological procedures.',
     education: 'MBBS, MS, MCH',
     experience: '8+ years',
-    reviews: '98% Success Rate',
+    reviews: '99% Success Rate',
     timings: 'OPD: 12:00 PM (Daily)',
     maxSlots: 20
   },
@@ -293,10 +293,11 @@ export function getDoctorSlotLimit(doc: Doctor | { name?: string; maxSlots?: num
 
 export function getStoredDoctors(): Doctor[] {
   const withIds = (arr: Doctor[]): Doctor[] => arr.map((d) => {
-    const avatar = d.avatar ? getDirectImageUrl(d.avatar) : 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95';
+    const avatar = d.avatar ? getDirectImageUrl(d.avatar) : DEFAULT_DOCTOR_AVATAR;
     const calculatedMaxSlots = getDoctorSlotLimit(d);
+    const specSlug = normalizeSpecialty(d.specialty || '').replace(/\s+/g, '-');
     return {
-      id: d.id || `local-${(d.name || 'doctor').replace(/\s+/g, '-').toLowerCase()}`,
+      id: d.id || `local-${(d.name || 'doctor').replace(/\s+/g, '-').toLowerCase()}-${specSlug}`,
       ...d,
       maxSlots: calculatedMaxSlots,
       avatar
@@ -326,18 +327,22 @@ export function getStoredDoctors(): Doctor[] {
       try {
         const parsed = JSON.parse(storedRaw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const localMap = new Map(parsed.map((p: any) => [p.name?.trim().toLowerCase(), p]));
+          const localMap = new Map(parsed.map((p: any) => [
+            `${p.name?.trim().toLowerCase()}___${normalizeSpecialty(p.specialty || '')}`,
+            p
+          ]));
           
           const baseStatic = staticDoctors
             .filter(s => {
               const nameKey = s.name.trim().toLowerCase();
-              const idKey = `local-${s.name.replace(/\s+/g, '-').toLowerCase()}`;
-              return !deletedSet.has(nameKey) && !deletedSet.has(idKey);
+              const fullKey = `${nameKey}___${normalizeSpecialty(s.specialty || '')}`;
+              const idKey = `local-${s.name.replace(/\s+/g, '-').toLowerCase()}-${normalizeSpecialty(s.specialty || '').replace(/\s+/g, '-')}`;
+              return !deletedSet.has(fullKey) && !deletedSet.has(idKey);
             })
             .map(s => {
-              const key = s.name.trim().toLowerCase();
-              if (localMap.has(key)) {
-                const localDoc = localMap.get(key);
+              const fullKey = `${s.name.trim().toLowerCase()}___${normalizeSpecialty(s.specialty || '')}`;
+              if (localMap.has(fullKey)) {
+                const localDoc = localMap.get(fullKey);
                 return {
                   ...s,
                   ...localDoc,
@@ -347,13 +352,13 @@ export function getStoredDoctors(): Doctor[] {
               return s;
             });
 
-          const staticNames = new Set(staticDoctors.map(s => s.name.trim().toLowerCase()));
+          const staticFullKeys = new Set(staticDoctors.map(s => `${s.name.trim().toLowerCase()}___${normalizeSpecialty(s.specialty || '')}`));
           const customDocs = parsed.filter((p: any) => {
             if (!p || !p.name) return false;
-            const nameKey = p.name.trim().toLowerCase();
+            const fullKey = `${p.name.trim().toLowerCase()}___${normalizeSpecialty(p.specialty || '')}`;
             const idKey = (p.id || '').toLowerCase().trim();
-            if (deletedSet.has(nameKey) || (idKey && deletedSet.has(idKey))) return false;
-            return !staticNames.has(nameKey);
+            if (deletedSet.has(fullKey) || (idKey && deletedSet.has(idKey))) return false;
+            return !staticFullKeys.has(fullKey);
           });
 
           currentList = [...baseStatic, ...customDocs];
@@ -363,9 +368,9 @@ export function getStoredDoctors(): Doctor[] {
 
     if (currentList.length === 0) {
       currentList = staticDoctors.filter(s => {
-        const nameKey = s.name.trim().toLowerCase();
-        const idKey = `local-${s.name.replace(/\s+/g, '-').toLowerCase()}`;
-        return !deletedSet.has(nameKey) && !deletedSet.has(idKey);
+        const fullKey = `${s.name.trim().toLowerCase()}___${normalizeSpecialty(s.specialty || '')}`;
+        const idKey = `local-${s.name.replace(/\s+/g, '-').toLowerCase()}-${normalizeSpecialty(s.specialty || '').replace(/\s+/g, '-')}`;
+        return !deletedSet.has(fullKey) && !deletedSet.has(idKey);
       });
     }
 

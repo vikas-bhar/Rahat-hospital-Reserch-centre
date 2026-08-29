@@ -722,34 +722,13 @@ export default function HospitalLandingPage() {
     const seen = new Set<string>();
     return raw.filter(d => {
       if (!d || !d.name) return false;
-      // Normalize key to handle case, extra spaces, and trailing periods
-      const key = d.name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, '');
+      // Normalize key by combining name and specialty to allow multi-specialty coverage
+      const key = `${d.name.trim().toLowerCase()}___${normalizeSpecialty(d.specialty || '')}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     });
   })();
-
-  // Helper to normalize specialty strings for reliable filtering
-  const normalizeSpecialty = (str: string) => {
-    if (!str) return '';
-    // Remove non-alphanumeric characters (including emojis), then trim and lowercase
-    let norm = str.replace(/[^\w\s]/g, '')
-                  .replace(/\s+/g, ' ')
-                  .trim()
-                  .toLowerCase();
-
-    // Standardize common variant spellings
-    if (norm.includes('orthoped') || norm.includes('orthopaed')) return 'orthopaedics';
-    if (norm.includes('gyn') || norm.includes('obstet') || norm.includes('obstret')) return 'gynaecology obstetrics';
-    if (norm.includes('ophth')) return 'ophthalmology';
-    if (norm.includes('endo') || (norm.includes('lap') && norm.includes('general'))) return 'general endo lap surgery';
-    if (norm.includes('neuropsychiatry')) return 'neuropsychiatry';
-    if (norm.includes('neuro') && !norm.includes('psychiatry')) return 'neurology';
-    if (norm.includes('urolog')) return 'urology';
-
-    return norm;
-  };
 
   useEffect(() => {
     if (isAppointmentModalOpen) {
@@ -2699,11 +2678,13 @@ export default function HospitalLandingPage() {
                               if (!formData.specialty) return true;
                               const normForm = normalizeSpecialty(formData.specialty);
                               const normDoc = normalizeSpecialty(d.specialty);
-                              if (normForm === 'neurology' && d.name?.toLowerCase().includes('noushim akram huda')) return true;
-                              return normDoc === normForm;
+                              if (normDoc === normForm) return true;
+                              if (normForm === 'urology' && d.specialty?.toLowerCase().includes('urolog')) return true;
+                              if (normForm === 'neurology' && d.specialty?.toLowerCase().includes('neuro') && !d.specialty?.toLowerCase().includes('psychiatry')) return true;
+                              return false;
                             })
                             .map((doc, idx) => (
-                              <option key={idx} value={doc.name}>{doc.name} ({doc.details.split('|')[1]?.trim() || doc.specialty})</option>
+                              <option key={doc.id || idx} value={doc.name}>{doc.name} - {doc.specialty} ({doc.details.split('|')[1]?.trim() || doc.details})</option>
                             ))
                           }
                           <option value="Any Specialist">Any On-Duty Consultant</option>
