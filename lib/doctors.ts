@@ -266,6 +266,8 @@ export function normalizeSpecialty(str: string): string {
   if (norm.includes('ophth')) return 'ophthalmology';
   if (norm.includes('endo') || (norm.includes('lap') && norm.includes('general'))) return 'general endo lap surgery';
   if (norm.includes('neuropsychiatry')) return 'neuropsychiatry';
+  if (norm.includes('neuro') && !norm.includes('psychiatry')) return 'neurology';
+  if (norm.includes('urolog')) return 'urology';
 
   return norm;
 }

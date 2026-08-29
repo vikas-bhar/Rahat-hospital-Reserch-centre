@@ -745,6 +745,8 @@ export default function HospitalLandingPage() {
     if (norm.includes('ophth')) return 'ophthalmology';
     if (norm.includes('endo') || (norm.includes('lap') && norm.includes('general'))) return 'general endo lap surgery';
     if (norm.includes('neuropsychiatry')) return 'neuropsychiatry';
+    if (norm.includes('neuro') && !norm.includes('psychiatry')) return 'neurology';
+    if (norm.includes('urolog')) return 'urology';
 
     return norm;
   };
@@ -2697,7 +2699,7 @@ export default function HospitalLandingPage() {
                               if (!formData.specialty) return true;
                               const normForm = normalizeSpecialty(formData.specialty);
                               const normDoc = normalizeSpecialty(d.specialty);
-                              if (normForm === 'urology' && d.name?.toLowerCase().includes('noushim akram huda')) return true;
+                              if (normForm === 'neurology' && d.name?.toLowerCase().includes('noushim akram huda')) return true;
                               return normDoc === normForm;
                             })
                             .map((doc, idx) => (
