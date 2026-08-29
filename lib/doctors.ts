@@ -127,6 +127,20 @@ export const staticDoctors: Doctor[] = [
     maxSlots: 20
   },
 
+  // Department of Neurology
+  { 
+    name: 'Dr.Khursid Alam', 
+    specialty: '🧠 Neurology', 
+    details: '(MBBS, MS,) | Consultant Neurology Specialist',
+    avatar: '',
+    bio: 'Consultant Neurology Specialist (MBBS, MS, MCH) providing comprehensive neurological consultations, advanced brain, spine & nerve diagnostics, and specialist clinical care.',
+    education: 'MBBS, MS, MCH',
+    experience: '8+ years',
+    reviews: '98% Success Rate',
+    timings: 'OPD: 12:00 PM (Daily)',
+    maxSlots: 20
+  },
+
   // Department of Pediatrics & Neonatology
   { 
     name: 'Dr. Nur Yeasin', 
