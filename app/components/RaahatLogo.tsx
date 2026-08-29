@@ -32,8 +32,8 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
     <img 
       src={src} 
       alt="Raahat Hospital Logo" 
-      className={`object-contain ${className}`}
-      width={widthHeight}
+      className={`object-contain w-[113px] ${className}`}
+      width={113}
       height={widthHeight}
     />
   );
