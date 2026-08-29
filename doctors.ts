@@ -52,7 +52,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. S.M.A Zakaria', 
     specialty: '🤰 Gynaecology & Obstetrics', 
     details: 'MS | Consultant Gynaecologist Obstetrician',
-    avatar: 'https://imgh.in/host/mqb3lv',
+    avatar: 'https://imgh.in/host/vrmz3o',
     bio: 'Consultant Gynaecologist and Obstetrician specializing in women’s health, high-risk pregnancy, and obstetric services.',
     education: 'MBBS, MS (O&G)',
     experience: '10+ years',
