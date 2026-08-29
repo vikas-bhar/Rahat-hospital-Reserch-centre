@@ -1,6 +1,7 @@
 {
   "name": "Raahat Hospital",
-  "description": "Multi-Specialty Hospital and Research Centre landing page.",
+  "description": "Multi-Specialty Hospital and Research Centre in Nagaon, Assam providing 24/7 Emergency Care, Advanced Diagnostics, Modular OT, and Multi-Specialty Consultations.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
+

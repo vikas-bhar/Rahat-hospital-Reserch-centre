@@ -2,62 +2,55 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
+function escapeHtml(unsafe: unknown): string {
+  if (unsafe == null) return '';
+  return String(unsafe)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { to, subject, patientName, age, gender, doctorName, date, timeSlot, status, specialty } = body;
+    let { to, subject, patientName, age, gender, doctorName, date, timeSlot, status, specialty } = body;
 
-    if (!to) {
-      return NextResponse.json({ success: false, error: 'Recipient email is required' }, { status: 400 });
+    // Input sanitization & validation
+    if (!to || typeof to !== 'string' || !EMAIL_REGEX.test(to.trim()) || to.length > 254) {
+      return NextResponse.json({ success: false, error: 'A valid recipient email is required.' }, { status: 400 });
     }
 
-    const emailStatusColor = status === 'Confirmed' ? '#10B981' : '#EF4444';
-    const emailHeaderBackground = '#0B4DA2';
+    // Limit input string lengths to prevent payload DOS
+    const safeTo = to.trim().toLowerCase();
+    const safePatientName = escapeHtml((patientName || 'Valued Patient').toString().slice(0, 100));
+    const safeDoctorName = escapeHtml((doctorName || 'Consultant Specialist').toString().slice(0, 100));
+    const safeSpecialty = escapeHtml((specialty || 'General OPD Consultation').toString().slice(0, 100));
+    const safeDate = escapeHtml((date || 'Scheduled Date').toString().slice(0, 50));
+    const safeTimeSlot = escapeHtml((timeSlot || 'Scheduled Slot').toString().slice(0, 50));
+    const safeStatus = (status === 'Confirmed' ? 'Confirmed' : status === 'Declined' ? 'Declined' : 'Pending');
+    const safeAge = age ? escapeHtml(age.toString().slice(0, 5)) : '';
+    const safeGender = gender ? escapeHtml(gender.toString().slice(0, 20)) : '';
+    const safeSubject = escapeHtml((subject || `Raahat Hospital - Appointment ${safeStatus}`).toString().slice(0, 150));
 
-    // Log a beautifully formatted email notification in the server console (clinical receipt simulation)
+    const emailStatusColor = safeStatus === 'Confirmed' ? '#10B981' : safeStatus === 'Declined' ? '#EF4444' : '#F59E0B';
+
+    // Log a formatted email notification in the server console (clinical receipt simulation)
     console.log(`
 ================================================================================
-📧 [CLINICAL MAIL OUTBOX] OUTBOUND EMAIL SIMULATOR
+📧 [CLINICAL MAIL OUTBOX] OUTBOUND EMAIL DISPATCH
 ================================================================================
 Timestamp:   ${new Date().toISOString()}
-To:          ${to}
-Subject:     ${subject || `Raahat Hospital - Appointment ${status}`}
+To:          ${safeTo}
+Subject:     ${safeSubject}
 --------------------------------------------------------------------------------
-
-+------------------------------------------------------------------+
-|                          RAAHAT HOSPITAL                         |
-|             "Compassionate Care, Advanced Diagnostics"           |
-|      9JCJ+29C, Dhing Rd, Haibargaon, Nagaon, Assam 782002        |
-+------------------------------------------------------------------+
-|                                                                  |
-|  Dear ${patientName},                                              |
-|                                                                  |
-|  This is to notify you that your clinical consultation request   |
-|  at Raahat Hospital has been reviewed by our administrative       |
-|  desk.                                                           |
-|                                                                  |
-|  STATUS:   [ ${status.toUpperCase()} ]                           |
-|                                                                  |
-|  --------------------------------------------------------------  |
-|  PATIENT APPOINTMENT DETAILS:                                    |
-|  --------------------------------------------------------------  |
-|  Patient Name:   ${patientName}                                  |
-|  Specialty:      ${specialty}                                    |
-|  Consultant:     ${doctorName}                                   |
-|  Date:           ${date}                                         |
-|  Time Slot:      ${timeSlot}                                     |
-|  --------------------------------------------------------------  |
-|                                                                  |
-|  ${status === 'Confirmed' 
-     ? 'Please arrive 15 minutes before your slot. No advance fee payment is required.' 
-     : 'We apologize but this slot could not be secured. Please choose another date or contact our support desk.'}
-|                                                                  |
-|  In case of questions, please call our 24/7 hotline.             |
-|                                                                  |
-|  Warm regards,                                                   |
-|  OPD Desk | Raahat Hospital Administration                       |
-+------------------------------------------------------------------+
-
+PATIENT:     ${safePatientName} ${safeAge ? `(${safeAge} Yrs, ${safeGender})` : ''}
+CONSULTANT:  ${safeDoctorName} | ${safeSpecialty}
+SLOT:        ${safeDate} at ${safeTimeSlot}
+STATUS:      ${safeStatus.toUpperCase()}
 ================================================================================
 `);
 
@@ -75,7 +68,7 @@ Subject:     ${subject || `Raahat Hospital - Appointment ${status}`}
             </div>
             
             <div style="padding: 24px 0;">
-              <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6;">Dear <strong>${patientName}</strong>,</p>
+              <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6;">Dear <strong>${safePatientName}</strong>,</p>
               <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: #475569;">
                 This is to notify you that your clinical consultation request at Raahat Hospital has been reviewed by our administrative desk.
               </p>
@@ -83,37 +76,37 @@ Subject:     ${subject || `Raahat Hospital - Appointment ${status}`}
               <div style="margin: 0 0 24px 0; padding: 16px; border-radius: 12px; background-color: #f8fafc; border: 1px solid #f1f5f9;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px dashed #e2e8f0;">
                   <span style="font-size: 13px; font-weight: 700; color: #64748b; text-transform: uppercase;">Request Status</span>
-                  <span style="font-size: 14px; font-weight: 900; color: ${emailStatusColor}; text-transform: uppercase; padding: 4px 10px; background-color: ${status === 'Confirmed' ? '#ecfdf5' : '#fef2f2'}; border-radius: 6px;">
-                    ${status}
+                  <span style="font-size: 14px; font-weight: 900; color: ${emailStatusColor}; text-transform: uppercase; padding: 4px 10px; background-color: ${safeStatus === 'Confirmed' ? '#ecfdf5' : '#fef2f2'}; border-radius: 6px;">
+                    ${safeStatus}
                   </span>
                 </div>
                 
                 <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
                   <tr>
                     <td style="padding: 6px 0; color: #64748b; width: 40%;"><strong>Patient Name:</strong></td>
-                    <td style="padding: 6px 0; color: #1e293b;">${patientName} ${age ? `(${age} Yrs, ${gender})` : ''}</td>
+                    <td style="padding: 6px 0; color: #1e293b;">${safePatientName} ${safeAge ? `(${safeAge} Yrs, ${safeGender})` : ''}</td>
                   </tr>
                   <tr>
                     <td style="padding: 6px 0; color: #64748b;"><strong>Specialty / Dept:</strong></td>
-                    <td style="padding: 6px 0; color: #1e293b;">${specialty}</td>
+                    <td style="padding: 6px 0; color: #1e293b;">${safeSpecialty}</td>
                   </tr>
                   <tr>
                     <td style="padding: 6px 0; color: #64748b;"><strong>Consultant:</strong></td>
-                    <td style="padding: 6px 0; color: #1e293b;">${doctorName}</td>
+                    <td style="padding: 6px 0; color: #1e293b;">${safeDoctorName}</td>
                   </tr>
                   <tr>
                     <td style="padding: 6px 0; color: #64748b;"><strong>Scheduled Date:</strong></td>
-                    <td style="padding: 6px 0; color: #1e293b;">${date}</td>
+                    <td style="padding: 6px 0; color: #1e293b;">${safeDate}</td>
                   </tr>
                   <tr>
                     <td style="padding: 6px 0; color: #64748b;"><strong>Time Slot:</strong></td>
-                    <td style="padding: 6px 0; color: #1e293b;">${timeSlot}</td>
+                    <td style="padding: 6px 0; color: #1e293b;">${safeTimeSlot}</td>
                   </tr>
                 </table>
               </div>
               
-              <p style="margin: 0 0 24px 0; font-size: 14px; line-height: 1.6; color: ${status === 'Confirmed' ? '#065f46' : '#991b1b'}; font-weight: 600;">
-                ${status === 'Confirmed' 
+              <p style="margin: 0 0 24px 0; font-size: 14px; line-height: 1.6; color: ${safeStatus === 'Confirmed' ? '#065f46' : '#991b1b'}; font-weight: 600;">
+                ${safeStatus === 'Confirmed' 
                   ? '✓ Please arrive 15 minutes before your slot. No advance fee payment is required.' 
                   : '✕ We apologize but this slot could not be secured at this moment. Please choose another date or contact our support desk.'}
               </p>
@@ -138,8 +131,8 @@ Subject:     ${subject || `Raahat Hospital - Appointment ${status}`}
           },
           body: JSON.stringify({
             from: 'Raahat Hospital <onboarding@resend.dev>',
-            to: [to],
-            subject: subject || `Raahat Hospital - Appointment ${status}`,
+            to: [safeTo],
+            subject: safeSubject,
             html: htmlContent
           }),
           signal: AbortSignal.timeout(2500)
@@ -147,14 +140,14 @@ Subject:     ${subject || `Raahat Hospital - Appointment ${status}`}
 
         if (response.ok) {
           emailDispatched = true;
-          console.log(`✅ [RESEND SUCCESS] Real clinical email dispatched to ${to} via Resend.`);
+          console.log(`✅ [RESEND SUCCESS] Real clinical email dispatched to ${safeTo} via Resend.`);
         } else {
           const errData = await response.json();
           console.error('✕ [RESEND FAILURE] Failed to dispatch real email:', errData);
         }
       } catch (err: any) {
         if (err.name === 'TimeoutError' || err.message?.includes('timeout') || err.message?.includes('fetch failed')) {
-          console.log(`ℹ️ [RESEND NOTE] Resend API is unreachable (expected behavior inside sandboxed preview container network). Falling back seamlessly to mock terminal email simulation.`);
+          console.log(`ℹ️ [RESEND NOTE] Resend API is unreachable in preview container network. Falling back to terminal email simulation.`);
         } else {
           console.warn('✕ [RESEND WARNING] Failed during real email dispatch:', err.message || err);
         }
@@ -164,20 +157,21 @@ Subject:     ${subject || `Raahat Hospital - Appointment ${status}`}
     return NextResponse.json({ 
       success: true, 
       message: emailDispatched 
-        ? `Real confirmation email successfully dispatched to ${to} via Resend.`
-        : `Simulation complete: Confirmation email logged for ${to}`,
+        ? `Real confirmation email successfully dispatched to ${safeTo} via Resend.`
+        : `Simulation complete: Confirmation email logged for ${safeTo}`,
       simulated: !emailDispatched,
       emailDetails: {
-        to,
-        patientName,
-        doctorName,
-        date,
-        timeSlot,
-        status
+        to: safeTo,
+        patientName: safePatientName,
+        doctorName: safeDoctorName,
+        date: safeDate,
+        timeSlot: safeTimeSlot,
+        status: safeStatus
       }
     });
   } catch (error: any) {
     console.error('Error dispatching clinical confirmation email:', error);
-    return NextResponse.json({ success: false, error: error.message || 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Internal Server Error' }, { status: 500 });
   }
 }
+

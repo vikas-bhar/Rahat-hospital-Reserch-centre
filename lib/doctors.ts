@@ -52,7 +52,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. S.M.A Zakaria', 
     specialty: '🤰 Gynaecology & Obstetrics', 
     details: 'MS | Consultant Gynaecologist Obstetrician',
-    avatar: 'https://imgh.in/host/puwbaf',
+    avatar: 'https://imgh.in/host/mqb3lv',
     bio: 'Consultant Gynaecologist and Obstetrician specializing in women’s health, high-risk pregnancy, and obstetric services.',
     education: 'MBBS, MS (O&G)',
     experience: '10+ years',
@@ -138,20 +138,6 @@ export const staticDoctors: Doctor[] = [
     experience: '8+ years',
     reviews: '98% Success Rate',
     timings: 'OPD: 12:00 PM (Daily)',
-    maxSlots: 20
-  },
-
-  // Department of Pediatrics & Neonatology
-  { 
-    name: 'Dr. Nur Yeasin', 
-    specialty: '👶 Pediatrics & Neonatology', 
-    details: 'DCH | Pediatrician & Neonatologist',
-    avatar: DEFAULT_DOCTOR_AVATAR,
-    bio: 'Pediatric specialist focused on neonatal intensive care, child health, and infant wellness.',
-    education: 'MBBS, DCH',
-    experience: '6+ years',
-    reviews: '98% Happy Families',
-    timings: 'OPD: 2:30 PM (Daily)',
     maxSlots: 20
   },
 
