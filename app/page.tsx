@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { staticDoctors as doctors, getDirectImageUrl } from '../lib/doctors';
+import { staticDoctors as doctors, getDirectImageUrl, getStoredDoctors, normalizeSpecialty, getDoctorSlotLimit } from '../lib/doctors';
 
 import React, { useState, useEffect } from 'react';
 import { RaahatLogo } from './components/RaahatLogo';
@@ -52,17 +52,66 @@ import {
   Pill,
   Syringe,
   Truck,
-  Ear
+  Ear,
+  Navigation,
+  Copy
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
+// Direct Google Maps URL for Raahat Hospital
+const HOSPITAL_MAPS_DIRECT_URL = "https://maps.app.goo.gl/Z8jeCe4EFmr7wQJJ8?g_st=ac";
+
+function FacebookStyleExpandableBio({ 
+  paragraphs,
+  initialVisible = 1
+}: { 
+  paragraphs: (string | React.ReactNode)[]; 
+  initialVisible?: number;
+}) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const hasMore = paragraphs.length > initialVisible;
+
+  return (
+    <div className="space-y-4 text-sm md:text-base text-slate-600 leading-relaxed font-sans">
+      {paragraphs.slice(0, isExpanded ? paragraphs.length : initialVisible).map((p, idx) => (
+        <p key={idx}>{p}</p>
+      ))}
+
+      {hasMore && (
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="font-bold text-blue-600 hover:text-blue-700 hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors text-sm md:text-base"
+          >
+            <span>{isExpanded ? 'Show less' : '... See more'}</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Specialized department structures with custom visual attributes
 function DoctorAvatarImage({ src, alt, className = "object-cover object-center" }: { src: string; alt: string; className?: string }) {
-  const fallback = 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95';
-  const [imgSrc, setImgSrc] = useState(src || fallback);
+  const fallback = '/default-doctor-avatar.jpg';
+  
+  const sanitizeAvatar = (val?: string) => {
+    if (!val) return fallback;
+    const trimmed = val.trim();
+    if (
+      trimmed === 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95' ||
+      trimmed.includes('Whats-App-Image-2026-07-15-at-21-56-53.jpg')
+    ) {
+      return fallback;
+    }
+    return trimmed;
+  };
+
+  const [imgSrc, setImgSrc] = useState(sanitizeAvatar(src));
 
   useEffect(() => {
-    setImgSrc(src || fallback);
+    setImgSrc(sanitizeAvatar(src));
   }, [src]);
 
   return (
@@ -576,83 +625,21 @@ export default function HospitalLandingPage() {
     };
     window.addEventListener('raahat_staff_images_updated', handleLocalStaffUpdate);
 
-    // 3. Doctors subscription and auto-seeding
-    const getLocalDoctors = () => {
-      try {
-        const stored = localStorage.getItem('raahat_local_doctors');
-        let currentList = doctors;
-        if (stored) {
-          try {
-            const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              const localMap = new Map(parsed.map((p: any) => [p.name?.trim().toLowerCase(), p]));
-              currentList = doctors.map(s => {
-                const key = s.name.trim().toLowerCase();
-                if (localMap.has(key)) {
-                  const localDoc = localMap.get(key);
-                  const isLocalAvatarBroken = !localDoc.avatar || localDoc.avatar.startsWith('IMG_') || (!localDoc.avatar.startsWith('http://') && !localDoc.avatar.startsWith('https://'));
-                  const isLocalAvatarOldDefault = localDoc.avatar && localDoc.avatar.includes('i.ibb.co') && s.avatar && !s.avatar.includes('i.ibb.co');
-                  const useStaticAvatar = isLocalAvatarBroken || isLocalAvatarOldDefault;
-                  return {
-                    ...localDoc,
-                    ...s,
-                    avatar: useStaticAvatar ? s.avatar : (localDoc.avatar || s.avatar)
-                  };
-                }
-                return s;
-              });
-              const staticNames = new Set(doctors.map(s => s.name.trim().toLowerCase()));
-              const customDocs = parsed.filter((p: any) => p && p.name && !staticNames.has(p.name.trim().toLowerCase()));
-              currentList = [...currentList, ...customDocs];
-            }
-          } catch {}
-        }
-        const updatedList = currentList.map((d: any) => {
-          const avatar = d.avatar ? getDirectImageUrl(d.avatar) : 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95';
-          return {
-            id: d.id || `local-${(d.name || 'doctor').replace(/\s+/g, '-').toLowerCase()}`,
-            ...d,
-            avatar
-          };
-        });
-        try {
-          localStorage.setItem('raahat_local_doctors', JSON.stringify(updatedList));
-        } catch (e) {}
-        return updatedList;
-      } catch {
-        return doctors.map((d) => ({
-          id: `local-${(d.name || 'doctor').replace(/\s+/g, '-').toLowerCase()}`,
-          ...d,
-          avatar: getDirectImageUrl(d.avatar)
-        }));
-      }
-    };
-
-    setDynamicDoctors(getLocalDoctors());
+    // 3. Doctors subscription and synchronization
+    setDynamicDoctors(getStoredDoctors());
 
     const qDoctors = query(collection(db, 'doctors'), orderBy('createdAt', 'asc'));
     const unsubscribeDoctors = onSnapshot(qDoctors, async (snapshot) => {
-      const local = getLocalDoctors();
+      const local = getStoredDoctors();
       if (snapshot.empty) {
         setDynamicDoctors(local);
       } else {
         const fetchedDocs = snapshot.docs.map(doc => {
-          const d = doc.data();
-          const staticDoc = doctors.find(s => s.name?.trim().toLowerCase() === d.name?.trim().toLowerCase());
-          if (staticDoc) {
-            const isLocalAvatarBroken = !d.avatar || d.avatar.startsWith('IMG_') || (!d.avatar.startsWith('http://') && !d.avatar.startsWith('https://'));
-            const isLocalAvatarOldDefault = d.avatar && d.avatar.includes('i.ibb.co') && staticDoc.avatar && !staticDoc.avatar.includes('i.ibb.co');
-            const useStaticAvatar = isLocalAvatarBroken || isLocalAvatarOldDefault;
-            return {
-              id: doc.id,
-              ...staticDoc,
-              ...d,
-              avatar: useStaticAvatar ? staticDoc.avatar : d.avatar
-            };
-          }
+          const d = doc.data() as any;
           return {
             id: doc.id,
-            ...d
+            ...d,
+            avatar: d.avatar ? getDirectImageUrl(d.avatar) : 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95'
           };
         });
         const fetchedNames = new Set(fetchedDocs.map((d: any) => d.name?.trim().toLowerCase()));
@@ -664,11 +651,11 @@ export default function HospitalLandingPage() {
       }
     }, (error) => {
       console.warn("Firestore doctors subscription failed. Using local storage fallback.", error);
-      setDynamicDoctors(getLocalDoctors());
+      setDynamicDoctors(getStoredDoctors());
     });
 
     const handleLocalDoctorsUpdate = () => {
-      setDynamicDoctors(getLocalDoctors());
+      setDynamicDoctors(getStoredDoctors());
     };
     window.addEventListener('raahat_doctors_updated', handleLocalDoctorsUpdate);
 
@@ -697,6 +684,19 @@ export default function HospitalLandingPage() {
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [selectedTeamCategory, setSelectedTeamCategory] = useState<string>('All');
   const [activeGalleryTab, setActiveGalleryTab] = useState<'infrastructure' | 'staff'>('infrastructure');
+  const [copiedAddress, setCopiedAddress] = useState(false);
+  const [showAllSpecialties, setShowAllSpecialties] = useState(false);
+  const [showAllDoctors, setShowAllDoctors] = useState(false);
+  const [showAllServices, setShowAllServices] = useState(false);
+
+  const handleCopyAddress = () => {
+    const fullAddress = "Raahat Hospital and Research Centre, 9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam 782002";
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(fullAddress);
+      setCopiedAddress(true);
+      setTimeout(() => setCopiedAddress(false), 3000);
+    }
+  };
 
   // Form States
   const [formData, setFormData] = useState({
@@ -847,11 +847,12 @@ export default function HospitalLandingPage() {
       return;
     }
 
-    // Enforce strict 20 slots limit per doctor per date
+    // Enforce strict slots limit per doctor per date (e.g. 10 for Dr. Ariful Haque, 20 standard or custom)
     if (formData.doctor && formData.doctor !== 'Any Specialist' && formData.date) {
+      const slotLimit = getDoctorSlotLimit(formData.doctor);
       const booked = getBookedSlotCount(formData.doctor, formData.date);
-      if (booked >= 20) {
-        alert(`Slot Limit Full: Dr. ${formData.doctor} has already reached the maximum 20 appointment slots limit for ${formData.date}. Please choose another date or consult with another specialist.`);
+      if (booked >= slotLimit) {
+        alert(`Slot Limit Full: Dr. ${formData.doctor} has already reached the maximum ${slotLimit} appointment slots limit for ${formData.date}. Please choose another date or consult with another specialist.`);
         setSubmitting(false);
         return;
       }
@@ -1122,7 +1123,7 @@ export default function HospitalLandingPage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {specialties.map((spec, i) => (
+            {(showAllSpecialties ? specialties : specialties.slice(0, 3)).map((spec, i) => (
               <div 
                 key={i} 
                 className={`${spec.color} p-6 rounded-3xl border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden`}
@@ -1151,6 +1152,19 @@ export default function HospitalLandingPage() {
               </div>
             ))}
           </div>
+
+          {/* Show More / Show Less Button */}
+          {specialties.length > 3 && (
+            <div className="mt-10 text-center">
+              <button 
+                onClick={() => setShowAllSpecialties(!showAllSpecialties)}
+                className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-7 py-3 rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group"
+              >
+                <span>{showAllSpecialties ? 'Show Less Specialties' : `Show More (${specialties.length - 3} More)`}</span>
+                <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${showAllSpecialties ? '-rotate-90' : 'rotate-90'}`} />
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -1210,95 +1224,112 @@ export default function HospitalLandingPage() {
           </div>
 
           {/* DOCTOR CARDS GRID */}
-          <motion.div 
-            layout 
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
-          >
-            <AnimatePresence mode="popLayout">
-              {displayDoctors
-                .filter(doc => {
-                  if (selectedDepartment === 'All') return true;
-                  const normalizedSelected = normalizeSpecialty(selectedDepartment);
-                  const normalizedDoc = normalizeSpecialty(doc.specialty);
-                  
-                  if (normalizedSelected === 'urology' && doc.name?.toLowerCase().includes('noushim akram huda')) {
-                    return true;
-                  }
-                  
-                  // Use strict equality for reliable mapping, especially for Neurology vs Urology
-                  return normalizedDoc === normalizedSelected;
-                })
-                .map((doc, i) => (
-                  <motion.div 
-                    layout
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.2 }}
-                    key={doc.id || doc.name} 
-                    className="bg-white border border-slate-200/60 p-8 rounded-3xl hover:border-blue-500/30 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between"
-                  >
-                    <div>
-                      <div 
-                        onClick={() => setSelectedDoctor(doc)}
-                        className="relative w-full h-[280px] rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-6 group-hover:shadow-md transition-all duration-500 shrink-0"
-                      >
-                        <DoctorAvatarImage 
-                          src={doc.avatar || (doc as any).image || ''} 
-                          alt={doc.name} 
-                          className="object-cover object-center transition-transform duration-500 group-hover:scale-105" 
-                        />
-                        <div className="absolute top-4 right-4 z-10">
-                          <span className="inline-block text-[10px] font-extrabold bg-blue-600/95 text-white backdrop-blur-sm px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow-sm">
-                            20 Slots Max / Day
-                          </span>
-                        </div>
-                        <div className="absolute bottom-4 right-4 bg-emerald-500 text-white rounded-full p-1.5 border-2 border-white shadow-md">
-                          <Check className="w-3.5 h-3.5" />
-                        </div>
-                      </div>
+          {(() => {
+            const filteredDoctors = displayDoctors.filter(doc => {
+              if (selectedDepartment === 'All') return true;
+              const normalizedSelected = normalizeSpecialty(selectedDepartment);
+              const normalizedDoc = normalizeSpecialty(doc.specialty);
+              
+              // Use strict equality for reliable mapping, matching each doctor only to their designated department
+              return normalizedDoc === normalizedSelected;
+            });
 
-                      <h4 
-                        onClick={() => setSelectedDoctor(doc)}
-                        className="text-xl font-extrabold text-slate-900 font-outfit tracking-tight hover:text-blue-600 cursor-pointer transition duration-200"
+            const visibleDoctors = showAllDoctors ? filteredDoctors : filteredDoctors.slice(0, 6);
+
+            return (
+              <>
+                <motion.div 
+                  layout 
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8"
+                >
+                  <AnimatePresence mode="popLayout">
+                    {visibleDoctors.map((doc, i) => (
+                      <motion.div 
+                        layout
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        transition={{ duration: 0.2 }}
+                        key={doc.id || doc.name} 
+                        className="bg-white border border-slate-200/60 p-4 sm:p-6 rounded-2xl sm:rounded-3xl hover:border-blue-500/30 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between"
                       >
-                        {doc.name}
-                      </h4>
-                      <p className="text-blue-600 text-xs font-bold uppercase tracking-widest mt-1 mb-2">{doc.specialty}</p>
-                      <p className="text-slate-500 text-xs font-medium leading-relaxed mb-4">{doc.details}</p>
-                    </div>
-                    
-                    <div className="space-y-3 pt-4 border-t border-slate-100">
-                      <div className="text-xs text-slate-700 flex items-center justify-between font-semibold bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                        <span className="flex items-center gap-1.5 text-blue-700">
-                          <Clock className="w-3.5 h-3.5 text-blue-600" /> {doc.timings}
-                        </span>
-                        <span className="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-black uppercase">
-                          20 Slots
-                        </span>
-                      </div>
-                      <div className="flex gap-3">
-                        <button 
-                          onClick={() => setSelectedDoctor(doc)}
-                          className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-full transition text-center cursor-pointer"
-                        >
-                          View Profile
-                        </button>
-                        <button 
-                          onClick={() => {
-                            setFormData(prev => ({ ...prev, specialty: doc.specialty, doctor: doc.name }));
-                            setIsAppointmentModalOpen(true);
-                          }}
-                          className="flex-1 bg-blue-600 text-white font-extrabold text-xs py-2.5 rounded-full hover:bg-blue-700 transition shadow-sm hover:shadow-md hover:shadow-blue-500/10"
-                        >
-                          Book Slot
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-            </AnimatePresence>
-          </motion.div>
+                        <div className="flex-1 flex flex-col">
+                          <div 
+                            onClick={() => setSelectedDoctor(doc)}
+                            className="relative w-full h-48 sm:h-56 md:h-60 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-4 group-hover:shadow-md transition-all duration-500 shrink-0"
+                          >
+                            <DoctorAvatarImage 
+                              src={doc.avatar || (doc as any).image || ''} 
+                              alt={doc.name} 
+                              className="object-cover object-center transition-transform duration-500 group-hover:scale-105" 
+                            />
+                            <div className="absolute top-3 right-3 z-10">
+                              <span className="inline-block text-[10px] font-extrabold bg-blue-600/95 text-white backdrop-blur-sm px-2.5 sm:px-3.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                                {getDoctorSlotLimit(doc)} Slots Max
+                              </span>
+                            </div>
+                            <div className="absolute bottom-3 right-3 bg-emerald-500 text-white rounded-full p-1 border-2 border-white shadow-md">
+                              <Check className="w-3 h-3" />
+                            </div>
+                          </div>
+
+                          <h4 
+                            onClick={() => setSelectedDoctor(doc)}
+                            className="text-lg sm:text-xl font-extrabold text-slate-900 font-outfit tracking-tight hover:text-blue-600 cursor-pointer transition duration-200 leading-snug"
+                          >
+                            {doc.name}
+                          </h4>
+                          <p className="text-blue-600 text-[11px] sm:text-xs font-bold uppercase tracking-wider mt-1 mb-1.5">{doc.specialty}</p>
+                          <p className="text-slate-500 text-xs font-medium leading-relaxed mb-3 line-clamp-2 sm:line-clamp-3">{doc.details}</p>
+                        </div>
+                        
+                        <div className="space-y-2.5 pt-3 border-t border-slate-100 mt-auto">
+                          <div className="text-xs text-slate-700 flex items-center justify-between font-semibold bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-100">
+                            <span className="flex items-center gap-1.5 text-blue-700 text-[11px] sm:text-xs truncate max-w-[70%]">
+                              <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" /> <span className="truncate">{doc.timings}</span>
+                            </span>
+                            <span className="text-[9px] sm:text-[10px] bg-blue-100 text-blue-800 px-1.5 sm:px-2 py-0.5 rounded font-black uppercase shrink-0">
+                              {getDoctorSlotLimit(doc)} Slots
+                            </span>
+                          </div>
+                          <div className="flex gap-2 sm:gap-3">
+                            <button 
+                              onClick={() => setSelectedDoctor(doc)}
+                              className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2 sm:py-2.5 px-2 rounded-full transition text-center cursor-pointer"
+                            >
+                              Profile
+                            </button>
+                            <button 
+                              onClick={() => {
+                                setFormData(prev => ({ ...prev, specialty: doc.specialty, doctor: doc.name }));
+                                setIsAppointmentModalOpen(true);
+                              }}
+                              className="flex-1 bg-blue-600 text-white font-extrabold text-xs py-2 sm:py-2.5 px-2 rounded-full hover:bg-blue-700 transition shadow-sm hover:shadow-md hover:shadow-blue-500/10 text-center"
+                            >
+                              Book Slot
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
+
+                {/* Show More / Show Less Button for Doctors */}
+                {filteredDoctors.length > 6 && (
+                  <div className="mt-10 text-center">
+                    <button 
+                      onClick={() => setShowAllDoctors(!showAllDoctors)}
+                      className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-7 py-3 rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group"
+                    >
+                      <span>{showAllDoctors ? 'Show Less Doctors' : `Show More Specialists (${filteredDoctors.length - 6} More)`}</span>
+                      <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${showAllDoctors ? '-rotate-90' : 'rotate-90'}`} />
+                    </button>
+                  </div>
+                )}
+              </>
+            );
+          })()}
 
           <div className="text-center mt-12 flex flex-wrap items-center justify-center gap-4">
             <button 
@@ -1423,20 +1454,40 @@ export default function HospitalLandingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {hospitalServices.map((service, i) => (
-              <div 
-                key={i} 
-                className="bg-white p-8 rounded-3xl border border-slate-100 hover:border-blue-500/10 shadow-sm hover:shadow-lg transition duration-300 group flex flex-col justify-start"
+          <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <AnimatePresence mode="popLayout">
+              {(showAllServices ? hospitalServices : hospitalServices.slice(0, 8)).map((service, i) => (
+                <motion.div 
+                  layout
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                  key={service.title || i} 
+                  className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 hover:border-blue-500/10 shadow-sm hover:shadow-lg transition duration-300 group flex flex-col justify-start"
+                >
+                  <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-6 transition duration-300 group-hover:bg-blue-100 group-hover:text-blue-700">
+                    <service.icon className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-xl font-serif font-medium text-slate-900 mb-2 group-hover:text-blue-600 transition">{service.title}</h4>
+                  <p className="text-sm text-slate-500 leading-relaxed font-sans">{service.desc}</p>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+
+          {/* Show More / Show Less Button */}
+          {hospitalServices.length > 8 && (
+            <div className="mt-12 text-center">
+              <button 
+                onClick={() => setShowAllServices(!showAllServices)}
+                className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-8 py-3.5 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
               >
-                <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-6 transition duration-300 group-hover:bg-blue-100 group-hover:text-blue-700">
-                  <service.icon className="w-6 h-6" />
-                </div>
-                <h4 className="text-xl font-serif font-medium text-slate-900 mb-2 group-hover:text-blue-600 transition">{service.title}</h4>
-                <p className="text-sm text-slate-500 leading-relaxed font-sans">{service.desc}</p>
-              </div>
-            ))}
-          </div>
+                <span>{showAllServices ? 'Show Less Services' : `Show More Services (${hospitalServices.length - 8} More)`}</span>
+                <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${showAllServices ? '-rotate-90' : 'rotate-90'}`} />
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -1582,20 +1633,15 @@ export default function HospitalLandingPage() {
                   </p>
                 </div>
 
-                <div className="space-y-4 text-sm md:text-base text-slate-600 leading-relaxed font-sans">
-                  <p>
-                    With over 25 years of experience in Gynaecology and Obstetrics, Dr. Nazrul Islam is a distinguished healthcare leader and the Chairman of Raahat Hospital. Throughout his career, he has been dedicated to providing exceptional care for women, combining extensive clinical expertise with compassion and integrity.
-                  </p>
-                  <p>
-                    Dr. Nazrul Islam specializes in comprehensive women&apos;s healthcare, including pregnancy care, high-risk obstetrics, gynecological disorders, infertility evaluation, preventive health, and advanced women&apos;s wellness services. His patient-centered approach, accurate diagnosis, and commitment to clinical excellence have earned him the trust and respect of thousands of patients.
-                  </p>
-                  <p>
-                    As the Chairman of Raahat Hospital, he is committed to building a center of excellence that delivers high-quality, ethical, and affordable healthcare. Under his leadership, the hospital continues to embrace modern medical technology, skilled professionals, and international standards of patient care to ensure the best possible outcomes.
-                  </p>
-                  <p>
-                    Recognized for his professionalism, leadership, and dedication, Dr. Nazrul Islam remains committed to advancing women&apos;s health and inspiring excellence in healthcare.
-                  </p>
-                </div>
+                <FacebookStyleExpandableBio
+                  paragraphs={[
+                    "With over 25 years of experience in Gynaecology and Obstetrics, Dr. Nazrul Islam is a distinguished healthcare leader and the Chairman of Raahat Hospital. Throughout his career, he has been dedicated to providing exceptional care for women, combining extensive clinical expertise with compassion and integrity.",
+                    "Dr. Nazrul Islam specializes in comprehensive women's healthcare, including pregnancy care, high-risk obstetrics, gynecological disorders, infertility evaluation, preventive health, and advanced women's wellness services. His patient-centered approach, accurate diagnosis, and commitment to clinical excellence have earned him the trust and respect of thousands of patients.",
+                    "As the Chairman of Raahat Hospital, he is committed to building a center of excellence that delivers high-quality, ethical, and affordable healthcare. Under his leadership, the hospital continues to embrace modern medical technology, skilled professionals, and international standards of patient care to ensure the best possible outcomes.",
+                    "Recognized for his professionalism, leadership, and dedication, Dr. Nazrul Islam remains committed to advancing women's health and inspiring excellence in healthcare."
+                  ]}
+                  initialVisible={1}
+                />
 
                 {/* Quote highlight */}
                 <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50/90 to-indigo-50/70 border border-blue-100 text-blue-950 font-semibold text-sm italic flex items-center gap-3">
@@ -1632,15 +1678,14 @@ export default function HospitalLandingPage() {
                 <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit tracking-tight leading-tight">
                   Dr. Reaz Uddin Ahmed
                 </h3>
-                <p className="text-base text-slate-600 leading-relaxed font-sans">
-                  Dr. Reaz Uddin Ahmed is a distinguished anesthesiologist with more than twenty years of experience in clinical practice. Throughout his medical career, he has been committed to providing safe, compassionate, and patient-centered care, earning the trust and respect of patients, colleagues, and the wider healthcare community.
-                </p>
-                <p className="text-base text-slate-600 leading-relaxed font-sans">
-                  Beyond his achievements in medicine, Dr. Ahmed is also a visionary entrepreneur and educationist. Guided by a strong belief in the transformative power of education, he has played a leading role in establishing and supporting numerous educational institutions. His efforts have created valuable opportunities for students and contributed significantly to the advancement of quality education in his community.
-                </p>
-                <p className="text-base text-slate-600 leading-relaxed font-sans">
-                  Combining professional excellence with social responsibility, Dr. Ahmed has dedicated his life to serving humanity through healthcare, education, and leadership. His unique ability to bridge the fields of medicine and entrepreneurship has enabled him to make a lasting impact on both individual lives and institutional development.
-                </p>
+                <FacebookStyleExpandableBio
+                  paragraphs={[
+                    "Dr. Reaz Uddin Ahmed is a distinguished anesthesiologist with more than twenty years of experience in clinical practice. Throughout his medical career, he has been committed to providing safe, compassionate, and patient-centered care, earning the trust and respect of patients, colleagues, and the wider healthcare community.",
+                    "Beyond his achievements in medicine, Dr. Ahmed is also a visionary entrepreneur and educationist. Guided by a strong belief in the transformative power of education, he has played a leading role in establishing and supporting numerous educational institutions. His efforts have created valuable opportunities for students and contributed significantly to the advancement of quality education in his community.",
+                    "Combining professional excellence with social responsibility, Dr. Ahmed has dedicated his life to serving humanity through healthcare, education, and leadership. His unique ability to bridge the fields of medicine and entrepreneurship has enabled him to make a lasting impact on both individual lives and institutional development."
+                  ]}
+                  initialVisible={1}
+                />
               </div>
             </div>
           </div>
@@ -1671,15 +1716,14 @@ export default function HospitalLandingPage() {
                 <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit tracking-tight leading-tight">
                   Dr. Manjul Islam
                 </h3>
-                <p className="text-base text-slate-600 leading-relaxed font-sans">
-                  Dr. Manjul Islam is a visionary healthcare leader and the Executive Director of Raahat Hospital, dedicated to building a patient-first healthcare ecosystem based on compassion, excellence, and innovation. With a strong commitment to quality medical services and ethical healthcare practices, he has played a vital role in the growth and development of the hospital.
-                </p>
-                <p className="text-base text-slate-600 leading-relaxed font-sans">
-                  Under his leadership, Raahat Hospital continues to enhance its clinical standards, modern infrastructure, and patient care experience, ensuring accessible and affordable healthcare for the community. His focus on continuous improvement, advanced medical technology, and a highly skilled healthcare team reflects his mission to provide world-class treatment with a human touch.
-                </p>
-                <p className="text-base text-slate-600 leading-relaxed font-sans">
-                  Driven by integrity, leadership, and a passion for serving society, Dr. Manjul Islam remains committed to transforming healthcare and improving the lives of patients through excellence in medical care and compassionate service.
-                </p>
+                <FacebookStyleExpandableBio
+                  paragraphs={[
+                    "Dr. Manjul Islam is a visionary healthcare leader and the Executive Director of Raahat Hospital, dedicated to building a patient-first healthcare ecosystem based on compassion, excellence, and innovation. With a strong commitment to quality medical services and ethical healthcare practices, he has played a vital role in the growth and development of the hospital.",
+                    "Under his leadership, Raahat Hospital continues to enhance its clinical standards, modern infrastructure, and patient care experience, ensuring accessible and affordable healthcare for the community. His focus on continuous improvement, advanced medical technology, and a highly skilled healthcare team reflects his mission to provide world-class treatment with a human touch.",
+                    "Driven by integrity, leadership, and a passion for serving society, Dr. Manjul Islam remains committed to transforming healthcare and improving the lives of patients through excellence in medical care and compassionate service."
+                  ]}
+                  initialVisible={1}
+                />
               </div>
             </div>
           </div>
@@ -2045,63 +2089,261 @@ export default function HospitalLandingPage() {
         </div>
       </section>
 
-      {/* CONTACT INFO / LOCATION MAP STRIP */}
-      <section id="contact" className="px-6 py-12 bg-white border-b">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
-              <MapPin className="w-6 h-6" />
-            </div>
+      {/* CONTACT INFO / LOCATION & GOOGLE MAPS SECTION */}
+      <section id="hospital-address" className="px-6 py-16 bg-white border-b scroll-mt-20">
+        <div id="contact" className="max-w-7xl mx-auto space-y-10">
+          
+          {/* Section Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-100">
             <div>
-              <h5 className="font-extrabold text-slate-900">Hospital Address</h5>
-              <p className="text-sm text-slate-600 mt-1">9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam 782002</p>
+              <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200/60 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+                <MapPin className="w-3.5 h-3.5 text-blue-600" />
+                <span>Hospital Location &amp; Directions</span>
+              </div>
+              <h2 className="text-2xl md:text-4xl font-black text-slate-900 font-outfit tracking-tight">
+                Visit Raahat Hospital &amp; Research Centre
+              </h2>
+              <p className="text-sm md:text-base text-slate-600 mt-1 font-sans">
+                Centrally located on Dhing Road, Nagaon with 24×7 emergency access and ambulance parking.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
               <a 
-                href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002" 
+                href={HOSPITAL_MAPS_DIRECT_URL} 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1 mt-1.5"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-full font-bold text-xs md:text-sm shadow-md shadow-blue-100 hover:shadow-lg transition-all flex items-center gap-2 group"
               >
-                Get Directions <ChevronRight className="w-3 h-3" />
+                <Navigation className="w-4 h-4 text-white group-hover:rotate-45 transition-transform" />
+                <span>Open in Google Maps</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
               </a>
+
+              <button
+                type="button"
+                onClick={handleCopyAddress}
+                className="bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-3 rounded-full font-bold text-xs md:text-sm transition-all flex items-center gap-2 border border-slate-200 cursor-pointer"
+                title="Copy complete address to clipboard"
+              >
+                {copiedAddress ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-600" />
+                    <span className="text-emerald-700 font-bold">Address Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4 text-slate-600" />
+                    <span>Copy Address</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
 
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center flex-shrink-0">
-              <PhoneCall className="w-6 h-6" />
+          {/* Location Details & Interactive Direct Map Card */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            
+            {/* Quick Contact & Address Information Grid */}
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              
+              {/* Address Card */}
+              <div className="bg-slate-50/70 p-6 rounded-3xl border border-slate-200/80 flex flex-col justify-between hover:border-blue-300 hover:bg-blue-50/20 transition-all duration-300 group">
+                <div className="space-y-3">
+                  <div className="w-12 h-12 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                    <MapPin className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h5 className="font-extrabold text-slate-900 text-base">Official Hospital Address</h5>
+                    <p className="text-xs text-slate-500 font-mono mt-0.5">Plus Code: 9JCJ+29C</p>
+                    <p className="text-sm text-slate-700 font-medium leading-relaxed mt-2">
+                      9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam 782002
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 mt-4 border-t border-slate-200/80">
+                  <a 
+                    href={HOSPITAL_MAPS_DIRECT_URL} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1.5"
+                  >
+                    <span>Direct Google Maps Location</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+
+              {/* 24x7 Emergency Card */}
+              <div className="bg-rose-50/40 p-6 rounded-3xl border border-rose-100 flex flex-col justify-between hover:border-rose-300 hover:bg-rose-50/70 transition-all duration-300 group">
+                <div className="space-y-3">
+                  <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                    <PhoneCall className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="inline-block bg-rose-100 text-rose-700 font-black text-[10px] px-2 py-0.5 rounded uppercase tracking-wider mb-1">
+                      Priority Lines
+                    </div>
+                    <h5 className="font-extrabold text-slate-900 text-base">24×7 Emergency Support</h5>
+                    <div className="space-y-1 mt-2">
+                      <a 
+                        href="tel:+917002430726" 
+                        className="text-base sm:text-lg font-black text-rose-600 hover:text-rose-700 block font-mono tracking-tight"
+                      >
+                        +91 70024 30726
+                      </a>
+                      <a 
+                        href="tel:+919365400219" 
+                        className="text-base sm:text-lg font-black text-rose-600 hover:text-rose-700 block font-mono tracking-tight"
+                      >
+                        +91 93654 00219
+                      </a>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-2">
+                      Direct lines to Emergency, Trauma &amp; Mobile Ambulance Unit.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 mt-4 border-t border-rose-200/60 flex items-center justify-between gap-2">
+                  <a 
+                    href="tel:+917002430726" 
+                    className="text-xs text-rose-600 font-bold hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Line 1</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </a>
+                  <a 
+                    href="tel:+919365400219" 
+                    className="text-xs text-rose-600 font-bold hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Line 2</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Reception & Help Desk Card */}
+              <div className="bg-emerald-50/40 p-6 rounded-3xl border border-emerald-100 flex flex-col justify-between hover:border-emerald-300 hover:bg-emerald-50/70 transition-all duration-300 group">
+                <div className="space-y-3">
+                  <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                    <Phone className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="inline-block bg-emerald-100 text-emerald-800 font-black text-[10px] px-2 py-0.5 rounded uppercase tracking-wider mb-1">
+                      Inquiries
+                    </div>
+                    <h5 className="font-extrabold text-slate-900 text-base">Reception &amp; OPD Desk</h5>
+                    <a 
+                      href="tel:+918638338913" 
+                      className="text-lg font-black text-emerald-700 hover:text-emerald-800 block mt-2 font-mono tracking-tight"
+                    >
+                      +91 86383 38913
+                    </a>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Doctor OPD schedules, appointment confirmations &amp; test reports.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 mt-4 border-t border-emerald-200/60">
+                  <a 
+                    href="tel:+918638338913" 
+                    className="text-xs text-emerald-700 font-bold hover:underline inline-flex items-center gap-1.5"
+                  >
+                    <span>Call Reception Desk</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Operating Hours Card */}
+              <div className="bg-amber-50/40 p-6 rounded-3xl border border-amber-100 flex flex-col justify-between hover:border-amber-300 hover:bg-amber-50/70 transition-all duration-300 group">
+                <div className="space-y-3">
+                  <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                    <Clock3 className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="inline-block bg-amber-100 text-amber-800 font-black text-[10px] px-2 py-0.5 rounded uppercase tracking-wider mb-1">
+                      Timings
+                    </div>
+                    <h5 className="font-extrabold text-slate-900 text-base">Clinical Hours</h5>
+                    <div className="mt-2 space-y-1 text-xs text-slate-700">
+                      <p><strong className="font-semibold text-slate-900">OPD Clinics:</strong> 6:00 PM — 10:00 AM</p>
+                      <p><strong className="font-semibold text-slate-900">Emergency &amp; ICU:</strong> Open 24 Hours</p>
+                      <p><strong className="font-semibold text-slate-900">Pharmacy &amp; Lab:</strong> 24×7 Available</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-4 mt-4 border-t border-amber-200/60">
+                  <button 
+                    onClick={() => setIsAppointmentModalOpen(true)}
+                    className="text-xs text-amber-800 font-bold hover:underline inline-flex items-center gap-1.5 text-left"
+                  >
+                    <span>Book OPD Appointment</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
             </div>
-            <div>
-              <h5 className="font-extrabold text-slate-900">24×7 Emergency</h5>
-              <a href="tel:+917002430726" className="text-sm font-bold text-rose-600 hover:underline block mt-1">
-                +91 70024 30726
-              </a>
-              <p className="text-xs text-slate-500 mt-0.5">Trauma, ICU &amp; Ambulance 24/7</p>
+
+            {/* Direct Google Maps Live Card */}
+            <div className="lg:col-span-5 flex flex-col">
+              <div className="relative h-full min-h-[340px] rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-slate-100 group flex flex-col justify-between">
+                
+                {/* Background Map Visual */}
+                <div className="absolute inset-0 z-0">
+                  <iframe 
+                    title="Raahat Hospital Google Map Location"
+                    src="https://maps.google.com/maps?q=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002&t=&z=16&ie=UTF8&iwloc=&output=embed" 
+                    className="w-full h-full border-0 pointer-events-auto"
+                    loading="lazy"
+                    aria-label="Google Maps Location of Raahat Hospital"
+                  />
+                </div>
+
+                {/* Top Badge Overlay */}
+                <div className="relative z-10 p-4 pointer-events-none">
+                  <div className="inline-flex items-center gap-2 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-md border border-slate-200/80 text-xs font-bold text-slate-800">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Raahat Hospital Live Map</span>
+                  </div>
+                </div>
+
+                {/* Bottom Action Bar */}
+                <div className="relative z-10 p-5 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-transparent">
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-xs font-bold text-teal-300 uppercase tracking-wider font-sans">Nagaon, Assam</p>
+                      <h4 className="text-white font-extrabold text-lg leading-tight font-outfit">
+                        Raahat Hospital &amp; Research Centre
+                      </h4>
+                      <p className="text-xs text-slate-200 line-clamp-1 mt-0.5">
+                        Dhing Rd, Haibargaon, Shillongoni, Nagaon
+                      </p>
+                    </div>
+
+                    <a 
+                      href={HOSPITAL_MAPS_DIRECT_URL} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-2xl text-xs md:text-sm transition-all shadow-md flex items-center justify-center gap-2"
+                    >
+                      <Navigation className="w-4 h-4" />
+                      <span>Start GPS Navigation</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+
+              </div>
             </div>
+
           </div>
 
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center flex-shrink-0">
-              <Phone className="w-6 h-6" />
-            </div>
-            <div>
-              <h5 className="font-extrabold text-slate-900">Reception &amp; OPD</h5>
-              <a href="tel:+918638338913" className="text-sm font-bold text-emerald-700 hover:underline block mt-1">
-                +91 86383 38913
-              </a>
-              <p className="text-xs text-slate-500 mt-0.5">Appointments &amp; Inquiries</p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center flex-shrink-0">
-              <Clock3 className="w-6 h-6" />
-            </div>
-            <div>
-              <h5 className="font-extrabold text-slate-900">Operating Hours</h5>
-              <p className="text-sm text-slate-600 mt-1">OPD: 6:00 PM — 10:00 AM</p>
-              <p className="text-xs text-slate-500 mt-0.5">In-patient &amp; Emergency: 24 Hours</p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -2127,6 +2369,18 @@ export default function HospitalLandingPage() {
             <p className="text-sm leading-relaxed text-slate-400">
               Compassion. Innovation. Excellence in Healthcare. Delivering advanced, patient-centered medical care every day.
             </p>
+            <div className="pt-2">
+              <a 
+                href={HOSPITAL_MAPS_DIRECT_URL} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-xs font-bold text-teal-400 hover:text-teal-300 transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Open in Google Maps</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
           </div>
 
           {/* Column 2: Explore */}
@@ -2140,7 +2394,7 @@ export default function HospitalLandingPage() {
               <li><a href="#hospital-address" className="hover:text-white transition">Address &amp; Location</a></li>
               <li><a href="#team-gallery" className="hover:text-white transition">Team Gallery</a></li>
               <li><a href="#specialties" className="hover:text-white transition">Services</a></li>
-              <li><button onClick={() => setIsAppointmentModalOpen(true)} className="hover:text-white text-left transition">Book Appointment</button></li>
+              <li><button onClick={() => setIsAppointmentModalOpen(true)} className="hover:text-white text-left transition cursor-pointer">Book Appointment</button></li>
               <li><a href="#contact" className="hover:text-white transition">Contact</a></li>
             </ul>
           </div>
@@ -2163,12 +2417,25 @@ export default function HospitalLandingPage() {
 
           {/* Column 4: Contact */}
           <div>
-            <h5 className="font-bold text-white mb-4 uppercase tracking-wider text-xs">Contact</h5>
+            <h5 className="font-bold text-white mb-4 uppercase tracking-wider text-xs">Contact &amp; Location</h5>
             <div className="space-y-3 text-sm">
-              <p className="text-slate-300 font-semibold">Raahat Hospital, Nagaon, Assam</p>
+              <div>
+                <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Hospital Address:</p>
+                <a 
+                  href={HOSPITAL_MAPS_DIRECT_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="text-slate-200 font-semibold hover:text-teal-300 transition block mt-0.5 leading-snug"
+                >
+                  9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam 782002
+                </a>
+              </div>
               <div>
                 <p className="text-xs text-rose-400 font-bold uppercase tracking-wider">24×7 Emergency:</p>
-                <a href="tel:+917002430726" className="text-slate-200 font-semibold hover:text-white transition">+91 70024 30726</a>
+                <div className="space-y-0.5 mt-0.5">
+                  <a href="tel:+917002430726" className="text-slate-200 font-semibold hover:text-white transition block font-mono">+91 70024 30726</a>
+                  <a href="tel:+919365400219" className="text-slate-200 font-semibold hover:text-white transition block font-mono">+91 93654 00219</a>
+                </div>
               </div>
               <div>
                 <p className="text-xs text-emerald-400 font-bold uppercase tracking-wider">Reception / Help Desk:</p>
@@ -2256,36 +2523,42 @@ export default function HospitalLandingPage() {
                     </div>
 
                     <form onSubmit={handleFormSubmit} className="space-y-4">
-                      {formData.doctor && formData.doctor !== 'Any Specialist' && formData.date && (
-                        <div className={`p-3 rounded-2xl border text-xs font-semibold transition-all ${
-                          getBookedSlotCount(formData.doctor, formData.date) >= 20
-                            ? 'bg-rose-50 border-rose-200 text-rose-800'
-                            : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                        }`}>
-                          <div className="flex items-center justify-between">
-                            <span className="flex items-center gap-1.5 font-bold">
-                              <Clock className="w-4 h-4 text-emerald-600" />
-                              {formData.doctor} Slot Status:
-                            </span>
-                            <span className={`px-2.5 py-0.5 rounded-full font-black text-[11px] ${
-                              getBookedSlotCount(formData.doctor, formData.date) >= 20
-                                ? 'bg-rose-600 text-white'
-                                : 'bg-emerald-600 text-white'
-                            }`}>
-                              {getBookedSlotCount(formData.doctor, formData.date)} / 20 Booked
-                            </span>
+                      {formData.doctor && formData.doctor !== 'Any Specialist' && formData.date && (() => {
+                        const slotLimit = getDoctorSlotLimit(formData.doctor);
+                        const booked = getBookedSlotCount(formData.doctor, formData.date);
+                        const isFull = booked >= slotLimit;
+                        const remaining = Math.max(0, slotLimit - booked);
+                        return (
+                          <div className={`p-3 rounded-2xl border text-xs font-semibold transition-all ${
+                            isFull
+                              ? 'bg-rose-50 border-rose-200 text-rose-800'
+                              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          }`}>
+                            <div className="flex items-center justify-between">
+                              <span className="flex items-center gap-1.5 font-bold">
+                                <Clock className={`w-4 h-4 ${isFull ? 'text-rose-600' : 'text-emerald-600'}`} />
+                                {formData.doctor} Slot Status:
+                              </span>
+                              <span className={`px-2.5 py-0.5 rounded-full font-black text-[11px] ${
+                                isFull
+                                  ? 'bg-rose-600 text-white'
+                                  : 'bg-emerald-600 text-white'
+                              }`}>
+                                {booked} / {slotLimit} Booked
+                              </span>
+                            </div>
+                            {isFull ? (
+                              <p className="text-[11px] text-rose-700 mt-1 font-bold">
+                                ⚠️ This doctor is fully booked for {formData.date} ({slotLimit}/{slotLimit} slots reached). Please pick another date or specialist.
+                              </p>
+                            ) : (
+                              <p className="text-[11px] text-emerald-700 mt-1">
+                                ✓ {remaining} available slot{remaining === 1 ? '' : 's'} remaining for {formData.date} (Daily cap: {slotLimit} slots).
+                              </p>
+                            )}
                           </div>
-                          {getBookedSlotCount(formData.doctor, formData.date) >= 20 ? (
-                            <p className="text-[11px] text-rose-700 mt-1 font-bold">
-                              ⚠️ This doctor is fully booked for {formData.date} (20/20 slots reached). Please pick another date or specialist.
-                            </p>
-                          ) : (
-                            <p className="text-[11px] text-emerald-700 mt-1">
-                              ✓ {20 - getBookedSlotCount(formData.doctor, formData.date)} available slots remaining for {formData.date}.
-                            </p>
-                          )}
-                        </div>
-                      )}
+                        );
+                      })()}
                       <div>
                         <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Your Full Name</label>
                         <input 
@@ -2646,7 +2919,13 @@ export default function HospitalLandingPage() {
                         href="tel:+917002430726" 
                         className="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-center py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow"
                       >
-                        <PhoneCall className="w-4 h-4 text-white" /> Emergency Helpline: +91 70024 30726
+                        <PhoneCall className="w-4 h-4 text-white" /> Emergency Helpline 1: +91 70024 30726
+                      </a>
+                      <a 
+                        href="tel:+919365400219" 
+                        className="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-center py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow"
+                      >
+                        <PhoneCall className="w-4 h-4 text-white" /> Emergency Helpline 2: +91 93654 00219
                       </a>
                       <a 
                         href="tel:+918638338913" 
@@ -2763,8 +3042,8 @@ export default function HospitalLandingPage() {
                         <p className="text-xs text-slate-700 leading-tight font-semibold">{selectedDoctor.timings}</p>
                       </div>
                       <div>
-                        <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">Satisfaction</h5>
-                        <p className="text-xs text-emerald-600 leading-tight font-semibold">{selectedDoctor.reviews}</p>
+                        <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-1">Daily OPD Capacity</h5>
+                        <p className="text-xs text-blue-700 leading-tight font-semibold">{getDoctorSlotLimit(selectedDoctor)} Slots Maximum</p>
                       </div>
                     </div>
                   </div>

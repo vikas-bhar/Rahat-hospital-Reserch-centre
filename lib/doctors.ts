@@ -12,9 +12,17 @@ export interface Doctor {
   maxSlots?: number;
 }
 
+export const DEFAULT_DOCTOR_AVATAR = '/default-doctor-avatar.jpg';
+
 export function getDirectImageUrl(url: string): string {
-  if (!url) return 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95';
+  if (!url) return DEFAULT_DOCTOR_AVATAR;
   const trimmed = url.trim();
+  if (
+    trimmed === 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95' || 
+    trimmed.includes('Whats-App-Image-2026-07-15-at-21-56-53.jpg')
+  ) {
+    return DEFAULT_DOCTOR_AVATAR;
+  }
   // Transform share links like https://ibb.co/HASH to direct image URL https://i.ibb.co/HASH/image.jpg
   const match = trimmed.match(/^https?:\/\/ibb\.co\/([a-zA-Z0-9]+)\/?$/);
   if (match && match[1]) {
@@ -64,7 +72,7 @@ export const staticDoctors: Doctor[] = [
     experience: 'Over 10 years',
     reviews: '98% Patient Approval',
     timings: 'OPD: 3:00 PM (Daily)',
-    maxSlots: 20
+    maxSlots: 10
   },
   { 
     name: 'Dr. Ashif Ikbal', 
@@ -109,9 +117,9 @@ export const staticDoctors: Doctor[] = [
   { 
     name: 'Dr. Noushim Akram Huda', 
     specialty: '🧠 Neurology', 
-    details: '(MBBS, MS, MCH) | Consultant Urology Specialist',
+    details: '(MBBS, MS, MCH) | Consultant Neurology Specialist',
     avatar: 'https://imgh.in/host/uc9l8p',
-    bio: 'Consultant Urology Specialist (MBBS, MS, MCH) providing comprehensive neurological and urological consultations, advanced diagnostics, and specialist care.',
+    bio: 'Consultant Neurology Specialist (MBBS, MS, MCH) providing comprehensive neurological consultations, advanced brain, spine & nerve diagnostics, and specialist care.',
     education: 'MBBS, MS, MCH',
     experience: '8+ years',
     reviews: '98% Success Rate',
@@ -124,7 +132,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Nur Yeasin', 
     specialty: '👶 Pediatrics & Neonatology', 
     details: 'DCH | Pediatrician & Neonatologist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: DEFAULT_DOCTOR_AVATAR,
     bio: 'Pediatric specialist focused on neonatal intensive care, child health, and infant wellness.',
     education: 'MBBS, DCH',
     experience: '6+ years',
@@ -166,7 +174,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Mohd Abdul Halim', 
     specialty: '👂 ENT', 
     details: 'DLO | Consultant ENT Specialist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: DEFAULT_DOCTOR_AVATAR,
     bio: 'Consultant ENT Specialist dedicated to ear, nose, and throat diagnostic and surgical care.',
     education: 'MBBS, DLO',
     experience: '6+ years',
@@ -178,7 +186,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Rubia Parbin', 
     specialty: '👂 ENT', 
     details: 'DLO | Consultant ENT Specialist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: DEFAULT_DOCTOR_AVATAR,
     bio: 'Experienced ENT Specialist diagnosing and treating complex auditory, sinus, and throat conditions.',
     education: 'MBBS, DLO',
     experience: '7+ years',
@@ -192,7 +200,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. M.I. Afsar', 
     specialty: '🩺 Dermatology', 
     details: 'MD (Dermatologist) | Skin Specialist',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: DEFAULT_DOCTOR_AVATAR,
     bio: 'Consultant Dermatologist specializing in clinical dermatology, skin disorders, and cosmetology.',
     education: 'MBBS, MD',
     experience: '9+ years',
@@ -220,7 +228,7 @@ export const staticDoctors: Doctor[] = [
     name: 'Dr. Asif Afsar', 
     specialty: '✂️ General Surgery', 
     details: 'MS | Consultant General Surgeon',
-    avatar: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg',
+    avatar: DEFAULT_DOCTOR_AVATAR,
     bio: 'Consultant General Surgeon specializing in abdominal operations, trauma, and surgical critical care.',
     education: 'MBBS, MS',
     experience: '9+ years',
@@ -243,4 +251,176 @@ export const staticDoctors: Doctor[] = [
     maxSlots: 20
   }
 ];
+
+export function normalizeSpecialty(str: string): string {
+  if (!str) return '';
+  // Remove non-alphanumeric characters (including emojis), then trim and lowercase
+  let norm = str.replace(/[^\w\s]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+
+  // Standardize common variant spellings
+  if (norm.includes('orthoped') || norm.includes('orthopaed')) return 'orthopaedics';
+  if (norm.includes('gyn') || norm.includes('obstet') || norm.includes('obstret')) return 'gynaecology obstetrics';
+  if (norm.includes('ophth')) return 'ophthalmology';
+  if (norm.includes('endo') || (norm.includes('lap') && norm.includes('general'))) return 'general endo lap surgery';
+  if (norm.includes('neuropsychiatry')) return 'neuropsychiatry';
+
+  return norm;
+}
+
+export function getDoctorSlotLimit(doc: Doctor | { name?: string; maxSlots?: number } | string | null | undefined): number {
+  if (!doc) return 20;
+  if (typeof doc === 'string') {
+    const norm = doc.trim().toLowerCase();
+    if (norm === 'any specialist' || !norm) return 20;
+    if (norm.includes('ariful haque')) return 10;
+    const staticMatch = staticDoctors.find(s => s.name.trim().toLowerCase() === norm);
+    if (staticMatch && staticMatch.maxSlots) return staticMatch.maxSlots;
+    return 20;
+  }
+  if (doc.name && doc.name.toLowerCase().includes('ariful haque')) {
+    return doc.maxSlots === 20 ? 10 : (doc.maxSlots || 10);
+  }
+  if (doc.maxSlots && typeof doc.maxSlots === 'number') {
+    return doc.maxSlots;
+  }
+  return 20;
+}
+
+export function getStoredDoctors(): Doctor[] {
+  const withIds = (arr: Doctor[]): Doctor[] => arr.map((d) => {
+    const avatar = d.avatar ? getDirectImageUrl(d.avatar) : 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95';
+    const calculatedMaxSlots = getDoctorSlotLimit(d);
+    return {
+      id: d.id || `local-${(d.name || 'doctor').replace(/\s+/g, '-').toLowerCase()}`,
+      ...d,
+      maxSlots: calculatedMaxSlots,
+      avatar
+    };
+  });
+
+  if (typeof window === 'undefined') return withIds(staticDoctors);
+
+  try {
+    const deletedRaw = localStorage.getItem('raahat_deleted_doctors');
+    const deletedSet = new Set<string>();
+    if (deletedRaw) {
+      try {
+        const parsedDeleted = JSON.parse(deletedRaw);
+        if (Array.isArray(parsedDeleted)) {
+          parsedDeleted.forEach((item: string) => {
+            if (item) deletedSet.add(item.toLowerCase().trim());
+          });
+        }
+      } catch {}
+    }
+
+    const storedRaw = localStorage.getItem('raahat_local_doctors');
+    let currentList: Doctor[] = [];
+
+    if (storedRaw) {
+      try {
+        const parsed = JSON.parse(storedRaw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const localMap = new Map(parsed.map((p: any) => [p.name?.trim().toLowerCase(), p]));
+          
+          const baseStatic = staticDoctors
+            .filter(s => {
+              const nameKey = s.name.trim().toLowerCase();
+              const idKey = `local-${s.name.replace(/\s+/g, '-').toLowerCase()}`;
+              return !deletedSet.has(nameKey) && !deletedSet.has(idKey);
+            })
+            .map(s => {
+              const key = s.name.trim().toLowerCase();
+              if (localMap.has(key)) {
+                const localDoc = localMap.get(key);
+                return {
+                  ...s,
+                  ...localDoc,
+                  avatar: localDoc.avatar || s.avatar
+                };
+              }
+              return s;
+            });
+
+          const staticNames = new Set(staticDoctors.map(s => s.name.trim().toLowerCase()));
+          const customDocs = parsed.filter((p: any) => {
+            if (!p || !p.name) return false;
+            const nameKey = p.name.trim().toLowerCase();
+            const idKey = (p.id || '').toLowerCase().trim();
+            if (deletedSet.has(nameKey) || (idKey && deletedSet.has(idKey))) return false;
+            return !staticNames.has(nameKey);
+          });
+
+          currentList = [...baseStatic, ...customDocs];
+        }
+      } catch {}
+    }
+
+    if (currentList.length === 0) {
+      currentList = staticDoctors.filter(s => {
+        const nameKey = s.name.trim().toLowerCase();
+        const idKey = `local-${s.name.replace(/\s+/g, '-').toLowerCase()}`;
+        return !deletedSet.has(nameKey) && !deletedSet.has(idKey);
+      });
+    }
+
+    return withIds(currentList);
+  } catch {
+    return withIds(staticDoctors);
+  }
+}
+
+export function saveStoredDoctors(docList: Doctor[]) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem('raahat_local_doctors', JSON.stringify(docList));
+    window.dispatchEvent(new Event('raahat_doctors_updated'));
+  } catch (e) {
+    console.warn("Failed to save doctors to localStorage:", e);
+  }
+}
+
+export function deleteStoredDoctor(doctorIdOrName: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    const norm = doctorIdOrName.trim().toLowerCase();
+    
+    const deletedRaw = localStorage.getItem('raahat_deleted_doctors');
+    let deletedList: string[] = [];
+    if (deletedRaw) {
+      try {
+        deletedList = JSON.parse(deletedRaw) || [];
+      } catch {}
+    }
+    if (!deletedList.includes(norm)) {
+      deletedList.push(norm);
+    }
+    localStorage.setItem('raahat_deleted_doctors', JSON.stringify(deletedList));
+
+    const current = getStoredDoctors();
+    const filtered = current.filter(d => {
+      const matchId = (d.id || '').trim().toLowerCase() === norm;
+      const matchName = (d.name || '').trim().toLowerCase() === norm;
+      return !matchId && !matchName;
+    });
+    localStorage.setItem('raahat_local_doctors', JSON.stringify(filtered));
+    window.dispatchEvent(new Event('raahat_doctors_updated'));
+  } catch (e) {
+    console.warn("Failed to delete doctor:", e);
+  }
+}
+
+export function resetStoredDoctors() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem('raahat_deleted_doctors');
+    localStorage.setItem('raahat_local_doctors', JSON.stringify(staticDoctors));
+    window.dispatchEvent(new Event('raahat_doctors_updated'));
+  } catch (e) {
+    console.warn("Failed to reset doctors:", e);
+  }
+}
 
