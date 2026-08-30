@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { staticDoctors as doctors, getDirectImageUrl, getStoredDoctors, normalizeSpecialty, getDoctorSlotLimit } from '../lib/doctors';
 
 import React, { useState, useEffect } from 'react';
@@ -1260,12 +1262,16 @@ export default function HospitalLandingPage() {
                           <div className="flex-1 flex flex-col">
                             <div 
                               onClick={() => setSelectedDoctor(doc)}
-                              className="relative w-full h-60 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-4 group-hover:shadow-md transition-all duration-500 shrink-0"
+                              className="relative w-full h-64 sm:h-72 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-4 group-hover:shadow-md transition-all duration-500 shrink-0"
                             >
                               <DoctorAvatarImage 
                                 src={doc.avatar || (doc as any).image || ''} 
                                 alt={doc.name} 
-                                className="object-cover object-center transition-transform duration-500 group-hover:scale-105" 
+                                className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+                                  doc.name.toLowerCase().includes('zakaria') 
+                                    ? 'object-top' 
+                                    : 'object-[center_20%] scale-110 -translate-y-2'
+                                }`} 
                               />
                               <div className="absolute top-3 right-3 z-10">
                                 <span className="inline-block text-[10px] font-extrabold bg-blue-600/95 text-white backdrop-blur-sm px-2.5 sm:px-3.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
