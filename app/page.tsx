@@ -1260,7 +1260,7 @@ export default function HospitalLandingPage() {
                           <div className="flex-1 flex flex-col">
                             <div 
                               onClick={() => setSelectedDoctor(doc)}
-                              className="relative w-full h-48 sm:h-56 md:h-60 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-4 group-hover:shadow-md transition-all duration-500 shrink-0"
+                              className="relative w-full h-60 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-4 group-hover:shadow-md transition-all duration-500 shrink-0"
                             >
                               <DoctorAvatarImage 
                                 src={doc.avatar || (doc as any).image || ''} 
