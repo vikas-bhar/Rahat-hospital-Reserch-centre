@@ -134,91 +134,91 @@ function DoctorAvatarImage({ src, alt, className = "object-cover object-center" 
 const specialties = [
   { 
     icon: Stethoscope, 
-    title: '🏥 Medicine', 
-    desc: 'General medicine, chronic disease management, diabetes and wellness care.',
+    title: '🏥 General Medicine & Diabetes Care in Nagaon', 
+    desc: 'General medicine, chronic disease management, diabetes and wellness care in Nagaon.',
     color: 'bg-blue-50 text-blue-700 border-blue-200',
     accent: 'bg-blue-600'
   },
   { 
     icon: Activity, 
-    title: '🦴 Orthopaedics', 
-    desc: 'Comprehensive bone, joint, spine diagnostics and complex trauma care.',
+    title: '🦴 Orthopaedic Surgery & Trauma Care in Assam', 
+    desc: 'Comprehensive bone, joint, spine diagnostics and complex trauma care in Nagaon.',
     color: 'bg-amber-50 text-amber-700 border-amber-200',
     accent: 'bg-amber-600'
   },
   { 
     icon: Scissors, 
-    title: '✂️ General & Endo-Lap Surgery', 
+    title: '✂️ General & Endo-Laparoscopic Surgery Nagaon', 
     desc: 'Minimally invasive keyhole procedures and endo-laparoscopic surgeries.',
     color: 'bg-red-50 text-red-700 border-red-200',
     accent: 'bg-red-600'
   },
   { 
     icon: Baby, 
-    title: '👶 Pediatrics & Neonatology', 
-    desc: 'Newborn care, infant wellness, and pediatric critical support.',
+    title: '👶 Pediatrics & Newborn Care Centre', 
+    desc: 'Newborn care, infant wellness, and pediatric critical support in Nagaon.',
     color: 'bg-rose-50 text-rose-700 border-rose-200',
     accent: 'bg-rose-500'
   },
   { 
     icon: HeartHandshake, 
-    title: '🤰 Gynaecology & Obstetrics', 
+    title: '🤰 Gynaecology & Advanced Obstetrics Nagaon', 
     desc: 'Full-spectrum women\'s wellness, advanced maternity, and obstetric care.',
     color: 'bg-purple-50 text-purple-700 border-purple-200',
     accent: 'bg-purple-600'
   },
   { 
     icon: Droplets, 
-    title: '💧 Urology', 
+    title: '💧 Urology & Stone Care Clinic Nagaon', 
     desc: 'Expert care for kidney, bladder, prostate, and urinary disorders.',
     color: 'bg-cyan-50 text-cyan-700 border-cyan-200',
     accent: 'bg-cyan-600'
   },
   { 
     icon: Scissors, 
-    title: '✂️ General Surgery', 
+    title: '✂️ Advanced General Surgery Nagaon', 
     desc: 'Surgical interventions for major systemic diseases and trauma.',
     color: 'bg-orange-50 text-orange-700 border-orange-200',
     accent: 'bg-orange-600'
   },
   { 
     icon: Brain, 
-    title: '🧠 Neurology', 
+    title: '🧠 Neurology & Brain Health Specialist Nagaon', 
     desc: 'Advanced diagnosis and therapies for brain, nerve, and spinal disorders.',
     color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
     accent: 'bg-indigo-600'
   },
   { 
     icon: Brain, 
-    title: '🧠 Neuropsychiatry', 
+    title: '🧠 Neuropsychiatry & Mental Healthcare', 
     desc: 'Dual care for interrelated neurological conditions and mental health.',
     color: 'bg-violet-50 text-violet-700 border-violet-200',
     accent: 'bg-violet-600'
   },
   { 
     icon: Eye, 
-    title: '👁️ Ophthalmology', 
+    title: '👁️ Ophthalmology & Eye Surgery Nagaon', 
     desc: 'Comprehensive vision correction, cataract surgeries, and retina care.',
     color: 'bg-teal-50 text-teal-700 border-teal-200',
     accent: 'bg-teal-600'
   },
   { 
     icon: Ear, 
-    title: '👂 ENT', 
+    title: '👂 ENT (Ear, Nose & Throat) Specialist', 
     desc: 'Advanced ear, nose, throat, head and neck therapies.',
     color: 'bg-orange-50 text-orange-700 border-orange-200',
     accent: 'bg-orange-600'
   },
   { 
     icon: FlaskConical, 
-    title: '🔬 Pathology', 
+    title: '🔬 24/7 Pathology & Advanced Diagnostics Nagaon', 
     desc: 'Advanced diagnostic screening, laboratory analyses, and comprehensive histopathology services.',
     color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     accent: 'bg-emerald-600'
   },
   { 
     icon: Sparkles, 
-    title: '🩺 Dermatology', 
+    title: '🩺 Dermatology & Skin Care Clinic', 
     desc: 'Consultant skin care, treatment for skin disorders, allergies, hair, and clinical cosmetology.',
     color: 'bg-pink-50 text-pink-700 border-pink-200',
     accent: 'bg-pink-600'
@@ -900,9 +900,9 @@ export default function HospitalLandingPage() {
     <div className="min-h-screen bg-slate-50/50 font-sans text-slate-900 overflow-y-auto overflow-x-hidden selection:bg-blue-600 selection:text-white">
       
       {/* HEADER SECTION */}
-      <header className="px-6 py-4 border-b bg-white/90 backdrop-blur-md sticky top-0 z-40 transition-all shadow-sm">
+      <header className="px-6 h-[61px] flex items-center border-b bg-white/95 backdrop-blur-md fixed top-0 left-0 right-0 z-50 transition-all shadow-sm">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-          <a href="/" className="flex items-center gap-3.5 cursor-pointer select-none group" title="Raahat Hospital Home">
+          <a href="/" style={{ marginTop: '-12px', marginLeft: '-7px' }} className="flex items-center gap-3.5 cursor-pointer select-none group" title="Raahat Hospital Home">
             <RaahatLogo className="h-[55px] w-[55px] md:h-[65px] md:w-[65px] transition-transform duration-300 group-hover:scale-105" />
             <div className="flex flex-col">
               <span className="font-black text-[#0B4DA2] tracking-tight text-lg md:text-2xl font-outfit leading-none">
@@ -949,7 +949,7 @@ export default function HospitalLandingPage() {
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
             className="lg:hidden p-2 text-slate-700 hover:text-blue-600 transition focus:outline-none"
           >
-            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {isMobileMenuOpen ? <X style={{ marginTop: '-15px' }} className="w-6 h-6" /> : <Menu style={{ marginTop: '-15px' }} className="w-6 h-6" />}
           </button>
         </div>
       </header>
@@ -961,7 +961,7 @@ export default function HospitalLandingPage() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="lg:hidden fixed top-[73px] left-0 right-0 bg-white border-b shadow-xl z-30 p-6 space-y-4"
+            className="lg:hidden fixed top-[85px] left-0 right-0 bg-white border-b shadow-xl z-50 p-6 space-y-4"
           >
             <nav className="flex flex-col space-y-4 font-semibold text-slate-700">
               <a href="#home" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Home</a>
@@ -1009,7 +1009,7 @@ export default function HospitalLandingPage() {
       </AnimatePresence>
 
       {/* HERO SECTION */}
-      <section id="home" className="relative px-6 py-16 md:py-24 overflow-hidden" suppressHydrationWarning={true}>
+      <section id="home" className="relative px-6 pt-28 pb-16 md:pt-32 md:py-24 overflow-hidden" suppressHydrationWarning={true}>
         {/* Hospital building background wallpaper */}
         <div className="absolute inset-0 -z-10 pointer-events-none bg-transparent">
           <Image 
@@ -1032,10 +1032,8 @@ export default function HospitalLandingPage() {
               <span>Multi-Specialty Hospital · Care 4 Cure</span>
             </div>
 
-            <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-none tracking-tight font-outfit">
-              Compassion.<br />
-              Innovation.<br />
-              <span className="text-blue-600">Excellence in Healthcare.</span>
+            <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight tracking-tight font-outfit">
+              Multi-Specialty Hospital in Nagaon, Assam | <span className="text-blue-600">Raahat Hospital & Research Centre</span>
             </h1>
 
             <p className="text-sm md:text-base text-slate-700 leading-relaxed max-w-2xl font-sans font-medium">

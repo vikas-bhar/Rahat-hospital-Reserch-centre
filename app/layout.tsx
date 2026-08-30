@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: 'Raahat Hospital | Multi-Specialty Hospital & Research Centre, Nagaon, Assam',
-  description: 'Raahat Hospital in Nagaon, Assam provides 24/7 Emergency Care, Advanced Diagnostics (CT Scan, Digital X-Ray, Pathology), Modular OT, and Multi-Specialty Consultations in Urology, Neurology, Cardiology, Orthopaedics, and Surgery.',
+  description: 'Raahat Hospital is a premier 24x7 multi-specialty hospital in Nagaon, Assam offering ICU, emergency trauma care, gynecology, orthopedics, and advanced diagnostics.',
   keywords: [
     'Raahat Hospital',
     'Hospital in Nagaon',
@@ -54,22 +54,22 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IN',
     url: 'https://raahat-hospital.com',
-    siteName: 'Raahat Hospital',
-    title: 'Raahat Hospital | Multi-Specialty Hospital & Research Centre',
-    description: 'Premier multi-specialty healthcare and 24/7 emergency hospital in Nagaon, Assam. Book doctor appointments, view specialist OPD schedules, and explore facilities.',
+    siteName: 'Raahat Hospital & Research Centre',
+    title: 'Raahat Hospital | Multi-Specialty Hospital & Research Centre, Nagaon, Assam',
+    description: 'Raahat Hospital is a premier 24x7 multi-specialty hospital in Nagaon, Assam offering ICU, emergency trauma care, gynecology, orthopedics, and advanced diagnostics.',
     images: [
       {
         url: '/hospital-og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'Raahat Hospital Nagaon Building and Medical Infrastructure',
+        alt: 'Raahat Hospital Nagaon reception and patient lobby',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Raahat Hospital - Care 4 Cure | Nagaon, Assam',
-    description: '24/7 Emergency & Multi-Specialty Healthcare in Nagaon. Online doctor appointments & clinical consultations.',
+    title: 'Raahat Hospital | Multi-Specialty Hospital & Research Centre, Nagaon, Assam',
+    description: 'Raahat Hospital is a premier 24x7 multi-specialty hospital in Nagaon, Assam offering ICU, emergency trauma care, gynecology, orthopedics, and advanced diagnostics.',
     images: ['/hospital-og-image.jpg'],
   },
   alternates: {
@@ -77,79 +77,121 @@ export const metadata: Metadata = {
   },
 };
 
-const hospitalSchema = {
-  '@context': 'https://schema.org',
-  '@type': ['Hospital', 'MedicalOrganization', 'EmergencyService'],
-  name: 'Raahat Hospital',
-  alternateName: 'Raahat Hospital & Research Centre',
-  description: 'Multi-Specialty Hospital and Research Centre in Nagaon, Assam providing 24/7 emergency care, advanced diagnostics, modular operating theatres, and comprehensive specialist consultations.',
-  url: 'https://raahat-hospital.com',
-  logo: 'https://raahat-hospital.com/raahat_logo.png',
-  image: 'https://raahat-hospital.com/hospital-og-image.jpg',
-  telephone: '+919854012345',
-  email: 'info@raahathospital.com',
-  priceRange: '₹₹',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: '9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni',
-    addressLocality: 'Nagaon',
-    addressRegion: 'Assam',
-    postalCode: '782002',
-    addressCountry: 'IN',
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': ['Hospital', 'MedicalOrganization', 'EmergencyService'],
+    name: 'Raahat Hospital & Research Centre',
+    alternateName: 'Raahat Hospital',
+    description: 'Raahat Hospital is a premier 24x7 multi-specialty hospital in Nagaon, Assam offering ICU, emergency trauma care, gynecology, orthopedics, and advanced diagnostics.',
+    url: 'https://raahat-hospital.com',
+    logo: 'https://raahat-hospital.com/raahat_logo.png',
+    image: 'https://raahat-hospital.com/hospital-og-image.jpg',
+    telephone: ['+91 70024 30726', '+91 86383 38913'],
+    email: 'info@raahathospital.com',
+    priceRange: '₹₹',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Dhing Rd, Haibargaon, Shillongoni',
+      addressLocality: 'Nagaon',
+      addressRegion: 'Assam',
+      postalCode: '782002',
+      addressCountry: 'IN',
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: 26.3533,
+      longitude: 92.6841,
+    },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ],
+        opens: '00:00',
+        closes: '23:59',
+        description: '24/7 Emergency & ICU Services',
+      },
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ],
+        opens: '09:00',
+        closes: '21:00',
+        description: 'Outpatient Department (OPD) & Specialist Consultations',
+      },
+    ],
+    medicalSpecialty: [
+      'Gynaecology & Obstetrics',
+      'Orthopaedic Surgery & Trauma Care',
+      'General Medicine & Diabetes Care',
+      'Urology & Endo-Urology',
+      'Neurology & Neurosurgery',
+      'Ophthalmology',
+      'ENT (Ear, Nose, Throat)',
+      'General & Endo-Lap Surgery',
+      'Pathology & Advanced Diagnostics'
+    ],
   },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: 26.3533,
-    longitude: 92.6841,
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Physician',
+    name: 'Dr. Nazrul Islam',
+    jobTitle: 'Chairman & Senior Consultant – Gynaecology & Obstetrics',
+    medicalSpecialty: 'Gynaecology & Obstetrics',
+    worksFor: {
+      '@type': 'Hospital',
+      name: 'Raahat Hospital & Research Centre',
+    },
   },
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: [
-        'Monday',
-        'Tuesday',
-        'Wednesday',
-        'Thursday',
-        'Friday',
-        'Saturday',
-        'Sunday',
-      ],
-      opens: '00:00',
-      closes: '23:59',
-      description: '24/7 Emergency & Inpatient Services',
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Physician',
+    name: 'Dr. S.M.A Zakaria',
+    jobTitle: 'Consultant Gynaecologist & Obstetrician',
+    medicalSpecialty: 'Gynaecology & Obstetrics',
+    worksFor: {
+      '@type': 'Hospital',
+      name: 'Raahat Hospital & Research Centre',
     },
-  ],
-  availableService: [
-    {
-      '@type': 'MedicalProcedure',
-      name: '24/7 Emergency & Critical Care',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Physician',
+    name: 'Dr. Noushim Akram Huda',
+    jobTitle: 'Consultant Urologist & Surgeon',
+    medicalSpecialty: 'Urology',
+    worksFor: {
+      '@type': 'Hospital',
+      name: 'Raahat Hospital & Research Centre',
     },
-    {
-      '@type': 'MedicalProcedure',
-      name: 'Urology & Endo-Urology Surgery',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Physician',
+    name: 'Dr. Khursid Alam',
+    jobTitle: 'Consultant Neurology Specialist',
+    medicalSpecialty: 'Neurology',
+    worksFor: {
+      '@type': 'Hospital',
+      name: 'Raahat Hospital & Research Centre',
     },
-    {
-      '@type': 'MedicalProcedure',
-      name: 'Neurology Consultation & Diagnostics',
-    },
-    {
-      '@type': 'MedicalProcedure',
-      name: 'Advanced Modular Operation Theatres',
-    },
-    {
-      '@type': 'MedicalProcedure',
-      name: 'Computed Tomography (CT Scan) & Digital X-Ray',
-    },
-    {
-      '@type': 'MedicalProcedure',
-      name: 'Dialysis Unit & Intensive Care (ICU)',
-    },
-    {
-      '@type': 'MedicalProcedure',
-      name: 'In-House 24/7 Pharmacy & Ambulance Services',
-    },
-  ],
-};
+  },
+];
 
 export default function RootLayout({
   children,
@@ -161,7 +203,7 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(hospitalSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
       </head>
       <body className="antialiased font-sans text-slate-900 bg-white">
