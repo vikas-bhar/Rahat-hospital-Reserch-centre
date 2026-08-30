@@ -1007,7 +1007,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                 type="email" 
                 value={email} 
                 onChange={(e) => setEmail(e.target.value)} 
-                placeholder="admin@raahathospital.com" 
+                placeholder="Enter email address" 
                 className="pl-10 w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                 required
               />
