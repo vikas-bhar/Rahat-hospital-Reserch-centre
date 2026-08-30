@@ -115,13 +115,12 @@ function DoctorAvatarImage({ src, alt, className = "object-cover object-center",
   }, [src]);
 
   return (
-    <div className="relative w-full h-full" style={style}>
-      <Image 
+    <div className="absolute inset-0 overflow-hidden bg-slate-100">
+      <img 
         src={imgSrc} 
         alt={alt} 
-        fill 
-        unoptimized
-        className={className} 
+        className={className}
+        style={style}
         onError={() => {
           if (imgSrc !== fallback) {
             setImgSrc(fallback);
