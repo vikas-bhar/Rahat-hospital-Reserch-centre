@@ -93,7 +93,7 @@ function FacebookStyleExpandableBio({
 }
 
 // Specialized department structures with custom visual attributes
-function DoctorAvatarImage({ src, alt, className = "object-cover object-center" }: { src: string; alt: string; className?: string }) {
+function DoctorAvatarImage({ src, alt, className = "object-cover object-center", style }: { src: string; alt: string; className?: string; style?: React.CSSProperties }) {
   const fallback = '/default-doctor-avatar.jpg';
   
   const sanitizeAvatar = (val?: string) => {
@@ -115,19 +115,21 @@ function DoctorAvatarImage({ src, alt, className = "object-cover object-center" 
   }, [src]);
 
   return (
-    <Image 
-      src={imgSrc} 
-      alt={alt} 
-      fill 
-      unoptimized
-      className={className} 
-      onError={() => {
-        if (imgSrc !== fallback) {
-          setImgSrc(fallback);
-        }
-      }}
-      referrerPolicy="no-referrer"
-    />
+    <div className="relative w-full h-full" style={style}>
+      <Image 
+        src={imgSrc} 
+        alt={alt} 
+        fill 
+        unoptimized
+        className={className} 
+        onError={() => {
+          if (imgSrc !== fallback) {
+            setImgSrc(fallback);
+          }
+        }}
+        referrerPolicy="no-referrer"
+      />
+    </div>
   );
 }
 
@@ -900,9 +902,9 @@ export default function HospitalLandingPage() {
     <div className="min-h-screen bg-slate-50/50 font-sans text-slate-900 overflow-y-auto overflow-x-hidden selection:bg-blue-600 selection:text-white">
       
       {/* HEADER SECTION */}
-      <header className="px-6 h-[61px] flex items-center border-b bg-white/95 backdrop-blur-md fixed top-0 left-0 right-0 z-50 transition-all shadow-sm">
-        <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-          <a href="/" style={{ marginTop: '-12px', marginLeft: '-7px' }} className="flex items-center gap-3.5 cursor-pointer select-none group" title="Raahat Hospital Home">
+      <header className="px-6 h-[55px] flex items-center border-b bg-white/95 backdrop-blur-md fixed top-0 left-0 right-0 z-50 transition-all shadow-sm">
+        <div className="max-w-7xl mx-auto w-full h-[48px] flex items-center justify-between">
+          <a href="/" style={{ marginTop: '0px', marginLeft: '-7px' }} className="flex items-center gap-3.5 cursor-pointer select-none group" title="Raahat Hospital Home">
             <RaahatLogo className="h-[55px] w-[55px] md:h-[65px] md:w-[65px] transition-transform duration-300 group-hover:scale-105" />
             <div className="flex flex-col">
               <span className="font-black text-[#0B4DA2] tracking-tight text-lg md:text-2xl font-outfit leading-none">
@@ -949,7 +951,7 @@ export default function HospitalLandingPage() {
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
             className="lg:hidden p-2 text-slate-700 hover:text-blue-600 transition focus:outline-none"
           >
-            {isMobileMenuOpen ? <X style={{ marginTop: '-15px' }} className="w-6 h-6" /> : <Menu style={{ marginTop: '-15px' }} className="w-6 h-6" />}
+            {isMobileMenuOpen ? <X style={{ marginTop: '-9px' }} className="w-6 h-6" /> : <Menu style={{ marginTop: '-9px' }} className="w-6 h-6" />}
           </button>
         </div>
       </header>
@@ -1260,16 +1262,12 @@ export default function HospitalLandingPage() {
                           <div className="flex-1 flex flex-col">
                             <div 
                               onClick={() => setSelectedDoctor(doc)}
-                              className="relative w-full h-64 sm:h-72 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-4 group-hover:shadow-md transition-all duration-500 shrink-0"
+                              className="relative w-full aspect-[4/5] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-100 bg-slate-50 cursor-pointer mb-4 group-hover:shadow-md transition-all duration-500 shrink-0"
                             >
                               <DoctorAvatarImage 
                                 src={doc.avatar || (doc as any).image || ''} 
                                 alt={doc.name} 
-                                className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
-                                  doc.name.toLowerCase().includes('zakaria') 
-                                    ? 'object-top' 
-                                    : 'object-[center_20%] scale-110 -translate-y-2'
-                                }`} 
+                                className="object-cover object-center w-full h-full transition-transform duration-500 group-hover:scale-105"
                               />
                               <div className="absolute top-3 right-3 z-10">
                                 <span className="inline-block text-[10px] font-extrabold bg-blue-600/95 text-white backdrop-blur-sm px-2.5 sm:px-3.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
