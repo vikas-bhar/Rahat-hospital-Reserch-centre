@@ -135,6 +135,7 @@ function DoctorAvatarImage({ src, alt, className = "object-cover object-center",
         alt={alt} 
         className={className}
         style={style}
+        loading="lazy"
         onError={() => {
           if (imgSrc !== fallback) {
             setImgSrc(fallback);

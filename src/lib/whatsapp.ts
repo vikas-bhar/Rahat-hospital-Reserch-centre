@@ -87,6 +87,28 @@ _Thank you for choosing Raahat Hospital. Wishing you good health!_`
   );
 }
 
+function safeOpenExternal(url: string): void {
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      if (document.body.contains(a)) {
+        document.body.removeChild(a);
+      }
+    }, 100);
+  } catch {
+    try {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch {
+      window.location.href = url;
+    }
+  }
+}
+
 /**
  * Opens WhatsApp conversation with pre-filled message for the patient
  */
@@ -96,7 +118,7 @@ export function openPatientWhatsApp(data: AppointmentNotificationData): void {
   const url = cleanPhone 
     ? `https://wa.me/${cleanPhone}?text=${text}`
     : `https://wa.me/?text=${text}`;
-  window.open(url, '_blank', 'noopener,noreferrer');
+  safeOpenExternal(url);
 }
 
 /**
@@ -114,5 +136,5 @@ export function openHospitalDeskWhatsApp(data: AppointmentNotificationData): voi
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Please confirm OPD room availability and prepare patient file.`
   );
-  window.open(`https://wa.me/${HOSPITAL_WHATSAPP_NUMBER}?text=${text}`, '_blank', 'noopener,noreferrer');
+  safeOpenExternal(`https://wa.me/${HOSPITAL_WHATSAPP_NUMBER}?text=${text}`);
 }
