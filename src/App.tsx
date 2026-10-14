@@ -1,6 +1,7 @@
 import { staticDoctors as doctors, getDirectImageUrl, getStoredDoctors, normalizeSpecialty, getDoctorSlotLimit } from './lib/doctors';
 import { db } from './lib/firebase';
 import { collection, query, orderBy, onSnapshot, addDoc, doc, updateDoc } from 'firebase/firestore';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 import React, { useState, useEffect } from 'react';
 import { RaahatLogo } from './components/RaahatLogo';
@@ -3324,6 +3325,9 @@ export default function HospitalLandingPage() {
         timeSlot={formData.timeSlot}
         feeAmount={formData.consultationFee || 500}
       />
+      
+      {/* Vercel Speed Insights */}
+      <SpeedInsights />
     </div>
   );
 }
