@@ -1,3 +1,4 @@
+/* eslint-disable */
 export interface Doctor {
   id?: string;
   name: string;
@@ -254,13 +255,11 @@ export const staticDoctors: Doctor[] = [
 
 export function normalizeSpecialty(str: string): string {
   if (!str) return '';
-  // Remove non-alphanumeric characters (including emojis), then trim and lowercase
   let norm = str.replace(/[^\w\s]/g, '')
                 .replace(/\s+/g, ' ')
                 .trim()
                 .toLowerCase();
 
-  // Standardize common variant spellings
   if (norm.includes('orthoped') || norm.includes('orthopaed')) return 'orthopaedics';
   if (norm.includes('gyn') || norm.includes('obstet') || norm.includes('obstret')) return 'gynaecology obstetrics';
   if (norm.includes('ophth')) return 'ophthalmology';
@@ -430,4 +429,3 @@ export function resetStoredDoctors() {
     console.warn("Failed to reset doctors:", e);
   }
 }
-

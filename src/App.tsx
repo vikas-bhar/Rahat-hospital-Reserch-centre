@@ -1,24 +1,24 @@
-'use client';
-
-export const dynamic = 'force-dynamic';
-
-import { staticDoctors as doctors, getDirectImageUrl, getStoredDoctors, normalizeSpecialty, getDoctorSlotLimit } from '../lib/doctors';
+import { staticDoctors as doctors, getDirectImageUrl, getStoredDoctors, normalizeSpecialty, getDoctorSlotLimit } from './lib/doctors';
+import { db } from './lib/firebase';
+import { collection, query, orderBy, onSnapshot, addDoc, doc, updateDoc } from 'firebase/firestore';
 
 import React, { useState, useEffect } from 'react';
 import { RaahatLogo } from './components/RaahatLogo';
-import Image from 'next/image';
-import hospitalBuildingExterior from '../src/assets/images/hospital_building_exterior_1783836010507.jpg';
-import raahatHospitalBuilding from '../src/assets/images/raahat_hospital_building_1784042731776.jpg';
-import raahatHospitalExteriorNew from '../src/assets/images/raahat_hospital_exterior_1784395124030.jpg';
-import healthcareExcellenceAward from '../src/assets/images/healthcare_excellence_award_1783931161840.jpg';
-import raahatMedicalLogo from '../src/assets/images/raahat_medical_logo_1783931445903.jpg';
-import clinicalCellAnalysis from '../src/assets/images/clinical_cell_analysis_1784461282717.jpg';
-import modernAmbulance from '../src/assets/images/raahat_ambulance_1784462471197.jpg';
-import pharmacyMedicine from '../src/assets/images/pharmacy_medicine_1784461309330.jpg';
-import digitalXrayCard from '../src/assets/images/digital_xray_card_1784461321923.jpg';
-import icuLabImage from '../src/assets/images/raahat_icu_lab_1784462850766.jpg';
-import ctScanImage from '../src/assets/images/raahat_ct_scan_infrastructure_1784478585347.jpg';
-import modularOtImage from '../src/assets/images/raahat_modular_ot_1784478603947.jpg';
+import { Image } from './components/Image';
+import AdminPanel from './components/AdminPanel';
+import PublicNotices from './components/PublicNotices';
+import hospitalBuildingExterior from './assets/images/hospital_building_exterior_1783836010507.jpg';
+import raahatHospitalBuilding from './assets/images/raahat_hospital_building_1784042731776.jpg';
+import raahatHospitalExteriorNew from './assets/images/raahat_hospital_exterior_1784395124030.jpg';
+import healthcareExcellenceAward from './assets/images/healthcare_excellence_award_1783931161840.jpg';
+import raahatMedicalLogo from './assets/images/raahat_medical_logo_1783931445903.jpg';
+import clinicalCellAnalysis from './assets/images/clinical_cell_analysis_1784461282717.jpg';
+import modernAmbulance from './assets/images/raahat_ambulance_1784462471197.jpg';
+import pharmacyMedicine from './assets/images/pharmacy_medicine_1784461309330.jpg';
+import digitalXrayCard from './assets/images/digital_xray_card_1784461321923.jpg';
+import icuLabImage from './assets/images/raahat_icu_lab_1784462850766.jpg';
+import ctScanImage from './assets/images/raahat_ct_scan_infrastructure_1784478585347.jpg';
+import modularOtImage from './assets/images/raahat_modular_ot_1784478603947.jpg';
 import { 
   Heart, 
   Stethoscope, 
@@ -468,11 +468,6 @@ const faqs = [
     answer: "Online bookings are processed instantly. Our administration team will send you a confirmation SMS with your estimated token number and timing within 15 minutes."
   }
 ];
-
-import AdminPanel from '../components/AdminPanel';
-import PublicNotices from '../components/PublicNotices';
-import { db } from '../lib/firebase';
-import { collection, query, orderBy, onSnapshot, addDoc, doc, updateDoc } from 'firebase/firestore';
 
 export default function HospitalLandingPage() {
   // Dynamic Gallery Images & Appointments state

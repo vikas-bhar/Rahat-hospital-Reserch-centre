@@ -1,8 +1,5 @@
-/* eslint-disable @next/next/no-img-element */
-'use client'
-
 import React, { useState, useEffect } from 'react';
-import { db } from '../../lib/firebase';
+import { db } from '../lib/firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
 
 interface RaahatLogoProps {
@@ -35,8 +32,7 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
       className={`object-contain w-[111px] ${className}`}
       width={111}
       height={widthHeight}
+      referrerPolicy="no-referrer"
     />
   );
 }
-
-

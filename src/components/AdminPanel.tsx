@@ -1,5 +1,4 @@
-'use client'
-/* eslint-disable @next/next/no-img-element */
+/* eslint-disable */
 
 import { useState, useEffect } from 'react';
 import { db, auth } from '../lib/firebase';
