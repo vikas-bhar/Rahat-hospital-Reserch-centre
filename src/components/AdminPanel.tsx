@@ -17,8 +17,12 @@ import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebas
 import { 
   Lock, Mail, LogOut, PlusCircle, Image as ImageIcon, FileText, CheckCircle2, 
   AlertCircle, Loader2, Upload, X, FileImage, Link, Trash2, Calendar, Check, 
-  XCircle, Clock, User, Phone, CheckCircle, Briefcase, ChevronRight, Stethoscope, MapPin, Search, RotateCcw
+  XCircle, Clock, User, Phone, CheckCircle, Briefcase, ChevronRight, Stethoscope, MapPin, Search, RotateCcw,
+  MessageCircle, Download, Printer, Filter, CreditCard, DollarSign
 } from 'lucide-react';
+import { openPatientWhatsApp } from '../lib/whatsapp';
+import { safeStorage } from '../lib/safeStorage';
+import { HOSPITAL_CONFIG } from '../config/hospital';
 
 interface AdminPanelProps {
   onClose?: () => void;
@@ -94,6 +98,116 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
   // Individual loading state for confirming/cancelling appointments
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+
+  // Appointment filtering and search states
+  const [apptSearch, setApptSearch] = useState('');
+  const [apptStatusFilter, setApptStatusFilter] = useState<'All' | 'Pending' | 'Confirmed' | 'Cancelled'>('All');
+  const [apptPaymentFilter, setApptPaymentFilter] = useState<'All' | 'Paid' | 'Counter'>('All');
+
+  // Export Appointments to CSV
+  const handleExportAppointmentsCSV = () => {
+    if (existingAppointments.length === 0) {
+      setErrorMessage('No appointments available to export.');
+      setTimeout(() => setErrorMessage(''), 3000);
+      return;
+    }
+
+    const headers = ["Token ID", "Patient Name", "Age", "Gender", "Phone", "Email", "Location", "Department", "Doctor", "Date", "Slot", "Status", "Payment Status", "Payment Method", "Transaction ID", "Amount", "Submitted At"];
+    const rows = existingAppointments.map(a => [
+      `"${a.id || ''}"`,
+      `"${(a.name || '').replace(/"/g, '""')}"`,
+      `"${a.age || ''}"`,
+      `"${a.gender || ''}"`,
+      `"${a.phone || ''}"`,
+      `"${a.email || ''}"`,
+      `"${(a.address || '').replace(/"/g, '""')}"`,
+      `"${(a.specialty || '').replace(/"/g, '""')}"`,
+      `"${(a.doctor || '').replace(/"/g, '""')}"`,
+      `"${a.date || ''}"`,
+      `"${a.timeSlot || ''}"`,
+      `"${a.status || 'Pending'}"`,
+      `"${a.paymentStatus || 'Pending'}"`,
+      `"${a.paymentMethod || 'Counter'}"`,
+      `"${a.transactionId || ''}"`,
+      `"${a.amount || 500}"`,
+      `"${a.createdAt || ''}"`
+    ]);
+
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `raahat_appointments_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setSuccessMessage('Appointment registry exported to CSV successfully!');
+    setTimeout(() => setSuccessMessage(''), 3000);
+  };
+
+  // Print Token Slip for front desk
+  const handlePrintTokenSlip = (appt: any) => {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
+
+    const receiptHtml = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>OPD Token #${appt.id || 'RHT'} - Raahat Hospital</title>
+        <style>
+          body { font-family: system-ui, -apple-system, sans-serif; padding: 24px; color: #1e293b; max-width: 500px; margin: 0 auto; }
+          .header { text-align: center; border-bottom: 2px solid #0b4da2; padding-bottom: 12px; margin-bottom: 16px; }
+          .header h1 { margin: 0; color: #0b4da2; font-size: 20px; font-weight: 800; text-transform: uppercase; }
+          .header p { margin: 4px 0 0; color: #64748b; font-size: 11px; }
+          .token-box { background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 16px; text-align: center; }
+          .token-id { font-size: 24px; font-weight: 900; color: #0b4da2; font-family: monospace; }
+          .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+          .table td { padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+          .table td.label { color: #64748b; font-weight: 600; width: 40%; }
+          .table td.val { font-weight: 700; color: #0f172a; }
+          .status { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+          .paid { background: #dcfce7; color: #15803d; }
+          .counter { background: #fef3c7; color: #b45309; }
+          .footer { text-align: center; margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; }
+          @media print { body { padding: 0; } }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>Raahat Hospital & Research Centre</h1>
+          <p>Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam 782002 | Helpline: +91 70024 30726</p>
+        </div>
+        <div class="token-box">
+          <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700;">OPD Consultation Token</div>
+          <div class="token-id">#${appt.id || 'RHT-OPD'}</div>
+          <div style="margin-top: 4px;">
+            <span class="status ${appt.paymentStatus === 'Paid' ? 'paid' : 'counter'}">
+              ${appt.paymentStatus === 'Paid' ? 'PAID (₹' + (appt.amount || 500) + ')' : 'PAY AT COUNTER (₹500)'}
+            </span>
+          </div>
+        </div>
+        <table class="table">
+          <tr><td class="label">Patient Name:</td><td class="val">${appt.name} ${appt.age ? '(' + appt.age + ' Yrs, ' + (appt.gender || '') + ')' : ''}</td></tr>
+          <tr><td class="label">Phone:</td><td class="val">${appt.phone}</td></tr>
+          ${appt.address ? '<tr><td class="label">Location:</td><td class="val">' + appt.address + '</td></tr>' : ''}
+          <tr><td class="label">Consultant:</td><td class="val">${appt.doctor || 'Any Specialist'}</td></tr>
+          <tr><td class="label">Department:</td><td class="val">${appt.specialty}</td></tr>
+          <tr><td class="label">Date:</td><td class="val">${appt.date}</td></tr>
+          <tr><td class="label">Slot:</td><td class="val">${appt.timeSlot}</td></tr>
+          ${appt.transactionId ? '<tr><td class="label">Bank UTR / Ref:</td><td class="val">' + appt.transactionId + '</td></tr>' : ''}
+        </table>
+        <div class="footer">
+          <p>Please report to the OPD Desk 15 minutes before your time slot.</p>
+          <p>Raahat Hospital • 24x7 Emergency Trauma & Critical Care</p>
+        </div>
+        <script>window.onload = function() { window.print(); }<\/script>
+      </body>
+      </html>
+    `;
+    printWindow.document.write(receiptHtml);
+    printWindow.document.close();
+  };
 
   // Client-side high-quality image compressor helper
   const compressImage = (file: File): Promise<string> => {
@@ -200,56 +314,25 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
   useEffect(() => {
     // Check if there is a local admin session active
-    const localAdmin = localStorage.getItem('raahat_local_admin');
+    const localAdmin = safeStorage.getJSON<any>('raahat_local_admin', null);
     if (localAdmin) {
-      try {
-        setUser(JSON.parse(localAdmin));
-      } catch {
-        setUser(null);
-      }
+      setUser(localAdmin);
     }
 
     const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
       } else {
-        if (!localStorage.getItem('raahat_local_admin')) {
+        if (!safeStorage.getItem('raahat_local_admin')) {
           setUser(null);
         }
       }
     });
 
-    const getLocalImages = () => {
-      try {
-        return JSON.parse(localStorage.getItem('raahat_local_images') || '[]');
-      } catch {
-        return [];
-      }
-    };
-
-    const getLocalTeamImages = () => {
-      try {
-        return JSON.parse(localStorage.getItem('raahat_local_team_images') || '[]');
-      } catch {
-        return [];
-      }
-    };
-
-    const getLocalNotices = () => {
-      try {
-        return JSON.parse(localStorage.getItem('raahat_local_notices') || '[]');
-      } catch {
-        return [];
-      }
-    };
-
-    const getLocalAppointments = () => {
-      try {
-        return JSON.parse(localStorage.getItem('raahat_local_appointments') || '[]');
-      } catch {
-        return [];
-      }
-    };
+    const getLocalImages = () => safeStorage.getJSON<any[]>('raahat_local_images', []);
+    const getLocalTeamImages = () => safeStorage.getJSON<any[]>('raahat_local_team_images', []);
+    const getLocalNotices = () => safeStorage.getJSON<any[]>('raahat_local_notices', []);
+    const getLocalAppointments = () => safeStorage.getJSON<any[]>('raahat_local_appointments', []);
 
     // Listen to Firestore images
     const qImages = query(collection(db, 'images'), orderBy('createdAt', 'desc'));
@@ -515,14 +598,11 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
         // Save to local storage and remove from deleted list if present
         const currentStored = getStoredDoctors();
-        const deletedRaw = localStorage.getItem('raahat_deleted_doctors');
-        if (deletedRaw) {
-          try {
-            const parsed = JSON.parse(deletedRaw);
-            const norm = doctorName.trim().toLowerCase();
-            const filteredDeleted = parsed.filter((item: string) => item.toLowerCase() !== norm);
-            localStorage.setItem('raahat_deleted_doctors', JSON.stringify(filteredDeleted));
-          } catch {}
+        const parsed = safeStorage.getJSON<string[]>('raahat_deleted_doctors', []);
+        if (parsed.length > 0) {
+          const norm = doctorName.trim().toLowerCase();
+          const filteredDeleted = parsed.filter((item: string) => item.toLowerCase() !== norm);
+          safeStorage.setJSON('raahat_deleted_doctors', filteredDeleted);
         }
         saveStoredDoctors([...currentStored, newDoctor]);
         setSuccessMessage('New doctor profile added to the active hospital roster!');
@@ -694,7 +774,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       console.warn('Firebase authentication failed, checking local credentials fallback...', e);
       if (isLocalAdmin) {
         const mockUser = { email: 'admin@raahathospital.com', uid: 'local-admin-preview-uid' };
-        localStorage.setItem('raahat_local_admin', JSON.stringify(mockUser));
+        safeStorage.setJSON('raahat_local_admin', mockUser);
         setUser(mockUser);
         setSuccessMessage('Logged in successfully in developer preview mode!');
         setTimeout(() => setSuccessMessage(''), 3000);
@@ -731,7 +811,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     } catch (e: any) {
       console.warn('Failed to add notice to Firestore, saving to Local Storage fallback...', e);
       try {
-        const localNotices = JSON.parse(localStorage.getItem('raahat_local_notices') || '[]');
+        const localNotices = safeStorage.getJSON<any[]>('raahat_local_notices', []);
         const newNotice = {
           id: 'local-' + Date.now(),
           title: finalTitle,
@@ -740,7 +820,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           createdAt: new Date().toISOString()
         };
         localNotices.unshift(newNotice);
-        localStorage.setItem('raahat_local_notices', JSON.stringify(localNotices));
+        safeStorage.setJSON('raahat_local_notices', localNotices);
         
         window.dispatchEvent(new Event('raahat_notices_updated'));
         
@@ -813,13 +893,13 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     } catch (e: any) {
       console.warn(`Failed to add image to Firestore ${collectionName}, saving to Local Storage fallback...`, e);
       try {
-        const localItems = JSON.parse(localStorage.getItem(fallbackKey) || '[]');
+        const localItems = safeStorage.getJSON<any[]>(fallbackKey, []);
         const newImage = {
           id: 'local-' + Date.now(),
           ...payload
         };
         localItems.unshift(newImage);
-        localStorage.setItem(fallbackKey, JSON.stringify(localItems));
+        safeStorage.setJSON(fallbackKey, localItems);
         
         window.dispatchEvent(new Event(dispatchEventName));
         
@@ -850,9 +930,9 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
         try {
           if (id.startsWith('local-')) {
-            const local = JSON.parse(localStorage.getItem(fallbackKey) || '[]');
+            const local = safeStorage.getJSON<any[]>(fallbackKey, []);
             const updated = local.filter((img: any) => img.id !== id);
-            localStorage.setItem(fallbackKey, JSON.stringify(updated));
+            safeStorage.setJSON(fallbackKey, updated);
             window.dispatchEvent(new Event(dispatchEventName));
             setSuccessMessage('Image removed successfully.');
             setTimeout(() => setSuccessMessage(''), 3000);
@@ -877,9 +957,9 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       onConfirm: async () => {
         try {
           if (id.startsWith('local-')) {
-            const local = JSON.parse(localStorage.getItem('raahat_local_notices') || '[]');
+            const local = safeStorage.getJSON<any[]>('raahat_local_notices', []);
             const updated = local.filter((item: any) => item.id !== id);
-            localStorage.setItem('raahat_local_notices', JSON.stringify(updated));
+            safeStorage.setJSON('raahat_local_notices', updated);
             window.dispatchEvent(new Event('raahat_notices_updated'));
             setSuccessMessage('Notice removed successfully.');
             setTimeout(() => setSuccessMessage(''), 3000);
@@ -896,6 +976,32 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     });
   };
 
+  const handleDeleteAppointment = (id: string) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Remove Appointment Record',
+      message: 'Are you sure you want to delete this appointment from the registry?',
+      onConfirm: async () => {
+        try {
+          if (id.startsWith('local-')) {
+            const local = safeStorage.getJSON<any[]>('raahat_local_appointments', []);
+            const updated = local.filter((item: any) => item.id !== id);
+            safeStorage.setJSON('raahat_local_appointments', updated);
+            window.dispatchEvent(new Event('raahat_appointments_updated'));
+            setSuccessMessage('Appointment removed from registry.');
+          } else {
+            await deleteDoc(doc(db, 'appointments', id));
+            setSuccessMessage('Appointment deleted from database!');
+          }
+          setTimeout(() => setSuccessMessage(''), 3000);
+        } catch (err: any) {
+          setErrorMessage('Failed to delete appointment: ' + err.message);
+          setTimeout(() => setErrorMessage(''), 4000);
+        }
+      }
+    });
+  };
+
   // Appointment status confirmation and dispatching notification email
   const handleAppointmentStatus = async (appointment: any, newStatus: 'Confirmed' | 'Cancelled') => {
     setActionLoadingId(appointment.id);
@@ -905,14 +1011,14 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     try {
       // 1. Update in database or local storage
       if (appointment.id.startsWith('local-')) {
-        const local = JSON.parse(localStorage.getItem('raahat_local_appointments') || '[]');
+        const local = safeStorage.getJSON<any[]>('raahat_local_appointments', []);
         const updated = local.map((item: any) => {
           if (item.id === appointment.id) {
             return { ...item, status: newStatus };
           }
           return item;
         });
-        localStorage.setItem('raahat_local_appointments', JSON.stringify(updated));
+        safeStorage.setJSON('raahat_local_appointments', updated);
         window.dispatchEvent(new Event('raahat_appointments_updated'));
       } else {
         const docRef = doc(db, 'appointments', appointment.id);
@@ -963,23 +1069,62 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     }
   };
 
+  // Mark payment as received at hospital counter
+  const handleMarkPaymentReceived = async (appointment: any) => {
+    setActionLoadingId(appointment.id);
+    setErrorMessage('');
+    const txnId = `UTR_CTR_${Date.now().toString().slice(-7)}`;
+    try {
+      const updatedData = {
+        paymentStatus: 'Paid',
+        paymentMethod: 'Hospital Counter Cash/Card',
+        transactionId: txnId,
+        status: 'Confirmed'
+      };
+
+      if (appointment.id.startsWith('local-')) {
+        const local = safeStorage.getJSON<any[]>('raahat_local_appointments', []);
+        const updated = local.map((item: any) => {
+          if (item.id === appointment.id) {
+            return {
+              ...item,
+              ...updatedData
+            };
+          }
+          return item;
+        });
+        safeStorage.setJSON('raahat_local_appointments', updated);
+        window.dispatchEvent(new Event('raahat_appointments_updated'));
+      } else {
+        const docRef = doc(db, 'appointments', appointment.id);
+        await updateDoc(docRef, updatedData);
+      }
+      setSuccessMessage(`Payment of ₹${appointment.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault} recorded & verified (Ref: ${txnId})! Click WhatsApp to notify patient.`);
+      setTimeout(() => setSuccessMessage(''), 5000);
+    } catch (err: any) {
+      setErrorMessage(`Failed to record payment: ${err.message || err}`);
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
   const handleLogout = async () => {
     try {
-      localStorage.removeItem('raahat_local_admin');
+      safeStorage.removeItem('raahat_local_admin');
       await signOut(auth);
       setUser(null);
       setSuccessMessage('Logged out successfully.');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (e: any) {
       console.error('Logout error: ', e);
-      localStorage.removeItem('raahat_local_admin');
+      safeStorage.removeItem('raahat_local_admin');
       setUser(null);
     }
   };
 
   if (!user) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 max-w-md mx-auto w-full">
         <div className="text-center">
           <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-100">
             <Lock className="w-6 h-6" />
@@ -1053,7 +1198,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const pendingCount = existingAppointments.filter(app => app.status === 'Pending' || !app.status).length;
 
   return (
-    <div className="space-y-6 w-[386px]">
+    <div className="space-y-6 w-full">
       <div className="flex items-center justify-between border-b pb-4">
         <div>
           <h2 className="text-xl font-black text-slate-900 font-outfit">Raahat Clinical Hub</h2>
@@ -1138,144 +1283,304 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       <div className="space-y-6 font-sans">
 
         {/* 1. APPOINTMENTS MANAGEMENT TAB */}
-        {activeTab === 'appointments' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-                <Calendar className="w-4 h-4 text-blue-600" />
-                <span>Active Booking Registry ({existingAppointments.length})</span>
-              </div>
-            </div>
+        {activeTab === 'appointments' && (() => {
+          const totalBookings = existingAppointments.length;
+          const pendingCount = existingAppointments.filter(a => (a.status || 'Pending') === 'Pending').length;
+          const confirmedCount = existingAppointments.filter(a => a.status === 'Confirmed').length;
+          const totalRevenue = existingAppointments
+            .filter(a => a.paymentStatus === 'Paid')
+            .reduce((sum, a) => sum + (Number(a.amount) || 500), 0);
 
-            {existingAppointments.length === 0 ? (
-              <div className="p-8 text-center border-2 border-dashed rounded-3xl bg-slate-50/50 w-[446px]">
-                <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                <p className="text-xs text-slate-400 italic">No appointments have been booked yet.</p>
-              </div>
-            ) : (
-              <div className="space-y-3.5 max-h-[500px] overflow-y-auto pr-1 w-[446px]">
-                {existingAppointments.map((appt, idx) => {
-                  const status = appt.status || 'Pending';
-                  let statusColor = "bg-amber-50 text-amber-700 border border-amber-100";
-                  if (status === 'Confirmed') statusColor = "bg-emerald-50 text-emerald-700 border border-emerald-100";
-                  if (status === 'Cancelled') statusColor = "bg-rose-50 text-rose-600 border border-rose-100";
+          const filteredAppointments = existingAppointments.filter(appt => {
+            // Search filter
+            if (apptSearch.trim()) {
+              const q = apptSearch.toLowerCase();
+              const matchName = (appt.name || '').toLowerCase().includes(q);
+              const matchPhone = (appt.phone || '').toLowerCase().includes(q);
+              const matchDoc = (appt.doctor || '').toLowerCase().includes(q);
+              const matchSpec = (appt.specialty || '').toLowerCase().includes(q);
+              const matchId = (appt.id || '').toLowerCase().includes(q);
+              const matchTxn = (appt.transactionId || '').toLowerCase().includes(q);
+              if (!matchName && !matchPhone && !matchDoc && !matchSpec && !matchId && !matchTxn) return false;
+            }
+            // Status filter
+            if (apptStatusFilter !== 'All') {
+              if ((appt.status || 'Pending') !== apptStatusFilter) return false;
+            }
+            // Payment filter
+            if (apptPaymentFilter !== 'All') {
+              if (apptPaymentFilter === 'Paid' && appt.paymentStatus !== 'Paid') return false;
+              if (apptPaymentFilter === 'Counter' && appt.paymentStatus === 'Paid') return false;
+            }
+            return true;
+          });
 
-                  return (
-                    <div 
-                      key={appt.id || `appt-${idx}`} 
-                      className={`p-4 rounded-2xl border transition shadow-xs ${
-                        status === 'Pending' 
-                          ? 'bg-amber-50/20 border-amber-200/60 hover:border-amber-300' 
-                          : 'bg-white border-slate-150 hover:border-slate-300'
-                      }`}
+          return (
+            <div className="space-y-4">
+              {/* Analytics Metric Highlights Bar */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="p-3 bg-blue-50/70 border border-blue-150 rounded-2xl">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700">Total Bookings</span>
+                  <div className="text-xl font-black text-blue-950 font-outfit mt-0.5">{totalBookings}</div>
+                </div>
+                <div className="p-3 bg-emerald-50/70 border border-emerald-150 rounded-2xl">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Confirmed</span>
+                  <div className="text-xl font-black text-emerald-950 font-outfit mt-0.5">{confirmedCount}</div>
+                </div>
+                <div className="p-3 bg-amber-50/70 border border-amber-150 rounded-2xl">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Pending Review</span>
+                  <div className="text-xl font-black text-amber-950 font-outfit mt-0.5">{pendingCount}</div>
+                </div>
+                <div className="p-3 bg-indigo-50/70 border border-indigo-150 rounded-2xl">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Bank Revenue</span>
+                  <div className="text-xl font-black text-indigo-950 font-outfit mt-0.5">₹{totalRevenue}</div>
+                </div>
+              </div>
+
+              {/* Search, Filter & Export Controls Bar */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+                {/* Search input */}
+                <div className="relative flex-1">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input 
+                    type="text"
+                    value={apptSearch}
+                    onChange={(e) => setApptSearch(e.target.value)}
+                    placeholder="Search patient, phone, doctor, token..."
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                  />
+                  {apptSearch && (
+                    <button 
+                      onClick={() => setApptSearch('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        {/* Appointment Metadata */}
-                        <div className="space-y-2 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-black text-slate-900 font-outfit tracking-tight flex items-center gap-1.5">
-                              <User className="w-3.5 h-3.5 text-blue-500" />
-                              {appt.name}
-                            </span>
-                            {(appt.age || appt.gender) && (
-                              <span className="px-2 py-0.5 bg-slate-100 text-slate-700 font-bold text-[10px] rounded-md border border-slate-200">
-                                {appt.age ? `${appt.age} Yrs` : ''}{appt.age && appt.gender ? ' • ' : ''}{appt.gender || ''}
+                      ×
+                    </button>
+                  )}
+                </div>
+
+                {/* Status & Payment Filter Pills */}
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <div className="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200 text-xs">
+                    {(['All', 'Pending', 'Confirmed', 'Cancelled'] as const).map(tab => (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => setApptStatusFilter(tab)}
+                        className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition cursor-pointer ${
+                          apptStatusFilter === tab 
+                            ? 'bg-white text-slate-900 shadow-xs' 
+                            : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Payment filter dropdown */}
+                  <select
+                    value={apptPaymentFilter}
+                    onChange={(e: any) => setApptPaymentFilter(e.target.value)}
+                    className="bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  >
+                    <option value="All">All Payments</option>
+                    <option value="Paid">💳 Paid Online</option>
+                    <option value="Counter">🟡 Pay at Counter</option>
+                  </select>
+
+                  {/* Export CSV button */}
+                  <button
+                    type="button"
+                    onClick={handleExportAppointmentsCSV}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-[11px] font-bold transition cursor-pointer"
+                    title="Export appointments to CSV"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>CSV</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Filtered Appointments List */}
+              {filteredAppointments.length === 0 ? (
+                <div className="p-8 text-center border-2 border-dashed rounded-3xl bg-slate-50/50 w-full">
+                  <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                  <p className="text-xs text-slate-400 italic">
+                    {existingAppointments.length === 0 
+                      ? 'No appointments have been booked yet.' 
+                      : 'No appointments match the current search or filters.'}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1 w-full">
+                  {filteredAppointments.map((appt, idx) => {
+                    const status = appt.status || 'Pending';
+                    let statusColor = "bg-amber-50 text-amber-700 border border-amber-100";
+                    if (status === 'Confirmed') statusColor = "bg-emerald-50 text-emerald-700 border border-emerald-100";
+                    if (status === 'Cancelled') statusColor = "bg-rose-50 text-rose-600 border border-rose-100";
+
+                    return (
+                      <div 
+                        key={appt.id || `appt-${idx}`} 
+                        className={`p-4 rounded-2xl border transition shadow-xs ${
+                          status === 'Pending' 
+                            ? 'bg-amber-50/20 border-amber-200/60 hover:border-amber-300' 
+                            : 'bg-white border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                          {/* Appointment Metadata */}
+                          <div className="space-y-2 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-black text-slate-900 font-outfit tracking-tight flex items-center gap-1.5">
+                                <User className="w-3.5 h-3.5 text-blue-500" />
+                                {appt.name}
                               </span>
-                            )}
-                            <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${statusColor}`}>
-                              {status}
-                            </span>
-                            <span className="text-[10px] text-slate-400 font-medium">
-                              Submitted: {appt.createdAt ? new Date(appt.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Recently'}
-                            </span>
+                              <span className="font-mono text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-bold border border-slate-200">
+                                #{appt.id || 'RHT'}
+                              </span>
+                              {(appt.age || appt.gender) && (
+                                <span className="px-2 py-0.5 bg-slate-100 text-slate-700 font-bold text-[10px] rounded-md border border-slate-200">
+                                  {appt.age ? `${appt.age} Yrs` : ''}{appt.age && appt.gender ? ' • ' : ''}{appt.gender || ''}
+                                </span>
+                              )}
+                              <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${statusColor}`}>
+                                {status}
+                              </span>
+                              {appt.paymentStatus === 'Paid' ? (
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                  💳 Paid ₹{appt.amount || 500}
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
+                                  🟡 Pay at Counter (₹{appt.amount || 500})
+                                </span>
+                              )}
+                              <span className="text-[10px] text-slate-400 font-medium">
+                                {appt.createdAt ? new Date(appt.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Recently'}
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1 text-xs text-slate-600">
+                              <p className="flex items-center gap-1.5 font-medium">
+                                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span>Phone: <span className="font-bold text-slate-800">{appt.phone}</span></span>
+                              </p>
+                              {appt.email && (
+                                <p className="flex items-center gap-1.5 font-medium truncate">
+                                  <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                  <span className="truncate">Email: <span className="font-bold text-slate-800">{appt.email}</span></span>
+                                </p>
+                              )}
+                              <p className="flex items-center gap-1.5 font-medium">
+                                <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span>Dept: <span className="font-bold text-slate-800">{appt.specialty}</span></span>
+                              </p>
+                              <p className="flex items-center gap-1.5 font-medium">
+                                <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span>Doctor: <span className="font-bold text-slate-800">{appt.doctor || 'Any Specialist'}</span></span>
+                              </p>
+                              <p className="flex items-center gap-1.5 font-medium">
+                                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span>Date: <span className="font-bold text-slate-800">{appt.date}</span></span>
+                              </p>
+                              <p className="flex items-center gap-1.5 font-medium">
+                                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span>Slot: <span className="font-bold text-slate-800">{appt.timeSlot}</span></span>
+                              </p>
+                              {appt.transactionId && (
+                                <p className="flex items-center gap-1.5 font-medium text-[11px] text-emerald-800 font-mono sm:col-span-2">
+                                  <span>Bank UTR: <strong>{appt.transactionId}</strong></span>
+                                </p>
+                              )}
+                            </div>
                           </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-slate-600">
-                            <p className="flex items-center gap-1.5 font-medium">
-                              <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              <span>Phone: <span className="font-bold text-slate-800">{appt.phone}</span></span>
-                            </p>
-                            {appt.address && (
-                              <p className="flex items-center gap-1.5 font-medium">
-                                <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                                <span className="truncate">Location: <span className="font-bold text-slate-800">{appt.address}</span></span>
-                              </p>
+                          {/* Action Controllers */}
+                          <div className="flex flex-wrap items-center gap-2 shrink-0 self-end lg:self-center">
+                            {/* WhatsApp Confirmation */}
+                            <button
+                              type="button"
+                              onClick={() => openPatientWhatsApp(appt)}
+                              className="flex items-center gap-1.5 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold px-3 py-2 rounded-xl text-xs transition cursor-pointer shadow-xs"
+                              title="Send Appointment Confirmation via WhatsApp"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5 fill-white shrink-0" />
+                              <span>WhatsApp</span>
+                            </button>
+
+                            {/* Print Token Slip */}
+                            <button
+                              type="button"
+                              onClick={() => handlePrintTokenSlip(appt)}
+                              className="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-2.5 py-2 rounded-xl text-xs transition cursor-pointer"
+                              title="Print OPD Consultation Token Slip"
+                            >
+                              <Printer className="w-3.5 h-3.5 text-slate-600" />
+                              <span>Print</span>
+                            </button>
+
+                            {/* Mark Paid Action for Counter or Pending Payments */}
+                            {appt.paymentStatus !== 'Paid' && (
+                              <button
+                                type="button"
+                                disabled={actionLoadingId === appt.id}
+                                onClick={() => handleMarkPaymentReceived(appt)}
+                                className="flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold px-2.5 py-2 rounded-xl text-xs transition cursor-pointer"
+                                title="Mark consultation fee received at hospital counter"
+                              >
+                                <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>Mark Paid</span>
+                              </button>
                             )}
-                            {appt.email && (
-                              <p className="flex items-center gap-1.5 font-medium">
-                                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                <span className="truncate">Email: <span className="font-bold text-slate-800">{appt.email}</span></span>
-                              </p>
+
+                            {/* Status actions */}
+                            {status === 'Pending' && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={actionLoadingId === appt.id}
+                                  onClick={() => handleAppointmentStatus(appt, 'Confirmed')}
+                                  className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold px-3 py-2 rounded-xl text-xs transition cursor-pointer shadow-sm"
+                                >
+                                  {actionLoadingId === appt.id ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  ) : (
+                                    <Check className="w-3.5 h-3.5" />
+                                  )}
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={actionLoadingId === appt.id}
+                                  onClick={() => handleAppointmentStatus(appt, 'Cancelled')}
+                                  className="flex items-center gap-1 bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100 disabled:opacity-50 font-bold px-2.5 py-2 rounded-xl text-xs transition cursor-pointer"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </>
                             )}
-                            <p className="flex items-center gap-1.5 font-medium">
-                              <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              <span>Clinical Specialty: <span className="font-bold text-slate-800">{appt.specialty}</span></span>
-                            </p>
-                            <p className="flex items-center gap-1.5 font-medium">
-                              <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              <span>Consultant: <span className="font-bold text-slate-800">{appt.doctor || 'Any Specialist'}</span></span>
-                            </p>
-                            <p className="flex items-center gap-1.5 font-medium">
-                              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              <span>Date: <span className="font-bold text-slate-800">{appt.date}</span></span>
-                            </p>
-                            <p className="flex items-center gap-1.5 font-medium">
-                              <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              <span>Slot: <span className="font-bold text-slate-800">{appt.timeSlot}</span></span>
-                            </p>
+
+                            {/* Delete button */}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteAppointment(appt.id)}
+                              className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer"
+                              title="Remove appointment from registry"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </div>
-
-                        {/* Action Controllers */}
-                        {status === 'Pending' && (
-                          <div className="flex gap-2 shrink-0 self-end sm:self-center">
-                            <button
-                              type="button"
-                              disabled={actionLoadingId === appt.id}
-                              onClick={() => handleAppointmentStatus(appt, 'Confirmed')}
-                              className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer shadow-sm hover:shadow-md"
-                            >
-                              {actionLoadingId === appt.id ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <Check className="w-3.5 h-3.5" />
-                              )}
-                              Confirm
-                            </button>
-                            <button
-                              type="button"
-                              disabled={actionLoadingId === appt.id}
-                              onClick={() => handleAppointmentStatus(appt, 'Cancelled')}
-                              className="flex items-center gap-1 bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100 disabled:opacity-50 font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                              Decline
-                            </button>
-                          </div>
-                        )}
-
-                        {/* Confirmed / Cancelled indicator */}
-                        {status !== 'Pending' && (
-                          <div className="text-right shrink-0">
-                            {status === 'Confirmed' ? (
-                              <div className="text-emerald-600 flex items-center gap-1 font-bold text-xs">
-                                <CheckCircle className="w-4 h-4" /> Sent receipt email
-                              </div>
-                            ) : (
-                              <div className="text-rose-500 flex items-center gap-1 font-bold text-xs">
-                                <XCircle className="w-4 h-4" /> Sent cancel notification
-                              </div>
-                            )}
-                          </div>
-                        )}
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* 2. GALLERY IMAGE UPLOADER & MANAGEMENT TAB */}
         {activeTab === 'gallery' && (

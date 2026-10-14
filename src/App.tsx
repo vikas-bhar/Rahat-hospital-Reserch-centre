@@ -54,12 +54,26 @@ import {
   Truck,
   Ear,
   Navigation,
-  Copy
+  Copy,
+  MessageCircle,
+  CheckCheck,
+  Share2,
+  CreditCard,
+  Building2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import BankPaymentModal, { PaymentSuccessResult } from './components/BankPaymentModal';
+import { 
+  openPatientWhatsApp, 
+  openHospitalDeskWhatsApp, 
+  generateWhatsAppReceiptText 
+} from './lib/whatsapp';
+import { safeStorage } from './lib/safeStorage';
+import { sanitizeInput, validateAndCleanPhone, acquireSubmissionLock } from './lib/security';
+import { HOSPITAL_CONFIG } from './config/hospital';
 
 // Direct Google Maps URL for Raahat Hospital
-const HOSPITAL_MAPS_DIRECT_URL = "https://maps.app.goo.gl/Z8jeCe4EFmr7wQJJ8?g_st=ac";
+const HOSPITAL_MAPS_DIRECT_URL = HOSPITAL_CONFIG.address.googleMapsDirectionsUrl;
 
 function FacebookStyleExpandableBio({ 
   paragraphs,
@@ -457,7 +471,7 @@ const faqs = [
   },
   {
     question: "Where is Raahat Hospital located?",
-    answer: "We are located at Ward No. 11, Shohratgarh (near Shohratgarh Railway Station), District: Siddharthnagar, Uttar Pradesh - 272205. The hospital is easily accessible by major road networks and public transport."
+    answer: "We are located near Haibargaon Flyover, Daccapatty, Nagaon, Assam - 782003 (Beside State Bank of India Regional Hub, Haibargaon Branch). The hospital is centrally accessible from all parts of Nagaon, Morigaon, Hojai, and Tezpur with 24/7 emergency ambulance entrance."
   },
   {
     question: "Do you offer ICU, NICU, and Dialysis facilities?",
@@ -480,11 +494,7 @@ export default function HospitalLandingPage() {
   useEffect(() => {
     // 0. Appointments subscription for real-time slot checking
     const getLocalAppointments = () => {
-      try {
-        return JSON.parse(localStorage.getItem('raahat_local_appointments') || '[]');
-      } catch {
-        return [];
-      }
+      return safeStorage.getJSON<any[]>('raahat_local_appointments', []);
     };
     setAppointments(getLocalAppointments());
 
@@ -506,17 +516,13 @@ export default function HospitalLandingPage() {
     window.addEventListener('raahat_appointments_updated', handleLocalApptsUpdate);
     // 1. Hospital gallery
     const getLocalImages = () => {
-      try {
-        const stored = JSON.parse(localStorage.getItem('raahat_local_images') || '[]');
-        const filtered = stored.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
-        return filtered.map((img: any) => ({
-          title: 'Raahat Care Facility',
-          desc: 'Uploaded hospital gallery view',
-          ...img
-        }));
-      } catch {
-        return [];
-      }
+      const stored = safeStorage.getJSON<any[]>('raahat_local_images', []);
+      const filtered = stored.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
+      return filtered.map((img: any) => ({
+        title: 'Raahat Care Facility',
+        desc: 'Uploaded hospital gallery view',
+        ...img
+      }));
     };
 
     setGalleryImages(getLocalImages());
@@ -547,12 +553,8 @@ export default function HospitalLandingPage() {
 
     // 2. Team gallery
     const getLocalTeamImages = () => {
-      try {
-        const local = JSON.parse(localStorage.getItem('raahat_local_team_images') || '[]');
-        return local.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
-      } catch {
-        return [];
-      }
+      const local = safeStorage.getJSON<any[]>('raahat_local_team_images', []);
+      return local.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
     };
 
     setDynamicTeamImages(getLocalTeamImages());
@@ -585,12 +587,8 @@ export default function HospitalLandingPage() {
 
     // 2b. Staff gallery
     const getLocalStaffImages = () => {
-      try {
-        const local = JSON.parse(localStorage.getItem('raahat_local_staff_images') || '[]');
-        return local.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
-      } catch {
-        return [];
-      }
+      const local = safeStorage.getJSON<any[]>('raahat_local_staff_images', []);
+      return local.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
     };
 
     setDynamicStaffImages(getLocalStaffImages());
@@ -706,10 +704,15 @@ export default function HospitalLandingPage() {
     service: '',
     doctor: '',
     date: '',
-    timeSlot: 'Morning'
+    timeSlot: 'Morning',
+    paymentPreference: 'online' as 'online' | 'counter',
+    consultationFee: 500
   });
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [isBankPaymentModalOpen, setIsBankPaymentModalOpen] = useState(false);
+  const [confirmedAppointmentData, setConfirmedAppointmentData] = useState<any | null>(null);
+  const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
 
   const displayDoctors = (() => {
     // Priority: Use dynamic doctors from Firestore if any exist.
@@ -799,10 +802,89 @@ export default function HospitalLandingPage() {
     }).length;
   };
 
-  // Handle submit
+  const saveAppointmentRecord = async (paymentDetails: {
+    paymentStatus: 'Paid' | 'Pay at Hospital Counter';
+    paymentMethod: string;
+    transactionId?: string;
+    amount: number;
+    bankName?: string;
+  }) => {
+    setSubmitting(true);
+
+    const phoneValidation = validateAndCleanPhone(formData.phone);
+    const appointmentData = {
+      name: sanitizeInput(formData.name),
+      address: sanitizeInput(formData.address || ''),
+      age: sanitizeInput(formData.age || ''),
+      gender: formData.gender || '',
+      phone: phoneValidation.cleaned || sanitizeInput(formData.phone),
+      email: sanitizeInput(formData.email || ''),
+      specialty: formData.specialty,
+      service: formData.service,
+      doctor: formData.doctor || 'Any Specialist',
+      date: formData.date,
+      timeSlot: formData.timeSlot,
+      status: paymentDetails.paymentStatus === 'Paid' ? 'Confirmed' : 'Pending',
+      paymentStatus: paymentDetails.paymentStatus,
+      paymentMethod: paymentDetails.paymentMethod,
+      transactionId: paymentDetails.transactionId || '',
+      amount: paymentDetails.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault,
+      bankName: paymentDetails.bankName || '',
+      createdAt: new Date().toISOString()
+    };
+
+    let createdId = `RHT-${Date.now().toString().slice(-6)}`;
+
+    try {
+      const docRef = await addDoc(collection(db, 'appointments'), appointmentData);
+      createdId = docRef.id;
+      const fullRecord = { id: createdId, ...appointmentData };
+      setConfirmedAppointmentData(fullRecord);
+      setSubmitting(false);
+      setFormSubmitted(true);
+    } catch (error) {
+      console.warn('Failed to save appointment to Firestore, falling back to SafeStorage...', error);
+      try {
+        const local = safeStorage.getJSON<any[]>('raahat_local_appointments', []);
+        createdId = 'local-' + Date.now();
+        const fullRecord = {
+          id: createdId,
+          ...appointmentData
+        };
+        local.unshift(fullRecord);
+        safeStorage.setJSON('raahat_local_appointments', local);
+        window.dispatchEvent(new Event('raahat_appointments_updated'));
+        setConfirmedAppointmentData(fullRecord);
+        setSubmitting(false);
+        setFormSubmitted(true);
+      } catch (err) {
+        setSubmitting(false);
+        alert('Failed to submit appointment. Please check your network connection or contact our emergency reception at +91 80112 00000.');
+      }
+    }
+  };
+
+  // Handle submit with full validation & crash prevention
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
+
+    // 1. Validation & Input Sanitization
+    const nameClean = sanitizeInput(formData.name);
+    if (!nameClean || nameClean.length < 2) {
+      alert("⚠️ Patient Name Required\n\nPlease enter the patient's full name to book an appointment.");
+      return;
+    }
+
+    const phoneValidation = validateAndCleanPhone(formData.phone);
+    if (!phoneValidation.isValid) {
+      alert("⚠️ Invalid Mobile Number\n\nPlease enter a valid 10-digit mobile number (e.g. 9876543210). This is required to send your appointment confirmation token and WhatsApp receipt.");
+      return;
+    }
+
+    // Double-submission lock (prevents spam and duplicate charges)
+    if (!acquireSubmissionLock('appointment_submission_lock', 2500)) {
+      return;
+    }
 
     // Enforce 10:00 AM same-day booking cutoff rule
     const minBookingDate = getMinBookingDate();
@@ -814,13 +896,11 @@ export default function HospitalLandingPage() {
 
     if (formData.date === todayStr && now.getHours() >= 10) {
       alert("⚠️ Same-Day OPD Bookings Closed for Today\n\nSame-day online OPD bookings close at 10:00 AM. Online bookings are now open for tomorrow onwards.");
-      setSubmitting(false);
       return;
     }
 
     if (formData.date < minBookingDate) {
       alert(`⚠️ Same-Day OPD Bookings Closed for Today\n\nSame-day online OPD bookings close at 10:00 AM. Online bookings are now open for tomorrow onwards. Please select ${minBookingDate} or a later date.`);
-      setSubmitting(false);
       return;
     }
 
@@ -830,49 +910,33 @@ export default function HospitalLandingPage() {
       const booked = getBookedSlotCount(formData.doctor, formData.date);
       if (booked >= slotLimit) {
         alert(`Slot Limit Full: Dr. ${formData.doctor} has already reached the maximum ${slotLimit} appointment slots limit for ${formData.date}. Please choose another date or consult with another specialist.`);
-        setSubmitting(false);
         return;
       }
     }
 
-    const appointmentData = {
-      name: formData.name.trim(),
-      address: formData.address ? formData.address.trim() : '',
-      age: formData.age ? formData.age.trim() : '',
-      gender: formData.gender || '',
-      phone: formData.phone.trim(),
-      email: formData.email.trim(),
-      specialty: formData.specialty,
-      service: formData.service,
-      doctor: formData.doctor || 'Any Specialist',
-      date: formData.date,
-      timeSlot: formData.timeSlot,
-      status: 'Pending',
-      createdAt: new Date().toISOString()
-    };
-
-    try {
-      const { addDoc, collection } = await import('firebase/firestore');
-      await addDoc(collection(db, 'appointments'), appointmentData);
-      setSubmitting(false);
-      setFormSubmitted(true);
-    } catch (error) {
-      console.warn('Failed to save appointment to Firestore, falling back to LocalStorage...', error);
-      try {
-        const local = JSON.parse(localStorage.getItem('raahat_local_appointments') || '[]');
-        local.unshift({
-          id: 'local-' + Date.now(),
-          ...appointmentData
-        });
-        localStorage.setItem('raahat_local_appointments', JSON.stringify(local));
-        window.dispatchEvent(new Event('raahat_appointments_updated'));
-        setSubmitting(false);
-        setFormSubmitted(true);
-      } catch (err) {
-        setSubmitting(false);
-        alert('Failed to submit appointment. Please check your network connection and try again.');
-      }
+    if (formData.paymentPreference === 'online') {
+      // Trigger Official Bank Payment Modal
+      setIsBankPaymentModalOpen(true);
+    } else {
+      // Pay at Hospital Registration Counter
+      await saveAppointmentRecord({
+        paymentStatus: 'Pay at Hospital Counter',
+        paymentMethod: 'Hospital Registration Counter',
+        transactionId: `COUNTER-${Date.now().toString().slice(-6)}`,
+        amount: HOSPITAL_CONFIG.payment.consultationFeeDefault
+      });
     }
+  };
+
+  const handleBankPaymentSuccess = async (result: PaymentSuccessResult) => {
+    setIsBankPaymentModalOpen(false);
+    await saveAppointmentRecord({
+      paymentStatus: 'Paid',
+      paymentMethod: result.paymentMethod,
+      transactionId: result.transactionId,
+      amount: result.amount,
+      bankName: result.bankName
+    });
   };
 
   const handleResetForm = () => {
@@ -887,9 +951,13 @@ export default function HospitalLandingPage() {
       service: '',
       doctor: '',
       date: '',
-      timeSlot: 'Morning'
+      timeSlot: 'Morning',
+      paymentPreference: 'online',
+      consultationFee: 500
     });
     setFormSubmitted(false);
+    setConfirmedAppointmentData(null);
+    setCopiedWhatsApp(false);
   };
 
   return (
@@ -2761,19 +2829,90 @@ export default function HospitalLandingPage() {
                         </div>
                       </div>
 
+                      {/* CONSULTATION FEE & OFFICIAL BANK PAYMENT SELECTION */}
+                      <div className="pt-3 border-t border-slate-200/80 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                            <CreditCard className="w-4 h-4 text-blue-600" />
+                            OPD Consultation Fee & Payment Method
+                          </span>
+                          <span className="text-sm font-black text-blue-700 font-outfit">
+                            ₹{formData.consultationFee}.00
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {/* Option A: Official Bank Gateway / UPI */}
+                          <div 
+                            onClick={() => setFormData(prev => ({ ...prev, paymentPreference: 'online' }))}
+                            className={`p-3 rounded-2xl border-2 transition cursor-pointer text-left relative ${
+                              formData.paymentPreference === 'online'
+                                ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-500/20'
+                                : 'border-slate-200 bg-white hover:border-slate-300'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                                <span>🏛️</span> Bank API / UPI (Online)
+                              </span>
+                              {formData.paymentPreference === 'online' && (
+                                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+                              )}
+                            </div>
+                            <p className="text-[11px] text-slate-500 leading-tight">
+                              Instant payment via SBI, HDFC, ICICI, UPI (GPay/PhonePe), or Cards.
+                            </p>
+                            <span className="inline-block mt-2 px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-md">
+                              Fast Priority Token
+                            </span>
+                          </div>
+
+                          {/* Option B: Pay at Hospital Registration Counter */}
+                          <div 
+                            onClick={() => setFormData(prev => ({ ...prev, paymentPreference: 'counter' }))}
+                            className={`p-3 rounded-2xl border-2 transition cursor-pointer text-left relative ${
+                              formData.paymentPreference === 'counter'
+                                ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-500/20'
+                                : 'border-slate-200 bg-white hover:border-slate-300'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                                <span>🏥</span> Pay at Hospital Counter
+                              </span>
+                              {formData.paymentPreference === 'counter' && (
+                                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+                              )}
+                            </div>
+                            <p className="text-[11px] text-slate-500 leading-tight">
+                              Pay ₹{formData.consultationFee} at the OPD registration desk via Cash/Card on arrival.
+                            </p>
+                            <span className="inline-block mt-2 px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-md">
+                              Pay on Arrival
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
                       <button 
                         type="submit"
                         disabled={submitting}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm transition shadow-md shadow-blue-100 mt-6 flex items-center justify-center gap-2"
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm transition shadow-md shadow-blue-100 mt-5 flex items-center justify-center gap-2 cursor-pointer"
                       >
                         {submitting ? (
                           <>
                             <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                            Processing Slot Request...
+                            Securing Appointment Slot...
+                          </>
+                        ) : formData.paymentPreference === 'online' ? (
+                          <>
+                            <span>Proceed to Official Bank Payment (₹{formData.consultationFee})</span>
+                            <ChevronRight className="w-4 h-4" />
                           </>
                         ) : (
                           <>
-                            Confirm Appointment <ChevronRight className="w-4 h-4" />
+                            <span>Confirm Appointment (Pay at Counter)</span>
+                            <ChevronRight className="w-4 h-4" />
                           </>
                         )}
                       </button>
@@ -2801,47 +2940,98 @@ export default function HospitalLandingPage() {
                   <motion.div 
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="text-center py-6 space-y-4"
+                    className="text-center py-4 space-y-4"
                   >
-                    <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-emerald-50">
+                    <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto border-4 border-emerald-50 shadow-sm">
                       <Check className="w-8 h-8 font-black" />
                     </div>
-                    <h3 className="text-2xl font-black text-slate-900 font-outfit">Appointment Submitted!</h3>
-                    <div className="bg-slate-50 border p-5 rounded-2xl text-left space-y-2 text-sm max-w-sm mx-auto">
-                      <p className="text-slate-500">A verification SMS has been sent to <span className="font-bold text-slate-900">{formData.phone}</span>. Please review details:</p>
-                      <div className="pt-2 space-y-1 border-t border-slate-200/60 text-xs">
-                        <p><span className="text-slate-400 font-bold uppercase">PATIENT:</span> {formData.name} {formData.age ? `(${formData.age} Yrs, ${formData.gender})` : ''}</p>
-                        {formData.address && (
-                          <p><span className="text-slate-400 font-bold uppercase">PATIENT LOCATION:</span> {formData.address}</p>
+                    <div>
+                      <h3 className="text-2xl font-black text-slate-900 font-outfit">Appointment Confirmed!</h3>
+                      <p className="text-xs text-slate-500 mt-1">Your consultation token has been generated successfully.</p>
+                    </div>
+
+                    {/* Receipt Details Card */}
+                    <div className="bg-slate-50 border border-slate-200/80 p-5 rounded-2xl text-left space-y-2.5 text-sm max-w-md mx-auto font-sans shadow-xs">
+                      {/* Payment Status Header */}
+                      <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
+                        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Payment Status</span>
+                        {confirmedAppointmentData?.paymentStatus === 'Paid' ? (
+                          <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-black rounded-lg flex items-center gap-1 border border-emerald-200">
+                            <CheckCheck className="w-3.5 h-3.5 text-emerald-700" />
+                            PAID (₹{confirmedAppointmentData?.amount || 500})
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-lg border border-amber-200">
+                            Pay at Hospital Desk (₹500)
+                          </span>
                         )}
+                      </div>
+
+                      {confirmedAppointmentData?.transactionId && confirmedAppointmentData.paymentStatus === 'Paid' && (
+                        <div className="p-2 bg-emerald-50/70 border border-emerald-150 rounded-xl text-[11px] text-emerald-900 font-mono flex items-center justify-between">
+                          <span className="font-sans font-semibold text-emerald-700">Bank Ref UTR:</span>
+                          <span className="font-bold">{confirmedAppointmentData.transactionId}</span>
+                        </div>
+                      )}
+
+                      <div className="space-y-1 text-xs text-slate-700 pt-1">
+                        <p><span className="text-slate-400 font-bold uppercase">TOKEN / REF:</span> <strong className="font-mono text-slate-900">#{confirmedAppointmentData?.id || 'RHT-OPD'}</strong></p>
+                        <p><span className="text-slate-400 font-bold uppercase">PATIENT:</span> <strong>{formData.name}</strong> {formData.age ? `(${formData.age} Yrs, ${formData.gender})` : ''}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">PHONE:</span> <strong>{formData.phone}</strong></p>
                         <p><span className="text-slate-400 font-bold uppercase">SPECIALTY:</span> {formData.specialty}</p>
-                        <p><span className="text-slate-400 font-bold uppercase">SERVICE:</span> {formData.service}</p>
                         <p><span className="text-slate-400 font-bold uppercase">DOCTOR:</span> {formData.doctor || 'Any Specialist'}</p>
-                        <p><span className="text-slate-400 font-bold uppercase">DATE & SLOT:</span> {formData.date} ({formData.timeSlot})</p>
+                        <p><span className="text-slate-400 font-bold uppercase">DATE & SLOT:</span> <strong className="text-blue-700">{formData.date} ({formData.timeSlot})</strong></p>
                       </div>
 
                       {/* Hospital Address Info on appointment confirmation */}
-                      <div className="pt-3 border-t border-slate-200/60">
-                        <p className="text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
+                      <div className="pt-2.5 border-t border-slate-200/80">
+                        <p className="text-[11px] font-bold text-slate-700 mb-0.5 flex items-center gap-1">
                           <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" /> Hospital Address:
                         </p>
                         <p className="text-xs text-slate-600">
                           9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam 782002
                         </p>
-                        <a 
-                          href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002" 
-                          target="_blank" 
-                          rel="noopener noreferrer" 
-                          className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline"
-                        >
-                          Open Google Maps Directions <ChevronRight className="w-3 h-3" />
-                        </a>
                       </div>
                     </div>
-                    <p className="text-xs text-slate-400 pt-2 leading-relaxed">
-                      Our OPD administration desk will confirm the finalized token number within 15 minutes. No diagnostic fee is required beforehand.
-                    </p>
-                    <div className="flex items-center justify-center gap-3 pt-1">
+
+                    {/* WHATSAPP OFFICIAL CONFIRMATION DISPATCH SECTION */}
+                    <div className="max-w-md mx-auto space-y-2.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => openPatientWhatsApp(confirmedAppointmentData || { ...formData, id: 'RHT-OPD' })}
+                        className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-black text-sm rounded-2xl transition shadow-lg shadow-emerald-200/50 flex items-center justify-center gap-2.5 cursor-pointer"
+                      >
+                        <MessageCircle className="w-5 h-5 fill-white shrink-0" />
+                        <span>Send Confirmation to Patient WhatsApp</span>
+                      </button>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openHospitalDeskWhatsApp(confirmedAppointmentData || { ...formData, id: 'RHT-OPD' })}
+                          className="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Share2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                          <span>Notify Hospital Desk WhatsApp</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const text = generateWhatsAppReceiptText(confirmedAppointmentData || { ...formData, id: 'RHT-OPD' });
+                            navigator.clipboard.writeText(text);
+                            setCopiedWhatsApp(true);
+                            setTimeout(() => setCopiedWhatsApp(false), 3000);
+                          }}
+                          className="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          {copiedWhatsApp ? <CheckCheck className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
+                          <span>{copiedWhatsApp ? 'Receipt Copied!' : 'Copy WhatsApp Receipt'}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-center gap-3 pt-3">
                       <a
                         href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002"
                         target="_blank"
@@ -2855,7 +3045,7 @@ export default function HospitalLandingPage() {
                           setIsAppointmentModalOpen(false);
                           handleResetForm();
                         }}
-                        className="bg-blue-600 text-white font-bold text-xs px-6 py-2.5 rounded-full hover:bg-blue-700 transition inline-block shadow-md"
+                        className="bg-blue-600 text-white font-bold text-xs px-6 py-2.5 rounded-full hover:bg-blue-700 transition inline-block shadow-md cursor-pointer"
                       >
                         Done, Close Panel
                       </button>
@@ -3103,7 +3293,7 @@ export default function HospitalLandingPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="relative z-50 inline-block w-[652px] max-w-full p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
+                className="relative z-50 inline-block w-full max-w-5xl p-6 sm:p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
               >
                 {/* Close Button */}
                 <button 
@@ -3120,6 +3310,19 @@ export default function HospitalLandingPage() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* OFFICIAL BANK PAYMENT GATEWAY MODAL */}
+      <BankPaymentModal
+        isOpen={isBankPaymentModalOpen}
+        onClose={() => setIsBankPaymentModalOpen(false)}
+        onSuccess={handleBankPaymentSuccess}
+        patientName={formData.name}
+        doctorName={formData.doctor || 'Any Specialist'}
+        specialty={formData.specialty || 'General Consultation'}
+        date={formData.date}
+        timeSlot={formData.timeSlot}
+        feeAmount={formData.consultationFee || 500}
+      />
     </div>
   );
 }

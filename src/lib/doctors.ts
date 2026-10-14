@@ -1,4 +1,6 @@
 /* eslint-disable */
+import { safeStorage } from './safeStorage';
+
 export interface Doctor {
   id?: string;
   name: string;
@@ -306,63 +308,53 @@ export function getStoredDoctors(): Doctor[] {
   if (typeof window === 'undefined') return withIds(staticDoctors);
 
   try {
-    const deletedRaw = localStorage.getItem('raahat_deleted_doctors');
+    const parsedDeleted = safeStorage.getJSON<string[]>('raahat_deleted_doctors', []);
     const deletedSet = new Set<string>();
-    if (deletedRaw) {
-      try {
-        const parsedDeleted = JSON.parse(deletedRaw);
-        if (Array.isArray(parsedDeleted)) {
-          parsedDeleted.forEach((item: string) => {
-            if (item) deletedSet.add(item.toLowerCase().trim());
-          });
-        }
-      } catch {}
+    if (Array.isArray(parsedDeleted)) {
+      parsedDeleted.forEach((item: string) => {
+        if (item) deletedSet.add(item.toLowerCase().trim());
+      });
     }
 
-    const storedRaw = localStorage.getItem('raahat_local_doctors');
+    const parsed = safeStorage.getJSON<any[]>('raahat_local_doctors', []);
     let currentList: Doctor[] = [];
 
-    if (storedRaw) {
-      try {
-        const parsed = JSON.parse(storedRaw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const localMap = new Map(parsed.map((p: any) => [
-            `${p.name?.trim().toLowerCase()}___${normalizeSpecialty(p.specialty || '')}`,
-            p
-          ]));
-          
-          const baseStatic = staticDoctors
-            .filter(s => {
-              const nameKey = s.name.trim().toLowerCase();
-              const fullKey = `${nameKey}___${normalizeSpecialty(s.specialty || '')}`;
-              const idKey = `local-${s.name.replace(/\s+/g, '-').toLowerCase()}-${normalizeSpecialty(s.specialty || '').replace(/\s+/g, '-')}`;
-              return !deletedSet.has(fullKey) && !deletedSet.has(idKey);
-            })
-            .map(s => {
-              const fullKey = `${s.name.trim().toLowerCase()}___${normalizeSpecialty(s.specialty || '')}`;
-              if (localMap.has(fullKey)) {
-                const localDoc = localMap.get(fullKey);
-                return {
-                  ...s,
-                  ...localDoc,
-                  avatar: localDoc.avatar || s.avatar
-                };
-              }
-              return s;
-            });
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      const localMap = new Map(parsed.map((p: any) => [
+        `${p.name?.trim().toLowerCase()}___${normalizeSpecialty(p.specialty || '')}`,
+        p
+      ]));
+      
+      const baseStatic = staticDoctors
+        .filter(s => {
+          const nameKey = s.name.trim().toLowerCase();
+          const fullKey = `${nameKey}___${normalizeSpecialty(s.specialty || '')}`;
+          const idKey = `local-${s.name.replace(/\s+/g, '-').toLowerCase()}-${normalizeSpecialty(s.specialty || '').replace(/\s+/g, '-')}`;
+          return !deletedSet.has(fullKey) && !deletedSet.has(idKey);
+        })
+        .map(s => {
+          const fullKey = `${s.name.trim().toLowerCase()}___${normalizeSpecialty(s.specialty || '')}`;
+          if (localMap.has(fullKey)) {
+            const localDoc = localMap.get(fullKey);
+            return {
+              ...s,
+              ...localDoc,
+              avatar: localDoc.avatar || s.avatar
+            };
+          }
+          return s;
+        });
 
-          const staticFullKeys = new Set(staticDoctors.map(s => `${s.name.trim().toLowerCase()}___${normalizeSpecialty(s.specialty || '')}`));
-          const customDocs = parsed.filter((p: any) => {
-            if (!p || !p.name) return false;
-            const fullKey = `${p.name.trim().toLowerCase()}___${normalizeSpecialty(p.specialty || '')}`;
-            const idKey = (p.id || '').toLowerCase().trim();
-            if (deletedSet.has(fullKey) || (idKey && deletedSet.has(idKey))) return false;
-            return !staticFullKeys.has(fullKey);
-          });
+      const staticFullKeys = new Set(staticDoctors.map(s => `${s.name.trim().toLowerCase()}___${normalizeSpecialty(s.specialty || '')}`));
+      const customDocs = parsed.filter((p: any) => {
+        if (!p || !p.name) return false;
+        const fullKey = `${p.name.trim().toLowerCase()}___${normalizeSpecialty(p.specialty || '')}`;
+        const idKey = (p.id || '').toLowerCase().trim();
+        if (deletedSet.has(fullKey) || (idKey && deletedSet.has(idKey))) return false;
+        return !staticFullKeys.has(fullKey);
+      });
 
-          currentList = [...baseStatic, ...customDocs];
-        }
-      } catch {}
+      currentList = [...baseStatic, ...customDocs];
     }
 
     if (currentList.length === 0) {
@@ -382,10 +374,10 @@ export function getStoredDoctors(): Doctor[] {
 export function saveStoredDoctors(docList: Doctor[]) {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem('raahat_local_doctors', JSON.stringify(docList));
+    safeStorage.setJSON('raahat_local_doctors', docList);
     window.dispatchEvent(new Event('raahat_doctors_updated'));
   } catch (e) {
-    console.warn("Failed to save doctors to localStorage:", e);
+    console.warn("Failed to save doctors to storage:", e);
   }
 }
 
@@ -394,17 +386,11 @@ export function deleteStoredDoctor(doctorIdOrName: string) {
   try {
     const norm = doctorIdOrName.trim().toLowerCase();
     
-    const deletedRaw = localStorage.getItem('raahat_deleted_doctors');
-    let deletedList: string[] = [];
-    if (deletedRaw) {
-      try {
-        deletedList = JSON.parse(deletedRaw) || [];
-      } catch {}
-    }
+    let deletedList = safeStorage.getJSON<string[]>('raahat_deleted_doctors', []);
     if (!deletedList.includes(norm)) {
       deletedList.push(norm);
     }
-    localStorage.setItem('raahat_deleted_doctors', JSON.stringify(deletedList));
+    safeStorage.setJSON('raahat_deleted_doctors', deletedList);
 
     const current = getStoredDoctors();
     const filtered = current.filter(d => {
@@ -412,7 +398,7 @@ export function deleteStoredDoctor(doctorIdOrName: string) {
       const matchName = (d.name || '').trim().toLowerCase() === norm;
       return !matchId && !matchName;
     });
-    localStorage.setItem('raahat_local_doctors', JSON.stringify(filtered));
+    safeStorage.setJSON('raahat_local_doctors', filtered);
     window.dispatchEvent(new Event('raahat_doctors_updated'));
   } catch (e) {
     console.warn("Failed to delete doctor:", e);
@@ -422,8 +408,8 @@ export function deleteStoredDoctor(doctorIdOrName: string) {
 export function resetStoredDoctors() {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.removeItem('raahat_deleted_doctors');
-    localStorage.setItem('raahat_local_doctors', JSON.stringify(staticDoctors));
+    safeStorage.removeItem('raahat_deleted_doctors');
+    safeStorage.setJSON('raahat_local_doctors', staticDoctors);
     window.dispatchEvent(new Event('raahat_doctors_updated'));
   } catch (e) {
     console.warn("Failed to reset doctors:", e);
