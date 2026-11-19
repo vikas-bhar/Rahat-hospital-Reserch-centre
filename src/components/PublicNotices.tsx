@@ -147,19 +147,20 @@ export default function PublicNotices() {
 
   return (
     <>
-      <div className="relative bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden flex items-stretch h-14 z-20">
+      <div className="relative bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden flex items-stretch h-12 sm:h-14 z-20">
         
         {/* Left Side Static Label: Notice Board */}
         <div 
-          className="bg-red-50 border-r border-red-100 px-4 md:px-5 flex items-center gap-2 shrink-0 select-none z-30 shadow-[4px_0_12px_rgba(0,0,0,0.03)]"
+          className="bg-red-50 border-r border-red-100 px-2.5 sm:px-4 md:px-5 flex items-center gap-1.5 sm:gap-2 shrink-0 select-none z-30 shadow-[4px_0_12px_rgba(0,0,0,0.03)]"
         >
-          <div className="relative flex h-2.5 w-2.5">
+          <div className="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-red-600"></span>
           </div>
-          <span className="text-red-700 font-extrabold text-xs md:text-sm tracking-wider uppercase flex items-center gap-1.5 font-sans whitespace-nowrap">
-            <Bell className="w-4 h-4 text-red-600 animate-bounce" />
-            NOTICE BOARD
+          <span className="text-red-700 font-extrabold text-[10px] sm:text-xs md:text-sm tracking-wider uppercase flex items-center gap-1 sm:gap-1.5 font-sans whitespace-nowrap">
+            <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-600 animate-bounce" />
+            <span className="sm:hidden">NOTICES</span>
+            <span className="hidden sm:inline">NOTICE BOARD</span>
           </span>
         </div>
 

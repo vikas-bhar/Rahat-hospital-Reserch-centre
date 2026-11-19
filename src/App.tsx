@@ -7,6 +7,8 @@ import { RaahatLogo } from './components/RaahatLogo';
 import { Image } from './components/Image';
 import AdminPanel from './components/AdminPanel';
 import PublicNotices from './components/PublicNotices';
+import DiseaseDirectory from './components/DiseaseDirectory';
+import { aToZDiseases, getDiseasesForSpecialty } from './lib/diseases';
 import hospitalBuildingExterior from './assets/images/hospital_building_exterior_1783836010507.jpg';
 import raahatHospitalBuilding from './assets/images/raahat_hospital_building_1784042731776.jpg';
 import raahatHospitalExteriorNew from './assets/images/raahat_hospital_exterior_1784395124030.jpg';
@@ -714,6 +716,7 @@ export default function HospitalLandingPage() {
   const [isBankPaymentModalOpen, setIsBankPaymentModalOpen] = useState(false);
   const [confirmedAppointmentData, setConfirmedAppointmentData] = useState<any | null>(null);
   const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
+  const [bookingDiseaseSearch, setBookingDiseaseSearch] = useState('');
 
   const displayDoctors = (() => {
     // Priority: Use dynamic doctors from Firestore if any exist.
@@ -959,21 +962,22 @@ export default function HospitalLandingPage() {
     setFormSubmitted(false);
     setConfirmedAppointmentData(null);
     setCopiedWhatsApp(false);
+    setBookingDiseaseSearch('');
   };
 
   return (
     <div className="min-h-screen bg-slate-50/50 font-sans text-slate-900 overflow-y-auto overflow-x-hidden selection:bg-blue-600 selection:text-white">
       
       {/* HEADER SECTION */}
-      <header className="px-6 h-[55px] flex items-center border-b bg-white/95 backdrop-blur-md fixed top-0 left-0 right-0 z-50 transition-all shadow-sm">
-        <div className="max-w-7xl mx-auto w-full h-[48px] flex items-center justify-between">
-          <a href="/" style={{ marginTop: '0px', marginLeft: '-7px' }} className="flex items-center gap-3.5 cursor-pointer select-none group" title="Raahat Hospital Home">
-            <RaahatLogo className="h-[55px] w-[55px] md:h-[65px] md:w-[65px] transition-transform duration-300 group-hover:scale-105" />
-            <div className="flex flex-col">
-              <span className="font-black text-[#0B4DA2] tracking-tight text-lg md:text-2xl font-outfit leading-none">
+      <header className="px-4 sm:px-6 h-14 sm:h-[58px] flex items-center border-b bg-white/95 backdrop-blur-md fixed top-0 left-0 right-0 z-50 transition-all shadow-sm">
+        <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-2">
+          <a href="/" className="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer select-none group min-w-0" title="Raahat Hospital Home">
+            <RaahatLogo className="h-11 w-11 sm:h-12 sm:w-12 md:h-14 md:w-14 shrink-0 transition-transform duration-300 group-hover:scale-105" />
+            <div className="flex flex-col min-w-0">
+              <span className="font-black text-[#0B4DA2] tracking-tight text-base sm:text-lg md:text-2xl font-outfit leading-none truncate">
                 Raahat Hospital
               </span>
-              <span className="font-bold text-[#1DB554] text-[10px] md:text-xs tracking-wider uppercase mt-1 font-sans">
+              <span className="font-bold text-[#1DB554] text-[9px] sm:text-[10px] md:text-xs tracking-wider uppercase mt-0.5 sm:mt-1 font-sans truncate">
                 &amp; Research Center
               </span>
             </div>
@@ -984,6 +988,7 @@ export default function HospitalLandingPage() {
             <a href="#home" className="text-slate-600 hover:text-blue-600 transition">Home</a>
             <a href="#about" className="text-slate-600 hover:text-blue-600 transition">About Us</a>
             <a href="#specialties" className="text-slate-600 hover:text-blue-600 transition">Departments</a>
+            <a href="#diseases-directory" className="text-slate-600 hover:text-blue-600 transition">A–Z Diseases</a>
             <a href="#doctors" className="text-slate-600 hover:text-blue-600 transition">Doctors</a>
             <a href="#hospital-address" className="text-slate-600 hover:text-blue-600 transition flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-blue-600" /> Address
@@ -1009,13 +1014,23 @@ export default function HospitalLandingPage() {
             </button>
           </div>
 
-          {/* Mobile menu toggle */}
-          <button 
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
-            className="lg:hidden p-2 text-slate-700 hover:text-blue-600 transition focus:outline-none"
-          >
-            {isMobileMenuOpen ? <X style={{ marginTop: '-9px' }} className="w-6 h-6" /> : <Menu style={{ marginTop: '-9px' }} className="w-6 h-6" />}
-          </button>
+          {/* Mobile quick actions + menu toggle */}
+          <div className="lg:hidden flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => setIsAppointmentModalOpen(true)}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-full font-bold text-xs shadow-xs transition flex items-center gap-1"
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Book</span>
+            </button>
+            <button 
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+              className="p-2 text-slate-700 hover:text-blue-600 hover:bg-slate-100 rounded-xl transition focus:outline-none"
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            >
+              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1023,28 +1038,29 @@ export default function HospitalLandingPage() {
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div 
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="lg:hidden fixed top-[85px] left-0 right-0 bg-white border-b shadow-xl z-50 p-6 space-y-4"
+            exit={{ opacity: 0, y: -12 }}
+            className="lg:hidden fixed top-14 sm:top-[58px] left-0 right-0 max-h-[calc(100dvh-3.5rem)] overflow-y-auto bg-white border-b shadow-xl z-50 px-5 py-5 space-y-4"
           >
-            <nav className="flex flex-col space-y-4 font-semibold text-slate-700">
-              <a href="#home" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Home</a>
-              <a href="#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">About Us</a>
-              <a href="#specialties" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Departments</a>
-              <a href="#doctors" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Doctors</a>
-              <a href="#hospital-address" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition flex items-center gap-1.5 text-blue-700">
+            <nav className="flex flex-col space-y-1 font-semibold text-slate-700">
+              <a href="#home" onClick={() => setIsMobileMenuOpen(false)} className="py-2 px-2 rounded-xl hover:bg-slate-50 hover:text-blue-600 transition">Home</a>
+              <a href="#about" onClick={() => setIsMobileMenuOpen(false)} className="py-2 px-2 rounded-xl hover:bg-slate-50 hover:text-blue-600 transition">About Us</a>
+              <a href="#specialties" onClick={() => setIsMobileMenuOpen(false)} className="py-2 px-2 rounded-xl hover:bg-slate-50 hover:text-blue-600 transition">Departments</a>
+              <a href="#diseases-directory" onClick={() => setIsMobileMenuOpen(false)} className="py-2 px-2 rounded-xl hover:bg-slate-50 hover:text-blue-600 transition">A–Z Diseases &amp; Doctors</a>
+              <a href="#doctors" onClick={() => setIsMobileMenuOpen(false)} className="py-2 px-2 rounded-xl hover:bg-slate-50 hover:text-blue-600 transition">Doctors</a>
+              <a href="#hospital-address" onClick={() => setIsMobileMenuOpen(false)} className="py-2 px-2 rounded-xl hover:bg-slate-50 hover:text-blue-600 transition flex items-center gap-1.5 text-blue-700">
                 <MapPin className="w-4 h-4 text-blue-600" /> Hospital Address &amp; Location
               </a>
-              <a href="#team-gallery" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Team Gallery</a>
-              <a href="#services" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Services</a>
-              <a href="#contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-blue-600 transition">Contact</a>
+              <a href="#team-gallery" onClick={() => setIsMobileMenuOpen(false)} className="py-2 px-2 rounded-xl hover:bg-slate-50 hover:text-blue-600 transition">Team Gallery</a>
+              <a href="#services" onClick={() => setIsMobileMenuOpen(false)} className="py-2 px-2 rounded-xl hover:bg-slate-50 hover:text-blue-600 transition">Services</a>
+              <a href="#contact" onClick={() => setIsMobileMenuOpen(false)} className="py-2 px-2 rounded-xl hover:bg-slate-50 hover:text-blue-600 transition">Contact</a>
               <button 
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   setIsAdminModalOpen(true);
                 }}
-                className="hover:text-blue-600 transition text-left font-semibold cursor-pointer"
+                className="py-2 px-2 rounded-xl hover:bg-slate-50 hover:text-blue-600 transition text-left font-semibold cursor-pointer"
               >
                 Sign In
               </button>
@@ -1074,74 +1090,74 @@ export default function HospitalLandingPage() {
       </AnimatePresence>
 
       {/* HERO SECTION */}
-      <section id="home" className="relative px-6 pt-28 pb-16 md:pt-32 md:py-24 overflow-hidden" suppressHydrationWarning={true}>
-        {/* Hospital building background wallpaper */}
-        <div className="absolute inset-0 -z-10 pointer-events-none bg-transparent">
-          <Image 
-            src="https://imgh.in/host/skc5jr" 
-            alt="Raahat Hospital and Research Centre Building" 
-            fill 
-            className="object-cover object-center blur-none opacity-100" 
-            priority
-            unoptimized
-            quality={100}
-            referrerPolicy="no-referrer"
+      <section id="home" className="relative isolate px-4 sm:px-6 pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32 md:py-24 overflow-hidden" suppressHydrationWarning={true}>
+        {/* Hospital building aerial video wallpaper */}
+        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+          <video
+            src="/assets/aistudio/WhatsApp_Video_2026-11-18_at_21.35.39_750e7774.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-label="Raahat Hospital and Research Centre Building Tour"
+            className="w-full h-full object-cover object-center opacity-100 filter-none"
           />
         </div>
 
-        <div className="max-w-7xl mx-auto flex justify-start lg:justify-start">
-          {/* Elegant transparent content container aligned to the right on desktop to leave the building image on the left fully visible */}
-          <div className="max-w-3xl lg:max-w-2xl space-y-6 text-left bg-transparent p-0 border-none">
-            <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-4 py-1.5 rounded-full text-blue-700 text-xs md:text-sm font-semibold tracking-wide shadow-sm">
-              <Heart className="w-4 h-4 fill-blue-600 text-blue-600 animate-pulse" />
+        <div className="max-w-7xl mx-auto flex justify-start lg:justify-start relative z-10">
+          {/* Transparent content container */}
+          <div className="max-w-3xl lg:max-w-2xl space-y-4 sm:space-y-6 text-left bg-transparent p-0 border-none">
+            <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-blue-700 text-[11px] sm:text-xs md:text-sm font-semibold tracking-wide shadow-sm">
+              <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-blue-600 text-blue-600 animate-pulse shrink-0" />
               <span>Multi-Specialty Hospital · Care 4 Cure</span>
             </div>
 
-            <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight tracking-tight font-outfit">
-              Multi-Specialty Hospital in Nagaon, Assam | <span className="text-blue-600">Raahat Hospital & Research Centre</span>
+            <h1 className="text-2xl sm:text-3xl md:text-5xl font-black text-slate-900 leading-tight tracking-tight font-outfit">
+              Multi-Specialty Hospital in Nagaon, Assam | <span className="text-blue-600">Raahat Hospital &amp; Research Centre</span>
             </h1>
 
-            <p className="text-sm md:text-base text-slate-700 leading-relaxed max-w-2xl font-sans font-medium">
+            <p className="text-xs sm:text-sm md:text-base text-slate-800 leading-relaxed max-w-2xl font-sans font-medium">
               Delivering advanced, patient-centered healthcare with experienced specialists, 
               modern medical technology, and compassionate care for every stage of life.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2 sm:pt-4">
               <button 
                 onClick={() => setIsAppointmentModalOpen(true)}
-                className="bg-blue-600 text-white px-6 py-3 rounded-full font-bold hover:bg-blue-700 shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 hover:shadow-lg transition-all flex items-center justify-center gap-2 group text-sm"
+                className="w-full sm:w-auto bg-blue-600 text-white px-6 py-3.5 sm:py-3 rounded-full font-bold hover:bg-blue-700 shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 hover:shadow-lg transition-all flex items-center justify-center gap-2 group text-sm"
               >
                 <Calendar className="w-4 h-4 group-hover:rotate-12 transition-transform" /> Book Appointment
                 <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
               <a 
                 href="#doctors"
-                className="bg-white border border-slate-200 text-slate-800 px-6 py-3 rounded-full font-bold hover:bg-slate-50 shadow-sm transition text-center flex items-center justify-center gap-2 text-sm"
+                className="w-full sm:w-auto bg-white border border-slate-200 text-slate-800 px-6 py-3.5 sm:py-3 rounded-full font-bold hover:bg-slate-50 shadow-sm transition text-center flex items-center justify-center gap-2 text-sm"
               >
                 <Stethoscope className="w-4 h-4 text-blue-600" /> Meet Our Doctors
               </a>
               <button 
                 id="hero-emergency-btn"
                 onClick={() => setIsEmergencyModalOpen(true)}
-                className="bg-[#b70826] hover:bg-[#b70826]/90 text-white border border-[#edeaea] px-6 py-3 rounded-full font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-rose-950/10 text-sm"
+                className="w-full sm:w-auto bg-[#b70826] hover:bg-[#b70826]/90 text-white border border-[#edeaea] px-6 py-3.5 sm:py-3 rounded-full font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-rose-950/10 text-sm"
               >
                 <Phone className="w-4 h-4 animate-bounce" /> Emergency
               </button>
             </div>
 
             {/* STATS LISTED */}
-            <div className="grid grid-cols-3 gap-4 pt-8 border-t border-slate-200 w-full text-left max-w-md">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-6 sm:pt-8 border-t border-slate-200/80 w-full text-left max-w-md">
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">2+</h4>
-                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">2+ YEARS OF TRUST</p>
+                <h4 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">2+</h4>
+                <p className="text-[9px] sm:text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">2+ YEARS OF TRUST</p>
               </div>
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">35+</h4>
-                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">35+ SPECIALTIES</p>
+                <h4 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">35+</h4>
+                <p className="text-[9px] sm:text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">35+ SPECIALTIES</p>
               </div>
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">17+</h4>
-                <p className="text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">17+ EXPERT DOCTORS</p>
+                <h4 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight font-outfit">17+</h4>
+                <p className="text-[9px] sm:text-[10px] md:text-xs font-black text-slate-900 uppercase tracking-wider mt-1">17+ DOCTORS</p>
               </div>
             </div>
           </div>
@@ -1149,14 +1165,14 @@ export default function HospitalLandingPage() {
       </section>
 
       {/* PUBLIC NOTICES / BULLETINS BOARD */}
-      <div className="bg-slate-50 border-y border-slate-100 py-6 px-6">
+      <div className="bg-slate-50 border-y border-slate-100 py-4 sm:py-6 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto">
           <PublicNotices />
         </div>
       </div>
 
       {/* SPECIALTIES SECTION */}
-      <section id="specialties" className="px-6 py-24 bg-white">
+      <section id="specialties" className="px-4 sm:px-6 py-14 md:py-24 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">SPECIALTIES</div>
@@ -1167,34 +1183,77 @@ export default function HospitalLandingPage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {(showAllSpecialties ? specialties : specialties.slice(0, 3)).map((spec, i) => (
-              <div 
-                key={i} 
-                className={`${spec.color} p-6 rounded-3xl border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden`}
-              >
-                {/* Accent line */}
-                <div className={`absolute top-0 left-0 w-full h-1.5 ${spec.accent} transform -translate-y-full group-hover:translate-y-0 transition-transform duration-300`}></div>
-                
-                <div>
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 transition-all duration-500 bg-white shadow-sm group-hover:scale-110 group-hover:rotate-3`}>
-                    <spec.icon className={`w-6 h-6 ${spec.color.split(' ').find(c => c.startsWith('text-'))}`} />
-                  </div>
-                  <h4 className={`text-xl font-serif font-bold mb-2 transition text-slate-900 group-hover:text-inherit`}>{spec.title}</h4>
-                  <p className="text-sm opacity-80 leading-relaxed mb-6 font-sans line-clamp-3">{spec.desc}</p>
-                </div>
-                
-                <button 
-                  onClick={() => {
-                    setSelectedDepartment(spec.title);
-                    document.getElementById('doctors')?.scrollIntoView({ behavior: 'auto' });
-                  }}
-                  className={`text-sm font-bold flex items-center group/btn cursor-pointer mt-auto w-fit`}
+            {(showAllSpecialties ? specialties : specialties.slice(0, 3)).map((spec, i) => {
+              const specDiseases = getDiseasesForSpecialty(spec.title);
+              return (
+                <div 
+                  key={i} 
+                  className={`${spec.color} p-6 rounded-3xl border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden`}
                 >
-                  <span className="border-b-2 border-transparent group-hover:border-current transition-all">Learn more</span>
-                  <ChevronRight className="w-4 h-4 ml-1 group-hover/btn:translate-x-1 transition-transform" />
-                </button>
-              </div>
-            ))}
+                  {/* Accent line */}
+                  <div className={`absolute top-0 left-0 w-full h-1.5 ${spec.accent} transform -translate-y-full group-hover:translate-y-0 transition-transform duration-300`}></div>
+                  
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-5">
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 bg-white shadow-sm group-hover:scale-110 group-hover:rotate-3`}>
+                        <spec.icon className={`w-6 h-6 ${spec.color.split(' ').find(c => c.startsWith('text-'))}`} />
+                      </div>
+                      {specDiseases.length > 0 && (
+                        <span className="bg-white/90 text-slate-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-black/5 shadow-2xs">
+                          {specDiseases.length} Conditions Treated
+                        </span>
+                      )}
+                    </div>
+                    <h4 className={`text-xl font-serif font-bold mb-2 transition text-slate-900 group-hover:text-inherit`}>{spec.title}</h4>
+                    <p className="text-sm opacity-80 leading-relaxed mb-4 font-sans line-clamp-3">{spec.desc}</p>
+
+                    {specDiseases.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mb-5">
+                        {specDiseases.slice(0, 4).map((d) => (
+                          <span
+                            key={d.name}
+                            className="text-[10px] font-bold bg-white/80 text-slate-800 px-2 py-0.5 rounded-md border border-black/5"
+                          >
+                            {d.name}
+                          </span>
+                        ))}
+                        {specDiseases.length > 4 && (
+                          <span className="text-[10px] font-bold text-slate-700 px-1.5 py-0.5">
+                            +{specDiseases.length - 4} more
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-auto pt-2">
+                    <button 
+                      onClick={() => {
+                        setSelectedDepartment(spec.title);
+                        document.getElementById('doctors')?.scrollIntoView({ behavior: 'auto' });
+                      }}
+                      className={`text-sm font-bold flex items-center group/btn cursor-pointer w-fit`}
+                    >
+                      <span className="border-b-2 border-transparent group-hover:border-current transition-all">View Doctors</span>
+                      <ChevronRight className="w-4 h-4 ml-1 group-hover/btn:translate-x-1 transition-transform" />
+                    </button>
+
+                    {specDiseases.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedDepartment(spec.title);
+                          document.getElementById('diseases-directory')?.scrollIntoView({ behavior: 'auto' });
+                        }}
+                        className="text-xs font-extrabold bg-white/90 hover:bg-white text-slate-800 px-3 py-1.5 rounded-full border border-black/10 transition cursor-pointer"
+                      >
+                        See A–Z Diseases
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Show More / Show Less Button */}
@@ -1211,6 +1270,23 @@ export default function HospitalLandingPage() {
           )}
         </div>
       </section>
+
+      {/* A-Z DISEASES & DIRECT SPECIALIST FINDER */}
+      <DiseaseDirectory
+        doctors={displayDoctors}
+        activeDepartmentFilter={selectedDepartment}
+        onBookDiseaseAppointment={(specialtyTitle, doctorName, diseaseName) => {
+          setBookingDiseaseSearch(diseaseName);
+          setFormData((prev) => ({
+            ...prev,
+            specialty: specialtyTitle,
+            doctor: doctorName,
+            service: 'General Consultation'
+          }));
+          setIsAppointmentModalOpen(true);
+        }}
+        onViewDoctorProfile={(doc) => setSelectedDoctor(doc)}
+      />
 
 
 
@@ -1349,7 +1425,38 @@ export default function HospitalLandingPage() {
                               {doc.name}
                             </h4>
                             <p className="text-blue-600 text-[11px] sm:text-xs font-bold uppercase tracking-wider mt-1 mb-1.5">{doc.specialty}</p>
-                            <p className="text-slate-500 text-xs font-medium leading-relaxed mb-3 line-clamp-2 sm:line-clamp-3">{doc.details}</p>
+                            <p className="text-slate-500 text-xs font-medium leading-relaxed mb-2.5 line-clamp-2 sm:line-clamp-3">{doc.details}</p>
+
+                            {(() => {
+                              const docDiseases = getDiseasesForSpecialty(doc.specialty);
+                              if (docDiseases.length === 0) return null;
+                              return (
+                                <div className="mb-3 pt-2 border-t border-slate-100">
+                                  <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">
+                                    Treats ({docDiseases.length} Conditions):
+                                  </p>
+                                  <div className="flex flex-wrap gap-1">
+                                    {docDiseases.slice(0, 3).map((d) => (
+                                      <span
+                                        key={d.name}
+                                        className="text-[10px] font-semibold bg-blue-50/70 text-blue-800 px-2 py-0.5 rounded-md border border-blue-100/80"
+                                      >
+                                        {d.name}
+                                      </span>
+                                    ))}
+                                    {docDiseases.length > 3 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setSelectedDoctor(doc)}
+                                        className="text-[10px] font-bold text-blue-600 hover:underline px-1 cursor-pointer"
+                                      >
+                                        +{docDiseases.length - 3} more
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })()}
                           </div>
                           
                           <div className="space-y-2.5 pt-3 border-t border-slate-100 mt-auto">
@@ -2536,7 +2643,7 @@ export default function HospitalLandingPage() {
       <AnimatePresence>
         {isAppointmentModalOpen && (
           <div className="fixed inset-0 z-50 overflow-y-auto">
-            <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+            <div className="flex items-center justify-center min-h-screen px-3 sm:px-4 pt-4 pb-20 text-center sm:block sm:p-0">
               
               {/* Overlay background */}
               <motion.div 
@@ -2554,7 +2661,7 @@ export default function HospitalLandingPage() {
                 initial={{ opacity: 0, scale: 0.95, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                className="relative z-50 inline-block w-full max-w-lg p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
+                className="relative z-50 inline-block w-full max-w-lg p-5 sm:p-8 my-4 sm:my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
               >
                 
                 {/* Close Button */}
@@ -2563,7 +2670,7 @@ export default function HospitalLandingPage() {
                     setIsAppointmentModalOpen(false);
                     handleResetForm();
                   }}
-                  className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                  className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -2638,18 +2745,18 @@ export default function HospitalLandingPage() {
                           value={formData.name}
                           onChange={handleInputChange}
                           placeholder="e.g. Rahul Sharma" 
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                         />
                       </div>
 
                       {/* PATIENT ADDRESS ENTERING SECTION */}
                       <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center justify-between gap-2">
                           <span className="flex items-center gap-1.5">
                             <MapPin className="w-3.5 h-3.5 text-blue-600" />
-                            Patient Address / Location
+                            Patient Address
                           </span>
-                          <span className="text-[10px] text-slate-400 font-medium lowercase">(City, Town, Village or Area)</span>
+                          <span className="text-[10px] text-slate-400 font-medium lowercase">(City, Village or Area)</span>
                         </label>
                         <input 
                           type="text" 
@@ -2658,11 +2765,11 @@ export default function HospitalLandingPage() {
                           value={formData.address}
                           onChange={handleInputChange}
                           placeholder="e.g. Haibargaon, Nagaon, Assam" 
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                         />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-2 gap-3 sm:gap-4">
                         <div>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Age (Years)</label>
                           <input 
@@ -2674,7 +2781,7 @@ export default function HospitalLandingPage() {
                             value={formData.age}
                             onChange={handleInputChange}
                             placeholder="e.g. 28" 
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                           />
                         </div>
                         <div>
@@ -2684,7 +2791,7 @@ export default function HospitalLandingPage() {
                             required
                             value={formData.gender}
                             onChange={handleInputChange}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                           >
                             <option value="">Select Gender</option>
                             <option value="Male">Male</option>
@@ -2694,7 +2801,7 @@ export default function HospitalLandingPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mobile Phone</label>
                           <input 
@@ -2704,7 +2811,7 @@ export default function HospitalLandingPage() {
                             value={formData.phone}
                             onChange={handleInputChange}
                             placeholder="+91 XXXXX XXXXX" 
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                           />
                         </div>
                         <div>
@@ -2715,9 +2822,55 @@ export default function HospitalLandingPage() {
                             value={formData.email}
                             onChange={handleInputChange}
                             placeholder="name@gmail.com" 
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                           />
                         </div>
+                      </div>
+
+                      {/* QUICK FIND BY DISEASE / CONDITION (A-Z) */}
+                      <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-3 space-y-2">
+                        <label className="block text-[11px] font-extrabold text-blue-800 uppercase tracking-wider">
+                          Quick Find by Disease / Condition (Auto-Selects Specialist)
+                        </label>
+                        <input
+                          type="text"
+                          value={bookingDiseaseSearch}
+                          onChange={(e) => setBookingDiseaseSearch(e.target.value)}
+                          placeholder="Type condition (e.g. Kidney Stones, Migraine, Diabetes)..."
+                          className="w-full bg-white border border-blue-200/80 rounded-xl px-3.5 py-2.5 text-base sm:text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                        />
+                        {bookingDiseaseSearch.trim().length >= 2 && (() => {
+                          const matches = aToZDiseases
+                            .filter((d) => d.name.toLowerCase().includes(bookingDiseaseSearch.trim().toLowerCase()))
+                            .slice(0, 6);
+                          if (matches.length === 0) return null;
+                          return (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {matches.map((m) => {
+                                const matchedDoc = displayDoctors.find(
+                                  (doc) => normalizeSpecialty(doc.specialty) === m.departmentKey
+                                );
+                                return (
+                                  <button
+                                    key={m.name}
+                                    type="button"
+                                    onClick={() => {
+                                      setBookingDiseaseSearch(m.name);
+                                      setFormData((prev) => ({
+                                        ...prev,
+                                        specialty: m.specialtyTitle,
+                                        doctor: matchedDoc ? matchedDoc.name : prev.doctor
+                                      }));
+                                    }}
+                                    className="text-[11px] font-bold bg-white hover:bg-blue-600 hover:text-white text-blue-800 border border-blue-200 px-2.5 py-1 rounded-lg transition cursor-pointer"
+                                  >
+                                    {m.name} → {matchedDoc ? matchedDoc.name : m.departmentLabel}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       <div>
@@ -2727,7 +2880,7 @@ export default function HospitalLandingPage() {
                           required
                           value={formData.specialty}
                           onChange={handleInputChange}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                         >
                           <option value="">-- Select Specialty --</option>
                           {specialties.map((s, idx) => (
@@ -2743,7 +2896,7 @@ export default function HospitalLandingPage() {
                           required
                           value={formData.service}
                           onChange={handleInputChange}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                         >
                           <option value="">Select Service</option>
                           <option value="General Consultation">General Consultation</option>
@@ -2759,7 +2912,7 @@ export default function HospitalLandingPage() {
                           required
                           value={formData.doctor}
                           onChange={handleInputChange}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                         >
                           <option value="">-- Select Consultant --</option>
                           {displayDoctors
@@ -2800,7 +2953,7 @@ export default function HospitalLandingPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Appointment Date</label>
                           <input 
@@ -2810,7 +2963,7 @@ export default function HospitalLandingPage() {
                             min={getMinBookingDate()}
                             value={formData.date}
                             onChange={handleInputChange}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                           />
                         </div>
                         <div>
@@ -2819,7 +2972,7 @@ export default function HospitalLandingPage() {
                             name="timeSlot"
                             value={formData.timeSlot}
                             onChange={handleInputChange}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                           >
                             <option value="6:00 PM - 7:30 PM">Evening (6:00 PM - 7:30 PM)</option>
                             <option value="7:30 PM - 9:00 PM">Evening (7:30 PM - 9:00 PM)</option>
@@ -3082,13 +3235,13 @@ export default function HospitalLandingPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="relative z-50 inline-block w-full max-w-md p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white border border-red-100 shadow-2xl rounded-3xl"
+                className="relative z-50 inline-block w-full max-w-md p-5 sm:p-8 my-4 sm:my-8 overflow-hidden text-left align-middle transition-all transform bg-white border border-red-100 shadow-2xl rounded-3xl"
               >
                 
                 {/* Close Button */}
                 <button 
                   onClick={() => setIsEmergencyModalOpen(false)}
-                  className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                  className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -3186,13 +3339,13 @@ export default function HospitalLandingPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="relative z-50 inline-block w-full max-w-lg p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
+                className="relative z-50 inline-block w-full max-w-lg p-5 sm:p-8 my-4 sm:my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
               >
                 
                 {/* Close Button */}
                 <button 
                   onClick={() => setSelectedDoctor(null)}
-                  className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                  className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -3240,6 +3393,28 @@ export default function HospitalLandingPage() {
                         <p className="text-xs text-blue-700 leading-tight font-semibold">{getDoctorSlotLimit(selectedDoctor)} Slots Maximum</p>
                       </div>
                     </div>
+
+                    {(() => {
+                      const docConditions = getDiseasesForSpecialty(selectedDoctor.specialty);
+                      if (docConditions.length === 0) return null;
+                      return (
+                        <div className="pt-3 border-t border-slate-100">
+                          <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-2">
+                            Conditions &amp; Diseases Treated ({docConditions.length})
+                          </h5>
+                          <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1">
+                            {docConditions.map((cond) => (
+                              <span
+                                key={cond.name}
+                                className="text-[11px] font-semibold bg-blue-50 text-blue-800 px-2.5 py-1 rounded-lg border border-blue-100"
+                              >
+                                {cond.name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="pt-6 border-t border-slate-100 flex gap-3">
@@ -3276,7 +3451,7 @@ export default function HospitalLandingPage() {
       <AnimatePresence>
         {isAdminModalOpen && (
           <div className="fixed inset-0 z-50 overflow-y-auto">
-            <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+            <div className="flex items-center justify-center min-h-screen px-3 sm:px-4 pt-4 pb-20 text-center sm:block sm:p-0">
               
               {/* Overlay background */}
               <motion.div 
@@ -3294,12 +3469,12 @@ export default function HospitalLandingPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="relative z-50 inline-block w-full max-w-5xl p-6 sm:p-8 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
+                className="relative z-50 inline-block w-full max-w-5xl p-4 sm:p-8 my-4 sm:my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl border border-slate-100"
               >
                 {/* Close Button */}
                 <button 
                   onClick={() => setIsAdminModalOpen(false)}
-                  className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition cursor-pointer"
+                  className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>

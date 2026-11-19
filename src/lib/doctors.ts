@@ -257,20 +257,32 @@ export const staticDoctors: Doctor[] = [
 
 export function normalizeSpecialty(str: string): string {
   if (!str) return '';
-  let norm = str.replace(/[^\w\s]/g, '')
+  const norm = str.replace(/[^\w\s]/g, '')
                 .replace(/\s+/g, ' ')
                 .trim()
                 .toLowerCase();
 
   if (norm.includes('orthoped') || norm.includes('orthopaed')) return 'orthopaedics';
   if (norm.includes('gyn') || norm.includes('obstet') || norm.includes('obstret')) return 'gynaecology obstetrics';
-  if (norm.includes('ophth')) return 'ophthalmology';
+  if (norm.includes('ophth') || norm.includes('eye')) return 'ophthalmology';
   if (norm.includes('endo') || (norm.includes('lap') && norm.includes('general'))) return 'general endo lap surgery';
-  if (norm.includes('neuropsychiatry')) return 'neuropsychiatry';
+  if (norm.includes('general surgery') || norm.includes('gen surgery')) return 'general surgery';
+  if (norm.includes('neuropsychiatry') || norm.includes('mental')) return 'neuropsychiatry';
   if (norm.includes('neuro') && !norm.includes('psychiatry')) return 'neurology';
-  if (norm.includes('urolog')) return 'urology';
+  if (norm.includes('urolog') || norm.includes('stone')) return 'urology';
+  if (norm.includes('medicine') || norm.includes('diabetes')) return 'medicine';
+  if (norm.includes('pediatric') || norm.includes('newborn')) return 'pediatrics';
+  if (norm.includes('ent') || norm.includes('ear nose')) return 'ent';
+  if (norm.includes('patholog') || norm.includes('diagnostic')) return 'pathology';
+  if (norm.includes('dermatolog') || norm.includes('skin')) return 'dermatology';
 
   return norm;
+}
+
+export function getDoctorsForSpecialty(specialtyStr: string, doctorsList: Doctor[] = staticDoctors): Doctor[] {
+  const target = normalizeSpecialty(specialtyStr);
+  if (!target) return [];
+  return doctorsList.filter(d => normalizeSpecialty(d.specialty || '') === target);
 }
 
 export function getDoctorSlotLimit(doc: Doctor | { name?: string; maxSlots?: number } | string | null | undefined): number {
