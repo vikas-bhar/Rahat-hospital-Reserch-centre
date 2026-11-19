@@ -1008,7 +1008,7 @@ export default function HospitalLandingPage() {
           <div className="hidden lg:flex items-center gap-3">
             <button 
               onClick={() => setIsAppointmentModalOpen(true)}
-              className="bg-blue-600 text-white px-6 py-2.5 rounded-full font-bold text-sm hover:bg-blue-700 shadow-md shadow-blue-100 hover:shadow-lg transition flex items-center gap-2"
+              className="bg-blue-600 text-white px-6 py-2.5 rounded-full font-bold text-sm hover:bg-blue-700 shadow-md shadow-blue-100 hover:shadow-lg transition flex items-center justify-center gap-2 h-[43px] w-[176.898px] whitespace-nowrap"
             >
               <Calendar className="w-4 h-4" /> Book Appointment
             </button>
