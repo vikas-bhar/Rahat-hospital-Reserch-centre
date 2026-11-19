@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../lib/firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
+import { getDirectImageUrl } from '../lib/doctors';
 
 interface RaahatLogoProps {
   className?: string;
@@ -13,9 +14,10 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
 
   useEffect(() => {
     if (!db) return;
-    const unsub = onSnapshot(doc(db, 'site_settings', 'logo'), (doc) => {
-        if (doc.exists()) {
-            setLogoUrl(doc.data().logoUrl);
+    const unsub = onSnapshot(doc(db, 'site_settings', 'logo'), (docSnap) => {
+        if (docSnap.exists()) {
+            const rawUrl = docSnap.data().logoUrl;
+            setLogoUrl(rawUrl ? getDirectImageUrl(rawUrl) : null);
         }
     }, (error) => {
         console.warn("Firestore logo subscription failed.", error);
@@ -23,7 +25,9 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
     return () => unsub();
   }, []);
 
-  const src = logoUrl || "https://i.ibb.co/0VjzQJJv/Whats-App-Image-2026-07-12-at-23-44-59.jpg";
+  const fallbackLogo = "/assets/gallery/raahat-logo.webp";
+  const [imgError, setImgError] = useState(false);
+  const src = (!imgError && logoUrl) ? logoUrl : fallbackLogo;
 
   return (
     <img 
@@ -32,6 +36,10 @@ export function RaahatLogo({ className = '', size }: RaahatLogoProps) {
       className={`object-contain w-[111px] ${className}`}
       width={111}
       height={widthHeight}
+      decoding="async"
+      onError={() => {
+        if (!imgError) setImgError(true);
+      }}
       referrerPolicy="no-referrer"
     />
   );

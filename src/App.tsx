@@ -9,18 +9,13 @@ import AdminPanel from './components/AdminPanel';
 import PublicNotices from './components/PublicNotices';
 import DiseaseDirectory from './components/DiseaseDirectory';
 import { aToZDiseases, getDiseasesForSpecialty } from './lib/diseases';
-import hospitalBuildingExterior from './assets/images/hospital_building_exterior_1783836010507.jpg';
-import raahatHospitalBuilding from './assets/images/raahat_hospital_building_1784042731776.jpg';
-import raahatHospitalExteriorNew from './assets/images/raahat_hospital_exterior_1784395124030.jpg';
-import healthcareExcellenceAward from './assets/images/healthcare_excellence_award_1783931161840.jpg';
-import raahatMedicalLogo from './assets/images/raahat_medical_logo_1783931445903.jpg';
-import clinicalCellAnalysis from './assets/images/clinical_cell_analysis_1784461282717.jpg';
-import modernAmbulance from './assets/images/raahat_ambulance_1784462471197.jpg';
-import pharmacyMedicine from './assets/images/pharmacy_medicine_1784461309330.jpg';
-import digitalXrayCard from './assets/images/digital_xray_card_1784461321923.jpg';
-import icuLabImage from './assets/images/raahat_icu_lab_1784462850766.jpg';
-import ctScanImage from './assets/images/raahat_ct_scan_infrastructure_1784478585347.jpg';
-import modularOtImage from './assets/images/raahat_modular_ot_1784478603947.jpg';
+import clinicalCellAnalysis from './assets/images/clinical_cell_analysis_1784461282717.webp';
+import modernAmbulance from './assets/images/raahat_ambulance_1784462471197.webp';
+import pharmacyMedicine from './assets/images/pharmacy_medicine_1784461309330.webp';
+import digitalXrayCard from './assets/images/digital_xray_card_1784461321923.webp';
+import icuLabImage from './assets/images/raahat_icu_lab_1784462850766.webp';
+import ctScanImage from './assets/images/raahat_ct_scan_infrastructure_1784478585347.webp';
+import modularOtImage from './assets/images/raahat_modular_ot_1784478603947.webp';
 import { 
   Heart, 
   Stethoscope, 
@@ -121,7 +116,7 @@ function DoctorAvatarImage({ src, alt, className = "object-cover object-center",
     ) {
       return fallback;
     }
-    return trimmed;
+    return getDirectImageUrl(trimmed);
   };
 
   const [imgSrc, setImgSrc] = useState(sanitizeAvatar(src));
@@ -138,6 +133,7 @@ function DoctorAvatarImage({ src, alt, className = "object-cover object-center",
         className={className}
         style={style}
         loading="lazy"
+        decoding="async"
         onError={() => {
           if (imgSrc !== fallback) {
             setImgSrc(fallback);
@@ -248,12 +244,12 @@ const specialties = [
 
 // Our Dedicated Staff Gallery Images
 const staffGalleryImages = [
-  { title: 'Nursing Team', desc: 'Our dedicated nursing staff providing compassionate bedside care and clinical support.', url: 'https://i.ibb.co/Pz493LhC/Whats-App-Image-2026-07-15-at-21-30-23.jpg' },
-  { title: 'Laboratory Team', desc: 'Highly skilled pathologists and biochemists analyzing clinical samples with precision.', url: 'https://i.ibb.co/DPYnk5qP/Whats-App-Image-2026-07-15-at-21-29-07.jpg' },
-  { title: 'Pharmacy Team', desc: 'Expert pharmacists ensuring accurate medication management and patient safety.', url: 'https://i.ibb.co/sJcsFddL/Whats-App-Image-2026-07-15-at-21-28-50.jpg' },
-  { title: 'ICU Team', desc: 'Specialized critical care staff providing round-the-clock monitoring and life support.', url: 'https://i.ibb.co/BV9yd6rK/Whats-App-Image-2026-07-15-at-21-29-28.jpg' },
-  { title: 'CT Scan Team', desc: 'Advanced imaging specialists operating state-of-the-art helical CT scanners.', url: 'https://i.ibb.co/BVMSGGmR/Whats-App-Image-2026-07-15-at-21-34-22-1.jpg' },
-  { title: 'X-Ray Team', desc: 'Dedicated radiology technicians providing high-precision digital diagnostic imaging.', url: 'https://i.ibb.co/5gxDSRTW/Whats-App-Image-2026-07-15-at-21-37-10.jpg' },
+  { title: 'Nursing Team', desc: 'Our dedicated nursing staff providing compassionate bedside care and clinical support.', url: '/assets/gallery/staff-nursing.webp' },
+  { title: 'Laboratory Team', desc: 'Highly skilled pathologists and biochemists analyzing clinical samples with precision.', url: '/assets/gallery/staff-laboratory.webp' },
+  { title: 'Pharmacy Team', desc: 'Expert pharmacists ensuring accurate medication management and patient safety.', url: '/assets/gallery/staff-pharmacy.webp' },
+  { title: 'ICU Team', desc: 'Specialized critical care staff providing round-the-clock monitoring and life support.', url: '/assets/gallery/staff-icu.webp' },
+  { title: 'CT Scan Team', desc: 'Advanced imaging specialists operating state-of-the-art helical CT scanners.', url: '/assets/gallery/staff-ctscan.webp' },
+  { title: 'X-Ray Team', desc: 'Dedicated radiology technicians providing high-precision digital diagnostic imaging.', url: '/assets/gallery/staff-xray.webp' },
 
 ];
 
@@ -524,7 +520,8 @@ export default function HospitalLandingPage() {
       return filtered.map((img: any) => ({
         title: 'Raahat Care Facility',
         desc: 'Uploaded hospital gallery view',
-        ...img
+        ...img,
+        url: getDirectImageUrl(img.url)
       }));
     };
 
@@ -534,11 +531,11 @@ export default function HospitalLandingPage() {
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const fetchedImages = snapshot.docs.map(doc => ({
         id: doc.id,
-        url: doc.data().url,
+        url: getDirectImageUrl(doc.data().url || ''),
         createdAt: doc.data().createdAt,
         title: 'Raahat Care Facility',
         desc: 'Raahat clinical facility update'
-      })).filter(img => !img.url.includes('unsplash.com'));
+      })).filter(img => img.url && !img.url.includes('unsplash.com'));
       const local = getLocalImages();
       const combined = [...fetchedImages, ...local].sort((a, b) => {
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -557,7 +554,9 @@ export default function HospitalLandingPage() {
     // 2. Team gallery
     const getLocalTeamImages = () => {
       const local = safeStorage.getJSON<any[]>('raahat_local_team_images', []);
-      return local.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
+      return local
+        .filter((img: any) => img && img.url && !img.url.includes('unsplash.com'))
+        .map((img: any) => ({ ...img, url: getDirectImageUrl(img.url) }));
     };
 
     setDynamicTeamImages(getLocalTeamImages());
@@ -566,7 +565,7 @@ export default function HospitalLandingPage() {
     const unsubscribeTeam = onSnapshot(qTeam, (snapshot) => {
       const fetchedTeam = snapshot.docs.map(doc => ({
         id: doc.id,
-        url: doc.data().url,
+        url: getDirectImageUrl(doc.data().url || ''),
         createdAt: doc.data().createdAt,
         title: doc.data().title || 'Team Excellence',
         desc: doc.data().desc || 'Raahat medical experts',
@@ -591,7 +590,9 @@ export default function HospitalLandingPage() {
     // 2b. Staff gallery
     const getLocalStaffImages = () => {
       const local = safeStorage.getJSON<any[]>('raahat_local_staff_images', []);
-      return local.filter((img: any) => img && img.url && !img.url.includes('unsplash.com'));
+      return local
+        .filter((img: any) => img && img.url && !img.url.includes('unsplash.com'))
+        .map((img: any) => ({ ...img, url: getDirectImageUrl(img.url) }));
     };
 
     setDynamicStaffImages(getLocalStaffImages());
@@ -600,13 +601,13 @@ export default function HospitalLandingPage() {
     const unsubscribeStaff = onSnapshot(qStaff, (snapshot) => {
       const fetchedStaff = snapshot.docs.map(doc => ({
         id: doc.id,
-        url: doc.data().url,
+        url: getDirectImageUrl(doc.data().url || ''),
         createdAt: doc.data().createdAt,
         title: doc.data().title || 'Medical Personnel',
         desc: doc.data().desc || 'Raahat clinical staff',
         role: doc.data().role || 'Staff Member',
         category: doc.data().category || 'Clinical'
-      })).filter(img => !img.url.includes('unsplash.com'));
+      })).filter(img => img.url && !img.url.includes('unsplash.com'));
       const localStaff = getLocalStaffImages();
       const combinedStaff = [...fetchedStaff, ...localStaff].sort((a, b) => {
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -709,7 +710,7 @@ export default function HospitalLandingPage() {
     date: '',
     timeSlot: 'Morning',
     paymentPreference: 'online' as 'online' | 'counter',
-    consultationFee: 500
+    consultationFee: HOSPITAL_CONFIG.payment.consultationFeeDefault
   });
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -957,7 +958,7 @@ export default function HospitalLandingPage() {
       date: '',
       timeSlot: 'Morning',
       paymentPreference: 'online',
-      consultationFee: 500
+      consultationFee: HOSPITAL_CONFIG.payment.consultationFeeDefault
     });
     setFormSubmitted(false);
     setConfirmedAppointmentData(null);
@@ -1094,12 +1095,13 @@ export default function HospitalLandingPage() {
         {/* Hospital building aerial video wallpaper */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
           <video
-            src="/assets/aistudio/WhatsApp_Video_2026-11-18_at_21.35.39_750e7774.mp4"
+            src="/assets/hero-video.mp4"
+            poster="/assets/hero-poster.webp"
             autoPlay
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             aria-label="Raahat Hospital and Research Centre Building Tour"
             className="w-full h-full object-cover object-center opacity-100 filter-none"
           />
@@ -1699,7 +1701,7 @@ export default function HospitalLandingPage() {
             <div className="lg:col-span-5">
               <div className="relative rounded-3xl overflow-hidden shadow-xl border bg-slate-100 aspect-[4/3] w-full group">
                 <Image 
-                  src="https://i.ibb.co/kVz7ZjRB/Gemini-Generated-Image-tgc2ghtgc2ghtgc2.png" 
+                  src="/assets/gallery/lobby-interior.webp" 
                   alt="Raahat Hospital lobby interior"
                   fill
                   unoptimized
@@ -1775,7 +1777,7 @@ export default function HospitalLandingPage() {
               <div className="lg:col-span-5 order-2 lg:order-1">
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/5] w-full group">
                   <Image 
-                    src="https://imgh.in/host/gy51zz" 
+                    src="/assets/doctors/gy51zz.webp" 
                     alt="Dr. Nazrul Islam - Chairman, Raahat Hospital"
                     fill
                     unoptimized
@@ -1836,7 +1838,7 @@ export default function HospitalLandingPage() {
               <div className="lg:col-span-5 order-2 lg:order-1">
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/5] w-full group">
                   <Image 
-                    src="https://i.ibb.co/mFRNwLKh/Whats-App-Image-2026-07-15-at-21-27-50-1.jpg" 
+                    src="/assets/gallery/dr-reaz-ahmed.webp" 
                     alt="Dr. Reaz Uddin Ahmed"
                     fill
                     unoptimized
@@ -1874,7 +1876,7 @@ export default function HospitalLandingPage() {
               <div className="lg:col-span-5 order-2 lg:order-1">
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/5] w-full group">
                   <Image 
-                    src="https://i.ibb.co/qFBqg7BS/Whats-App-Image-2026-07-19-at-22-26-35.jpg" 
+                    src="/assets/gallery/dr-manjul-islam.webp" 
                     alt="Dr. Manjul Islam"
                     fill
                     unoptimized
@@ -1972,7 +1974,7 @@ export default function HospitalLandingPage() {
       </div>
 
       {/* GALLERY SECTION */}
-      <section className="px-6 py-20 bg-slate-50 border-y border-slate-100">
+      <section id="gallery" className="px-6 py-20 bg-slate-50 border-y border-slate-100">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-10">
             <div className="inline-block bg-blue-50 text-blue-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">GALLERY</div>
@@ -2019,12 +2021,12 @@ export default function HospitalLandingPage() {
                 >
                   {[
                     ...galleryImages,
-                    { title: 'Raahat Hospital Building', desc: 'The modern multi-story glass facade, yellow architectural pillars, and main entrance of Raahat Hospital and Research Centre.', url: 'https://imgh.in/host/skc5jr' },
-                    { title: 'Digital X-Ray Unit', desc: 'Modern high-frequency digital radiography for rapid and accurate diagnosis.', url: 'https://i.ibb.co/LDNZRs20/Whats-App-Image-2026-07-15-at-21-54-00.jpg' },
-                    { title: 'Color Doppler Ultrasound', desc: 'Advanced non-invasive diagnostic scanning with real-time multi-dimensional imaging.', url: 'https://i.ibb.co/yF8MJHtW/Whats-App-Image-2026-07-15-at-21-54-18.jpg' },
-                    { title: 'Advanced CT Scan Facility', desc: 'State-of-the-art computed tomography imaging offering comprehensive diagnostic details.', url: 'https://i.ibb.co/dwHHgRGT/Whats-App-Image-2026-07-15-at-21-54-31.jpg' },
-                    { title: 'Laboratory', desc: 'Fully automated medical lab providing complete range of pathology and bio-tests.', url: 'https://i.ibb.co/WWfSzsWQ/Whats-App-Image-2026-07-15-at-21-54-56.jpg' },
-                    { title: 'ICU', desc: 'Modern outpatient department seating area and professional registration desk.', url: 'https://i.ibb.co/C3pZ0B6F/Whats-App-Image-2026-07-15-at-21-56-53.jpg' }
+                    { title: 'Raahat Hospital Building', desc: 'The modern multi-story glass facade, yellow architectural pillars, and main entrance of Raahat Hospital and Research Centre.', url: '/assets/gallery/gallery-building.webp' },
+                    { title: 'Digital X-Ray Unit', desc: 'Modern high-frequency digital radiography for rapid and accurate diagnosis.', url: '/assets/gallery/gallery-xray.webp' },
+                    { title: 'Color Doppler Ultrasound', desc: 'Advanced non-invasive diagnostic scanning with real-time multi-dimensional imaging.', url: '/assets/gallery/gallery-doppler.webp' },
+                    { title: 'Advanced CT Scan Facility', desc: 'State-of-the-art computed tomography imaging offering comprehensive diagnostic details.', url: '/assets/gallery/gallery-ctscan.webp' },
+                    { title: 'Laboratory', desc: 'Fully automated medical lab providing complete range of pathology and bio-tests.', url: '/assets/gallery/gallery-lab.webp' },
+                    { title: 'ICU', desc: 'Modern outpatient department seating area and professional registration desk.', url: '/assets/gallery/gallery-icu.webp' }
                   ].map((img, i) => (
                     <div key={i} className="group relative rounded-3xl overflow-hidden h-72 shadow-md border bg-slate-100">
                       <Image 
@@ -2060,6 +2062,7 @@ export default function HospitalLandingPage() {
                         src={img.url}
                         alt={img.desc} 
                         fill 
+                        priority
                         unoptimized
                         quality={100}
                         className="object-cover transition-transform duration-700 group-hover:scale-110" 
@@ -2683,8 +2686,13 @@ export default function HospitalLandingPage() {
                           <Calendar className="w-5 h-5" />
                         </div>
                         <div>
-                          <h3 className="text-xl font-extrabold text-slate-900 font-outfit">Book Appointment</h3>
-                          <p className="text-xs text-blue-600 font-semibold">Hospital OPD Hours: 6:00 PM — 10:00 AM</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-xl font-extrabold text-slate-900 font-outfit">Book Appointment</h3>
+                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-black">
+                              Booking Fee: ₹{formData.consultationFee}
+                            </span>
+                          </div>
+                          <p className="text-xs text-blue-600 font-semibold mt-0.5">Hospital OPD Hours: 6:00 PM — 10:00 AM</p>
                         </div>
                       </div>
                       <a 
@@ -3112,11 +3120,11 @@ export default function HospitalLandingPage() {
                         {confirmedAppointmentData?.paymentStatus === 'Paid' ? (
                           <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-black rounded-lg flex items-center gap-1 border border-emerald-200">
                             <CheckCheck className="w-3.5 h-3.5 text-emerald-700" />
-                            PAID (₹{confirmedAppointmentData?.amount || 500})
+                            PAID (₹{confirmedAppointmentData?.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault})
                           </span>
                         ) : (
                           <span className="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-lg border border-amber-200">
-                            Pay at Hospital Desk (₹500)
+                            Pay at Hospital Desk (₹{confirmedAppointmentData?.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault})
                           </span>
                         )}
                       </div>
@@ -3497,7 +3505,7 @@ export default function HospitalLandingPage() {
         specialty={formData.specialty || 'General Consultation'}
         date={formData.date}
         timeSlot={formData.timeSlot}
-        feeAmount={formData.consultationFee || 500}
+        feeAmount={formData.consultationFee || HOSPITAL_CONFIG.payment.consultationFeeDefault}
       />
     </div>
   );

@@ -129,7 +129,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       `"${a.paymentStatus || 'Pending'}"`,
       `"${a.paymentMethod || 'Counter'}"`,
       `"${a.transactionId || ''}"`,
-      `"${a.amount || 500}"`,
+      `"${a.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault}"`,
       `"${a.createdAt || ''}"`
     ]);
 
@@ -183,7 +183,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           <div class="token-id">#${appt.id || 'RHT-OPD'}</div>
           <div style="margin-top: 4px;">
             <span class="status ${appt.paymentStatus === 'Paid' ? 'paid' : 'counter'}">
-              ${appt.paymentStatus === 'Paid' ? 'PAID (₹' + (appt.amount || 500) + ')' : 'PAY AT COUNTER (₹500)'}
+              ${appt.paymentStatus === 'Paid' ? 'PAID (₹' + (appt.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault) + ')' : 'PAY AT COUNTER (₹' + (appt.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault) + ')'}
             </span>
           </div>
         </div>
@@ -1289,7 +1289,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           const confirmedCount = existingAppointments.filter(a => a.status === 'Confirmed').length;
           const totalRevenue = existingAppointments
             .filter(a => a.paymentStatus === 'Paid')
-            .reduce((sum, a) => sum + (Number(a.amount) || 500), 0);
+            .reduce((sum, a) => sum + (Number(a.amount) || HOSPITAL_CONFIG.payment.consultationFeeDefault), 0);
 
           const filteredAppointments = existingAppointments.filter(appt => {
             // Search filter
@@ -1450,11 +1450,11 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                               </span>
                               {appt.paymentStatus === 'Paid' ? (
                                 <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                  💳 Paid ₹{appt.amount || 500}
+                                  💳 Paid ₹{appt.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault}
                                 </span>
                               ) : (
                                 <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
-                                  🟡 Pay at Counter (₹{appt.amount || 500})
+                                  🟡 Pay at Counter (₹{appt.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault})
                                 </span>
                               )}
                               <span className="text-[10px] text-slate-400 font-medium">

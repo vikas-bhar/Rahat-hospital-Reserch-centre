@@ -63,7 +63,7 @@ export const HOSPITAL_CONFIG = {
 
   // Official Bank & Payment Gateway Settings
   payment: {
-    consultationFeeDefault: 500, // ₹500 standard OPD fee
+    consultationFeeDefault: 50, // ₹50 standard OPD booking fee
     currency: "INR",
     currencySymbol: "₹",
     upi: {

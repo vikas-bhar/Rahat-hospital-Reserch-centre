@@ -55,8 +55,8 @@ export function generateWhatsAppReceiptText(data: AppointmentNotificationData): 
   const timeSlot = data.timeSlot || 'Scheduled Slot';
   const status = (data.status || 'Confirmed').toUpperCase();
   const payment = data.paymentStatus === 'Paid' 
-    ? `✅ PAID (₹${data.amount || 500}) via ${data.paymentMethod || 'Official Bank Gateway'}\nRef: ${data.transactionId || 'TXN-' + Date.now().toString().slice(-6)}`
-    : `🟡 Pay at Hospital Counter (₹${data.amount || 500})`;
+    ? `✅ PAID (₹${data.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault}) via ${data.paymentMethod || 'Official Bank Gateway'}\nRef: ${data.transactionId || 'TXN-' + Date.now().toString().slice(-6)}`
+    : `🟡 Pay at Hospital Counter (₹${data.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault})`;
   const bookingId = data.id || `RHT-${Date.now().toString().slice(-6)}`;
 
   return (
@@ -132,7 +132,7 @@ export function openHospitalDeskWhatsApp(data: AppointmentNotificationData): voi
 👨‍⚕️ *Doctor:* ${data.doctor || 'Any Specialist'}
 🩺 *Department:* ${data.specialty}
 📅 *Date:* ${data.date} at ${data.timeSlot}
-💳 *Payment:* ${data.paymentStatus === 'Paid' ? `PAID (₹${data.amount || 500}) - ${data.transactionId || ''}` : 'Pay at Counter'}
+💳 *Payment:* ${data.paymentStatus === 'Paid' ? `PAID (₹${data.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault}) - ${data.transactionId || ''}` : 'Pay at Counter'}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Please confirm OPD room availability and prepare patient file.`
   );

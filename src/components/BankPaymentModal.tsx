@@ -57,7 +57,7 @@ export default function BankPaymentModal({
   specialty,
   date,
   timeSlot,
-  feeAmount = 500
+  feeAmount = HOSPITAL_CONFIG.payment.consultationFeeDefault
 }: BankPaymentModalProps) {
   const [activeTab, setActiveTab] = useState<'upi' | 'netbanking' | 'cards'>('upi');
   const [upiId, setUpiId] = useState('');
