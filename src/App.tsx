@@ -56,7 +56,9 @@ import {
   CheckCheck,
   Share2,
   CreditCard,
-  Building2
+  Building2,
+  GraduationCap,
+  Star
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import BankPaymentModal, { PaymentSuccessResult } from './components/BankPaymentModal';
@@ -1410,13 +1412,31 @@ export default function HospitalLandingPage() {
                                 alt={doc.name} 
                                 className="object-cover object-center w-full h-full transition-transform duration-500 group-hover:scale-105"
                               />
-                              <div className="absolute top-3 right-3 z-10">
-                                <span className="inline-block text-[10px] font-extrabold bg-blue-600/95 text-white backdrop-blur-sm px-2.5 sm:px-3.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
-                                  {getDoctorSlotLimit(doc)} Slots Max
+                              <div className="absolute top-3 left-3 z-10">
+                                <span
+                                  className={`inline-flex items-center gap-1 text-[10px] font-extrabold backdrop-blur-sm px-2.5 py-1 rounded-full uppercase tracking-wider shadow-sm ${
+                                    doc.availableToday !== false
+                                      ? 'bg-emerald-600/95 text-white'
+                                      : 'bg-rose-600/95 text-white'
+                                  }`}
+                                >
+                                  {doc.availableToday !== false ? (
+                                    <>
+                                      <Check className="w-3 h-3 shrink-0" />
+                                      <span>Available Today</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <X className="w-3 h-3 shrink-0" />
+                                      <span>Not Available</span>
+                                    </>
+                                  )}
                                 </span>
                               </div>
-                              <div className="absolute bottom-3 right-3 bg-emerald-500 text-white rounded-full p-1 border-2 border-white shadow-md">
-                                <Check className="w-3 h-3" />
+                              <div className="absolute top-3 right-3 z-10">
+                                <span className="inline-block text-[10px] font-extrabold bg-blue-600/95 text-white backdrop-blur-sm px-2.5 sm:px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                                  {getDoctorSlotLimit(doc)} Slots Max
+                                </span>
                               </div>
                             </div>
 
@@ -1426,8 +1446,24 @@ export default function HospitalLandingPage() {
                             >
                               {doc.name}
                             </h4>
-                            <p className="text-blue-600 text-[11px] sm:text-xs font-bold uppercase tracking-wider mt-1 mb-1.5">{doc.specialty}</p>
-                            <p className="text-slate-500 text-xs font-medium leading-relaxed mb-2.5 line-clamp-2 sm:line-clamp-3">{doc.details}</p>
+                            <p className="text-blue-600 text-[11px] sm:text-xs font-bold uppercase tracking-wider mt-1 mb-1">{doc.specialty}</p>
+                            <p className="text-slate-600 text-xs font-medium leading-relaxed mb-2.5 line-clamp-2">{doc.details}</p>
+
+                            {/* Education & Experience */}
+                            <div className="space-y-1.5 mb-3 text-xs">
+                              {doc.education && (
+                                <div className="flex items-start gap-1.5 text-slate-700 font-semibold">
+                                  <GraduationCap className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                                  <span className="leading-snug">{doc.education}</span>
+                                </div>
+                              )}
+                              {doc.experience && (
+                                <div className="flex items-center gap-1.5 text-slate-700 font-semibold">
+                                  <Star className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                                  <span>{doc.experience}</span>
+                                </div>
+                              )}
+                            </div>
 
                             {(() => {
                               const docDiseases = getDiseasesForSpecialty(doc.specialty);
@@ -1462,6 +1498,20 @@ export default function HospitalLandingPage() {
                           </div>
                           
                           <div className="space-y-2.5 pt-3 border-t border-slate-100 mt-auto">
+                            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold bg-slate-50/90 border-slate-100">
+                              <span className="text-slate-600 uppercase tracking-wider text-[10px]">Today&apos;s OPD</span>
+                              {doc.availableToday !== false ? (
+                                <span className="inline-flex items-center gap-1 text-emerald-700">
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                  <span>Doctor Available</span>
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 text-rose-600">
+                                  <X className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                                  <span>Not Available Today</span>
+                                </span>
+                              )}
+                            </div>
                             <div className="text-xs text-slate-700 flex items-center justify-between font-semibold bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-100">
                               <span className="flex items-center gap-1.5 text-blue-700 text-[11px] sm:text-xs truncate max-w-[70%]">
                                 <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" /> <span className="truncate">{doc.timings}</span>
@@ -3368,9 +3418,28 @@ export default function HospitalLandingPage() {
                       />
                     </div>
                     <div className="pt-2">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1.5 ${
+                          selectedDoctor.availableToday !== false
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border border-rose-200'
+                        }`}
+                      >
+                        {selectedDoctor.availableToday !== false ? (
+                          <>
+                            <CheckCircle2 className="w-3 h-3 shrink-0" />
+                            <span>Today&apos;s OPD · Available Today</span>
+                          </>
+                        ) : (
+                          <>
+                            <X className="w-3 h-3 shrink-0" />
+                            <span>Not Available Today</span>
+                          </>
+                        )}
+                      </span>
                       <h3 className="text-2xl font-black text-slate-900 font-outfit">{selectedDoctor.name}</h3>
                       <p className="text-blue-600 text-xs font-bold tracking-widest uppercase mt-0.5">{selectedDoctor.specialty}</p>
-                      <p className="text-slate-500 text-xs mt-1">{selectedDoctor.details.split('|')[0]}</p>
+                      <p className="text-slate-500 text-xs mt-1">{selectedDoctor.details}</p>
                     </div>
                   </div>
 

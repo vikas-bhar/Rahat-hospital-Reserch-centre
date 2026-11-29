@@ -92,6 +92,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [doctorReviews, setDoctorReviews] = useState('99% Patient Satisfaction');
   const [doctorTimings, setDoctorTimings] = useState('Monday to Saturday');
   const [doctorMaxSlots, setDoctorMaxSlots] = useState<number | string>(20);
+  const [doctorAvailableToday, setDoctorAvailableToday] = useState<boolean>(true);
   const [editingDoctorId, setEditingDoctorId] = useState<string | null>(null);
   const [doctorFileLoading, setDoctorFileLoading] = useState(false);
   const [doctorImageMode, setDoctorImageMode] = useState<'url' | 'file'>('url');
@@ -551,6 +552,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         reviews: doctorReviews.trim() || '99% Patient Satisfaction',
         timings: doctorTimings.trim() || 'Monday to Saturday',
         maxSlots: finalSlots,
+        availableToday: doctorAvailableToday,
         createdAt: new Date().toISOString()
       };
 
@@ -619,6 +621,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       setDoctorReviews('99% Patient Satisfaction');
       setDoctorTimings('Monday to Saturday');
       setDoctorMaxSlots(20);
+      setDoctorAvailableToday(true);
       setEditingDoctorId(null);
       setTimeout(() => setSuccessMessage(''), 4000);
     } catch (err: any) {
@@ -676,8 +679,47 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     setDoctorReviews(docItem.reviews || '99% Patient Satisfaction');
     setDoctorTimings(docItem.timings || 'Monday to Saturday');
     setDoctorMaxSlots(docItem.maxSlots || getDoctorSlotLimit(docItem));
+    setDoctorAvailableToday(docItem.availableToday !== false);
     setErrorMessage('');
     setSuccessMessage('');
+  };
+
+  const handleToggleDoctorAvailability = async (docItem: any) => {
+    const nextAvailability = docItem.availableToday === false;
+    try {
+      const currentStored = getStoredDoctors();
+      const updated = currentStored.map((d: any) => {
+        const matchId = d.id === docItem.id;
+        const matchName = d.name?.trim().toLowerCase() === docItem.name?.trim().toLowerCase();
+        if (matchId || matchName) {
+          return { ...d, availableToday: nextAvailability };
+        }
+        return d;
+      });
+      saveStoredDoctors(updated);
+
+      if (docItem.id && !docItem.id.startsWith('local-')) {
+        try {
+          await updateDoc(doc(db, 'doctors', docItem.id), { availableToday: nextAvailability });
+        } catch (fireErr) {
+          console.warn('Firestore availability update error, saved locally:', fireErr);
+        }
+      }
+
+      setExistingDoctors((prev) =>
+        prev.map((d) =>
+          d.id === docItem.id || d.name === docItem.name
+            ? { ...d, availableToday: nextAvailability }
+            : d
+        )
+      );
+      setSuccessMessage(
+        `${docItem.name} marked as ${nextAvailability ? 'Available Today' : 'Not Available Today'}.`
+      );
+      setTimeout(() => setSuccessMessage(''), 3000);
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to update doctor availability.');
+    }
   };
 
   const handleDeleteDoctor = (docItem: any) => {
@@ -2176,6 +2218,34 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                   </div>
                 </div>
 
+                <div className="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5">
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">Today&apos;s OPD Availability</p>
+                    <p className="text-[10px] text-slate-500">Shows &quot;Available Today&quot; or &quot;Not Available Today&quot; on doctor card</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDoctorAvailableToday((prev) => !prev)}
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                      doctorAvailableToday
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        : 'bg-rose-600 text-white hover:bg-rose-700'
+                    }`}
+                  >
+                    {doctorAvailableToday ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Available Today</span>
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-3.5 h-3.5" />
+                        <span>Not Available Today</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                   <div className="space-y-1 md:col-span-2">
                     <div className="flex items-center justify-between mb-1">
@@ -2369,6 +2439,28 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                             </div>
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleDoctorAvailability(docItem)}
+                              className={`px-2.5 py-1.5 rounded-xl transition text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
+                                docItem.availableToday !== false
+                                  ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                                  : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
+                              }`}
+                              title="Toggle Today's OPD Availability"
+                            >
+                              {docItem.availableToday !== false ? (
+                                <>
+                                  <Check className="w-3 h-3" />
+                                  <span className="hidden sm:inline">Available Today</span>
+                                </>
+                              ) : (
+                                <>
+                                  <X className="w-3 h-3" />
+                                  <span className="hidden sm:inline">Not Available</span>
+                                </>
+                              )}
+                            </button>
                             <button 
                               type="button"
                               onClick={() => handleEditDoctor(docItem)}

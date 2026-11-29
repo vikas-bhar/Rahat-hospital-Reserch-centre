@@ -13,6 +13,7 @@ export interface Doctor {
   reviews: string;
   timings: string;
   maxSlots?: number;
+  availableToday?: boolean;
 }
 
 export const DEFAULT_DOCTOR_AVATAR = '/default-doctor-avatar.jpg';
@@ -75,148 +76,159 @@ export const staticDoctors: Doctor[] = [
   { 
     name: 'Dr. Nazrul Islam', 
     specialty: '🤰 Gynaecology & Obstetrics', 
-    details: 'Chairman, Raahat Hospital | Senior Consultant – Gynaecology & Obstetrics',
+    details: 'Chairman, Raahat Hospital | Consultant Gynaecologist',
     avatar: '/assets/doctors/gy51zz.webp',
-    bio: 'Distinguished healthcare leader and Chairman of Raahat Hospital with over 25 years of clinical excellence in Gynaecology, high-risk obstetrics, and comprehensive women’s health.',
-    education: 'MBBS, DGO',
-    experience: '25+ years',
+    bio: 'Distinguished healthcare leader and Chairman of Raahat Hospital with over 20 years of clinical excellence in Gynaecology, high-risk obstetrics, and comprehensive women’s health.',
+    education: 'MBBS, MS, DGO',
+    experience: 'Over 20 years',
     reviews: '99% Patient Approval',
     timings: 'OPD: 11:30 AM (Daily)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
   { 
     name: 'Dr. S.M.A Zakaria', 
     specialty: '🤰 Gynaecology & Obstetrics', 
-    details: 'MS | Consultant Gynaecologist Obstetrician',
+    details: 'MS (O&G) | Consultant Gynaecologist',
     avatar: '/assets/doctors/vrmz3o.webp',
     bio: 'Consultant Gynaecologist and Obstetrician specializing in women’s health, high-risk pregnancy, and obstetric services.',
     education: 'MBBS, MS (O&G)',
-    experience: '10+ years',
+    experience: 'Over 10 years',
     reviews: '97% Positive Feedback',
     timings: 'OPD: 2:00 PM (Daily)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
 
   // Department of Medicine
   { 
     name: 'Dr. Ariful Haque', 
     specialty: '🏥 Medicine', 
-    details: 'MD | Consultant Medicine Specialist',
+    details: 'MD (Medicine) | Medicine Specialist',
     avatar: '/assets/doctors/c4rxga.webp',
     bio: 'Consultant Medicine Specialist with extensive experience in adult diagnosis, chronic disease, and systemic treatments.',
-    education: 'MBBS, MD',
+    education: 'MBBS, MD (Medicine)',
     experience: 'Over 10 years',
     reviews: '98% Patient Approval',
     timings: 'OPD: 3:00 PM (Daily)',
-    maxSlots: 10
+    maxSlots: 10,
+    availableToday: true
   },
   { 
     name: 'Dr. Ashif Ikbal', 
     specialty: '🏥 Medicine', 
-    details: 'MD | Consultant Medicine & Diabetes Specialist',
+    details: 'MD, PGT: Diabetics Management | Medicine Specialist',
     avatar: '/assets/doctors/t8dy62.webp',
-    bio: 'Consultant Medicine Specialist with advanced post-graduate training in Diabetes & Metabolic Care.',
-    education: 'MBBS, MD',
-    experience: 'Over 5 years',
+    bio: 'Medicine Specialist with advanced post-graduate training in Diabetes & Metabolic Care.',
+    education: 'MBBS, MD, PGT: Diabetics Management',
+    experience: 'Over 6 years',
     reviews: '99% Patient Approval',
     timings: 'OPD: 11:00 AM (Daily)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
   { 
     name: 'Dr. Rimli Kaushik Barua', 
     specialty: '🏥 Medicine', 
-    details: 'MD | Consultant Medicine Specialist',
+    details: 'MD | Medicine Specialist',
     avatar: '/assets/doctors/546q8o.webp',
-    bio: 'Dedicated Consultant Medicine Specialist focused on internal medicine and systemic patient care.',
+    bio: 'Dedicated Medicine Specialist focused on internal medicine and systemic patient care.',
     education: 'MBBS, MD',
-    experience: '8+ years',
+    experience: 'Over 6 years',
     reviews: '97% Patient Trust',
     timings: 'OPD: 11:00 AM (Daily)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
 
   // Department of Gen. & Endo-Lap Surgery
   { 
     name: 'Dr. Husni Mubarak Akand', 
     specialty: '✂️ General & Endo-Lap Surgery', 
-    details: 'MS, FMS | Endo-Laparoscopic Surgeon',
+    details: 'MS, FMS | General & Laparoscopic Surgeon',
     avatar: '/assets/doctors/71gij3.webp',
-    bio: 'Endo-Laparoscopic Surgeon specializing in minimally invasive laparoscopic procedures and keyhole surgeries.',
+    bio: 'General & Laparoscopic Surgeon specializing in minimally invasive laparoscopic procedures and keyhole surgeries.',
     education: 'MBBS, MS, FMS',
-    experience: '10+ years',
+    experience: '8 years',
     reviews: '99% Success Rate',
     timings: 'OPD: 2:00 PM (Daily)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
 
   // Department of Urology
   { 
     name: 'Dr. Noushim Akram Huda', 
     specialty: '💧 Urology', 
-    details: '(MBBS, MS, MCH) | Consultant Urologist & Surgeon',
+    details: 'MS, FMS | Consultant Urologist',
     avatar: '/assets/doctors/uc9l8p.webp',
-    bio: 'Senior Consultant Urologist (MBBS, MS, MCH) specializing in comprehensive urological care, kidney stones, bladder health, prostate therapies, and endo-urological procedures.',
-    education: 'MBBS, MS, MCH',
-    experience: '8+ years',
+    bio: 'Consultant Urologist (MBBS, MS, FMS) specializing in comprehensive urological care, kidney stones, bladder health, prostate therapies, and endo-urological procedures.',
+    education: 'MBBS, MS, FMS',
+    experience: '3 years',
     reviews: '99% Success Rate',
     timings: 'OPD: 12:00 PM (Daily)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
 
   // Department of Neurology
   { 
     name: 'Dr. Khursid Alam', 
     specialty: '🧠 Neurology', 
-    details: '(MBBS, MS) | Consultant Neurology Specialist',
+    details: 'MBBS, MS | Neuro Surgeon',
     avatar: DEFAULT_DOCTOR_AVATAR,
-    bio: 'Consultant Neurology Specialist (MBBS, MS) providing comprehensive neurological consultations, advanced brain, spine & nerve diagnostics, and specialist clinical care.',
+    bio: 'Consultant Neuro Surgeon (MBBS, MS) providing comprehensive neurological consultations, advanced brain, spine & nerve diagnostics, and specialist surgical care.',
     education: 'MBBS, MS',
-    experience: '8+ years',
+    experience: '3 years',
     reviews: '98% Success Rate',
     timings: 'OPD: 12:00 PM (Daily)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
 
   // Department of Ophthalmology
   { 
     name: 'Dr. Minhaz Uddin Ahmed', 
     specialty: '👁️ Ophthalmology', 
-    details: 'MS | Consultant Ophthalmology Specialist',
+    details: 'MS (Ophthalmology) | Ophthalmologist',
     avatar: '/assets/doctors/l5b1bu.webp',
-    bio: 'Ophthalmology Specialist specializing in eye care, microsurgery, vision care, and cataracts.',
-    education: 'MBBS, MS',
-    experience: '9+ years',
+    bio: 'Ophthalmologist specializing in eye care, microsurgery, vision care, and cataracts.',
+    education: 'MBBS, MS, Ophthalmology',
+    experience: '5 years',
     reviews: '97% Success Rate',
     timings: 'OPD: 8:00 AM - 9:30 AM, 1:30 PM & 2:30 PM & 7:00 PM Onward',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
 
   // Department of Orthopaedics
   { 
     name: 'Dr. Nipuni CH', 
     specialty: '🦴 Orthopaedics', 
-    details: 'MS | Consultant Orthopedic Surgeon',
+    details: 'MS | Orthopedic Surgeon',
     avatar: '/assets/doctors/zkgxfy.webp',
-    bio: 'Consultant Orthopedic Surgeon specializing in bone, joint, trauma, and spine diagnostics.',
+    bio: 'Orthopedic Surgeon specializing in bone, joint, trauma, and spine diagnostics.',
     education: 'MBBS, MS',
-    experience: '8+ years',
+    experience: '7 years',
     reviews: '98% Patient Approval',
     timings: 'OPD: 10:00 AM (Daily)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
 
   // Department of ENT
   { 
     name: 'Dr. Mohd Abdul Halim', 
     specialty: '👂 ENT', 
-    details: 'DLO | Consultant ENT Specialist',
+    details: 'DLO | Otorhinolaryngologist · ENT, Head & Neck Surgeon',
     avatar: DEFAULT_DOCTOR_AVATAR,
-    bio: 'Consultant ENT Specialist dedicated to ear, nose, and throat diagnostic and surgical care.',
+    bio: 'Otorhinolaryngologist and ENT, Head & Neck Surgeon dedicated to ear, nose, throat, and head & neck diagnostic and surgical care.',
     education: 'MBBS, DLO',
-    experience: '6+ years',
+    experience: 'Over 10 years',
     reviews: '98% Positive Feedback',
     timings: 'OPD: 1:00 PM (Daily)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
   { 
     name: 'Dr. Rubia Parbin', 
@@ -235,28 +247,30 @@ export const staticDoctors: Doctor[] = [
   { 
     name: 'Dr. M.I. Afsar', 
     specialty: '🩺 Dermatology', 
-    details: 'MD (Dermatologist) | Skin Specialist',
+    details: 'MD | Dermatologist',
     avatar: DEFAULT_DOCTOR_AVATAR,
-    bio: 'Consultant Dermatologist specializing in clinical dermatology, skin disorders, and cosmetology.',
+    bio: 'Dermatologist specializing in clinical dermatology, skin disorders, and cosmetology.',
     education: 'MBBS, MD',
-    experience: '9+ years',
+    experience: '10 years',
     reviews: '99% Patient Approval',
     timings: 'OPD: 11:00 AM (Only Sunday)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
 
   // Department of Neuropsychiatry
   { 
     name: 'Dr. Nivedita Chauhan', 
     specialty: '🧠 Neuropsychiatry', 
-    details: 'MD (Neuropsychiatrist) | Specialist',
+    details: 'MD (Neuropsychiatry) | Neuropsychiatrist',
     avatar: '/assets/doctors/2bqscn.webp',
-    bio: 'Expert in Neuropsychiatry, treating complex neurological, cognitive, and mental health conditions.',
-    education: 'MBBS, MD',
-    experience: '7+ years',
+    bio: 'Neuropsychiatrist treating complex neurological, cognitive, and mental health conditions.',
+    education: 'MBBS, MD, Neuropsychiatry',
+    experience: '2 years',
     reviews: '98% Patient Trust',
     timings: 'OPD: 3:00 PM (Daily)',
-    maxSlots: 20
+    maxSlots: 20,
+    availableToday: true
   },
 
   // Department of Gen. Surgery
@@ -362,6 +376,8 @@ export function getStoredDoctors(): Doctor[] {
     }
 
     const parsed = safeStorage.getJSON<any[]>('raahat_local_doctors', []);
+    const schemaVersion = safeStorage.getItem('raahat_doctors_schema_v');
+    const needsSync = schemaVersion !== '2026-11-29';
     let currentList: Doctor[] = [];
 
     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -381,6 +397,18 @@ export function getStoredDoctors(): Doctor[] {
           const fullKey = `${s.name.trim().toLowerCase()}___${normalizeSpecialty(s.specialty || '')}`;
           if (localMap.has(fullKey)) {
             const localDoc = localMap.get(fullKey);
+            if (needsSync) {
+              return {
+                ...s,
+                ...localDoc,
+                details: s.details,
+                education: s.education,
+                experience: s.experience,
+                bio: s.bio,
+                availableToday: localDoc.availableToday ?? s.availableToday ?? true,
+                avatar: localDoc.avatar || s.avatar
+              };
+            }
             return {
               ...s,
               ...localDoc,
@@ -400,6 +428,12 @@ export function getStoredDoctors(): Doctor[] {
       });
 
       currentList = [...baseStatic, ...customDocs];
+      if (needsSync) {
+        safeStorage.setJSON('raahat_local_doctors', currentList);
+        safeStorage.setItem('raahat_doctors_schema_v', '2026-11-29');
+      }
+    } else if (needsSync) {
+      safeStorage.setItem('raahat_doctors_schema_v', '2026-11-29');
     }
 
     if (currentList.length === 0) {

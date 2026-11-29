@@ -40,3 +40,6 @@ Thumbs.db
 
 # Vercel
 .vercel
+
+# AI Studio temporary chat attachments (audio/images/docs sent in chat)
+public/assets/aistudio/
