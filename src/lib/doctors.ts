@@ -82,7 +82,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, MS, DGO',
     experience: 'Over 20 years',
     reviews: '99% Patient Approval',
-    timings: 'OPD: 11:30 AM (Daily)',
+    timings: 'OPD: 12:00 PM - 5:00 PM',
     maxSlots: 20,
     availableToday: true
   },
@@ -95,7 +95,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, MS (O&G)',
     experience: 'Over 10 years',
     reviews: '97% Positive Feedback',
-    timings: 'OPD: 2:00 PM (Daily)',
+    timings: 'OPD: 1:00 PM - 6:00 PM',
     maxSlots: 20,
     availableToday: true
   },
@@ -110,7 +110,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, MD (Medicine)',
     experience: 'Over 10 years',
     reviews: '98% Patient Approval',
-    timings: 'OPD: 3:00 PM (Daily)',
+    timings: 'OPD: 6:00 PM - 8:00 PM',
     maxSlots: 10,
     availableToday: true
   },
@@ -123,7 +123,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, MD, PGT: Diabetics Management',
     experience: 'Over 6 years',
     reviews: '99% Patient Approval',
-    timings: 'OPD: 11:00 AM (Daily)',
+    timings: 'OPD: 10:00 AM - 6:00 PM',
     maxSlots: 20,
     availableToday: true
   },
@@ -136,7 +136,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, MD',
     experience: 'Over 6 years',
     reviews: '97% Patient Trust',
-    timings: 'OPD: 11:00 AM (Daily)',
+    timings: 'OPD: 10:30 AM - 6:00 PM',
     maxSlots: 20,
     availableToday: true
   },
@@ -151,7 +151,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, MS, FMS',
     experience: '8 years',
     reviews: '99% Success Rate',
-    timings: 'OPD: 2:00 PM (Daily)',
+    timings: 'OPD: 3:00 PM - 5:00 PM',
     maxSlots: 20,
     availableToday: true
   },
@@ -166,7 +166,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, MS, FMS',
     experience: '3 years',
     reviews: '99% Success Rate',
-    timings: 'OPD: 12:00 PM (Daily)',
+    timings: 'OPD: 12:00 PM - 5:00 PM',
     maxSlots: 20,
     availableToday: true
   },
@@ -211,7 +211,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, MS',
     experience: '7 years',
     reviews: '98% Patient Approval',
-    timings: 'OPD: 10:00 AM (Daily)',
+    timings: 'OPD: 10:00 AM - 5:00 PM',
     maxSlots: 20,
     availableToday: true
   },
@@ -226,7 +226,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, DLO',
     experience: 'Over 10 years',
     reviews: '98% Positive Feedback',
-    timings: 'OPD: 1:00 PM (Daily)',
+    timings: 'OPD: 4:00 PM - 6:00 PM',
     maxSlots: 20,
     availableToday: true
   },
@@ -253,7 +253,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, MD',
     experience: '10 years',
     reviews: '99% Patient Approval',
-    timings: 'OPD: 11:00 AM (Only Sunday)',
+    timings: 'OPD: 10:00 AM Onwards (Only Sunday)',
     maxSlots: 20,
     availableToday: true
   },
@@ -268,7 +268,7 @@ export const staticDoctors: Doctor[] = [
     education: 'MBBS, MD, Neuropsychiatry',
     experience: '2 years',
     reviews: '98% Patient Trust',
-    timings: 'OPD: 3:00 PM (Daily)',
+    timings: 'OPD: 3:00 PM - 4:00 PM',
     maxSlots: 20,
     availableToday: true
   },
@@ -284,20 +284,6 @@ export const staticDoctors: Doctor[] = [
     experience: '9+ years',
     reviews: '96% Success Rate',
     timings: 'OPD: 11:00 AM (Daily)',
-    maxSlots: 20
-  },
-
-  // Additional Clinical Support
-  {
-    name: 'Dr. Sudipta Das',
-    specialty: '🔬 Pathology',
-    details: 'MD | Consultant Pathologist',
-    avatar: '/assets/doctors/of4fgf.webp',
-    bio: 'Consultant Pathologist focused on accurate histopathology, blood chemistry, and clinical laboratory diagnostics.',
-    education: 'MBBS, MD',
-    experience: '10+ years',
-    reviews: '100% Precision',
-    timings: 'OPD: 9:00 AM - 5:00 PM',
     maxSlots: 20
   }
 ];
@@ -377,7 +363,7 @@ export function getStoredDoctors(): Doctor[] {
 
     const parsed = safeStorage.getJSON<any[]>('raahat_local_doctors', []);
     const schemaVersion = safeStorage.getItem('raahat_doctors_schema_v');
-    const needsSync = schemaVersion !== '2026-11-29';
+    const needsSync = schemaVersion !== '2026-12-03-r2';
     let currentList: Doctor[] = [];
 
     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -405,6 +391,7 @@ export function getStoredDoctors(): Doctor[] {
                 education: s.education,
                 experience: s.experience,
                 bio: s.bio,
+                timings: s.timings,
                 availableToday: localDoc.availableToday ?? s.availableToday ?? true,
                 avatar: localDoc.avatar || s.avatar
               };
@@ -421,7 +408,9 @@ export function getStoredDoctors(): Doctor[] {
       const staticFullKeys = new Set(staticDoctors.map(s => `${s.name.trim().toLowerCase()}___${normalizeSpecialty(s.specialty || '')}`));
       const customDocs = parsed.filter((p: any) => {
         if (!p || !p.name) return false;
-        const fullKey = `${p.name.trim().toLowerCase()}___${normalizeSpecialty(p.specialty || '')}`;
+        const normName = p.name.trim().toLowerCase();
+        if (needsSync && normName === 'dr. sudipta das') return false;
+        const fullKey = `${normName}___${normalizeSpecialty(p.specialty || '')}`;
         const idKey = (p.id || '').toLowerCase().trim();
         if (deletedSet.has(fullKey) || (idKey && deletedSet.has(idKey))) return false;
         return !staticFullKeys.has(fullKey);
@@ -430,10 +419,10 @@ export function getStoredDoctors(): Doctor[] {
       currentList = [...baseStatic, ...customDocs];
       if (needsSync) {
         safeStorage.setJSON('raahat_local_doctors', currentList);
-        safeStorage.setItem('raahat_doctors_schema_v', '2026-11-29');
+        safeStorage.setItem('raahat_doctors_schema_v', '2026-12-03-r2');
       }
     } else if (needsSync) {
-      safeStorage.setItem('raahat_doctors_schema_v', '2026-11-29');
+      safeStorage.setItem('raahat_doctors_schema_v', '2026-12-03-r2');
     }
 
     if (currentList.length === 0) {

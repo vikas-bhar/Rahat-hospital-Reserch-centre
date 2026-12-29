@@ -8,7 +8,7 @@ import { Image } from './components/Image';
 import AdminPanel from './components/AdminPanel';
 import PublicNotices from './components/PublicNotices';
 import DiseaseDirectory from './components/DiseaseDirectory';
-import { aToZDiseases, getDiseasesForSpecialty } from './lib/diseases';
+import { getDiseasesForSpecialty } from './lib/diseases';
 import clinicalCellAnalysis from './assets/images/clinical_cell_analysis_1784461282717.webp';
 import modernAmbulance from './assets/images/raahat_ambulance_1784462471197.webp';
 import pharmacyMedicine from './assets/images/pharmacy_medicine_1784461309330.webp';
@@ -702,15 +702,16 @@ export default function HospitalLandingPage() {
   const [formData, setFormData] = useState({
     name: '',
     address: '',
+    district: '',
     age: '',
     gender: '',
     phone: '',
     email: '',
     specialty: '',
-    service: '',
+    service: 'General Consultation',
     doctor: '',
     date: '',
-    timeSlot: 'Morning',
+    timeSlot: 'Doctor Specific OPD Time',
     paymentPreference: 'online' as 'online' | 'counter',
     consultationFee: HOSPITAL_CONFIG.payment.consultationFeeDefault
   });
@@ -762,10 +763,13 @@ export default function HospitalLandingPage() {
           updated.doctor = '';
         }
       } else if (name === 'doctor') {
-        // If a specific doctor is selected, auto-populate their specialty!
+        // If a specific doctor is selected, auto-populate their specialty and OPD timing
         const selectedDoc = displayDoctors.find(d => d.name === value);
         if (selectedDoc) {
           updated.specialty = selectedDoc.specialty;
+          updated.timeSlot = selectedDoc.timings || 'Doctor Specific OPD Time';
+        } else {
+          updated.timeSlot = 'Doctor Specific OPD Time';
         }
       }
       
@@ -819,18 +823,28 @@ export default function HospitalLandingPage() {
     setSubmitting(true);
 
     const phoneValidation = validateAndCleanPhone(formData.phone);
+    const cleanAddress = sanitizeInput(formData.address || '');
+    const cleanDistrict = sanitizeInput(formData.district || '');
+    const combinedAddress =
+      cleanDistrict && !cleanAddress.toLowerCase().includes(cleanDistrict.toLowerCase())
+        ? `${cleanAddress}${cleanAddress ? ', ' : ''}${cleanDistrict}`
+        : cleanAddress;
+    const matchedDoc = displayDoctors.find(d => d.name === formData.doctor);
+    const resolvedTimeSlot = matchedDoc?.timings || formData.timeSlot || 'Doctor Specific OPD Time';
+
     const appointmentData = {
       name: sanitizeInput(formData.name),
-      address: sanitizeInput(formData.address || ''),
+      address: combinedAddress,
+      district: cleanDistrict,
       age: sanitizeInput(formData.age || ''),
       gender: formData.gender || '',
       phone: phoneValidation.cleaned || sanitizeInput(formData.phone),
       email: sanitizeInput(formData.email || ''),
-      specialty: formData.specialty,
-      service: formData.service,
+      specialty: formData.specialty || matchedDoc?.specialty || 'General OPD',
+      service: formData.service || 'General Consultation',
       doctor: formData.doctor || 'Any Specialist',
       date: formData.date,
-      timeSlot: formData.timeSlot,
+      timeSlot: resolvedTimeSlot,
       status: paymentDetails.paymentStatus === 'Paid' ? 'Confirmed' : 'Pending',
       paymentStatus: paymentDetails.paymentStatus,
       paymentMethod: paymentDetails.paymentMethod,
@@ -950,15 +964,16 @@ export default function HospitalLandingPage() {
     setFormData({
       name: '',
       address: '',
+      district: '',
       age: '',
       gender: '',
       phone: '',
       email: '',
       specialty: '',
-      service: '',
+      service: 'General Consultation',
       doctor: '',
       date: '',
-      timeSlot: 'Morning',
+      timeSlot: 'Doctor Specific OPD Time',
       paymentPreference: 'online',
       consultationFee: HOSPITAL_CONFIG.payment.consultationFeeDefault
     });
@@ -2742,7 +2757,7 @@ export default function HospitalLandingPage() {
                               Booking Fee: ₹{formData.consultationFee}
                             </span>
                           </div>
-                          <p className="text-xs text-blue-600 font-semibold mt-0.5">Hospital OPD Hours: 6:00 PM — 10:00 AM</p>
+                          <p className="text-xs text-blue-600 font-semibold mt-0.5">OPD Appointment Booking</p>
                         </div>
                       </div>
                       <a 
@@ -2758,6 +2773,18 @@ export default function HospitalLandingPage() {
                     </div>
 
                     <form onSubmit={handleFormSubmit} className="space-y-4">
+                      {bookingDiseaseSearch && (
+                        <div className="px-3 py-2 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-between gap-2 text-xs">
+                          <span className="font-bold text-blue-800">Condition: {bookingDiseaseSearch}</span>
+                          <button
+                            type="button"
+                            onClick={() => setBookingDiseaseSearch('')}
+                            className="text-blue-500 hover:text-blue-700 font-bold cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      )}
                       {formData.doctor && formData.doctor !== 'Any Specialist' && formData.date && (() => {
                         const slotLimit = getDoctorSlotLimit(formData.doctor);
                         const booked = getBookedSlotCount(formData.doctor, formData.date);
@@ -2794,6 +2821,8 @@ export default function HospitalLandingPage() {
                           </div>
                         );
                       })()}
+
+                      {/* 1. YOUR FULL NAME */}
                       <div>
                         <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Your Full Name</label>
                         <input 
@@ -2802,34 +2831,15 @@ export default function HospitalLandingPage() {
                           required
                           value={formData.name}
                           onChange={handleInputChange}
-                          placeholder="e.g. Rahul Sharma" 
+                          placeholder="Enter patient's full name" 
                           className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                         />
                       </div>
 
-                      {/* PATIENT ADDRESS ENTERING SECTION */}
-                      <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-blue-600" />
-                            Patient Address
-                          </span>
-                          <span className="text-[10px] text-slate-400 font-medium lowercase">(City, Village or Area)</span>
-                        </label>
-                        <input 
-                          type="text" 
-                          name="address"
-                          required
-                          value={formData.address}
-                          onChange={handleInputChange}
-                          placeholder="e.g. Haibargaon, Nagaon, Assam" 
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
-                        />
-                      </div>
-
+                      {/* 2. AGE & GENDER */}
                       <div className="grid grid-cols-2 gap-3 sm:gap-4">
                         <div>
-                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Age (Years)</label>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Age</label>
                           <input 
                             type="number" 
                             name="age"
@@ -2859,112 +2869,87 @@ export default function HospitalLandingPage() {
                         </div>
                       </div>
 
+                      {/* 3. ADDRESS & DISTRICT */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div>
-                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mobile Phone</label>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Address</label>
                           <input 
-                            type="tel" 
-                            name="phone"
+                            type="text" 
+                            name="address"
                             required
-                            value={formData.phone}
+                            value={formData.address}
                             onChange={handleInputChange}
-                            placeholder="+91 XXXXX XXXXX" 
+                            placeholder="Village / Town / Area" 
                             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Email (Optional)</label>
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">District</label>
                           <input 
-                            type="email" 
-                            name="email"
-                            value={formData.email}
+                            type="text" 
+                            name="district"
+                            required
+                            value={formData.district}
                             onChange={handleInputChange}
-                            placeholder="name@gmail.com" 
+                            placeholder="e.g. Nagaon" 
                             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                           />
                         </div>
                       </div>
 
-                      {/* QUICK FIND BY DISEASE / CONDITION (A-Z) */}
-                      <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-3 space-y-2">
-                        <label className="block text-[11px] font-extrabold text-blue-800 uppercase tracking-wider">
-                          Quick Find by Disease / Condition (Auto-Selects Specialist)
-                        </label>
-                        <input
-                          type="text"
-                          value={bookingDiseaseSearch}
-                          onChange={(e) => setBookingDiseaseSearch(e.target.value)}
-                          placeholder="Type condition (e.g. Kidney Stones, Migraine, Diabetes)..."
-                          className="w-full bg-white border border-blue-200/80 rounded-xl px-3.5 py-2.5 text-base sm:text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      {/* 4. MOBILE NO */}
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mobile No</label>
+                        <input 
+                          type="tel" 
+                          name="phone"
+                          required
+                          value={formData.phone}
+                          onChange={handleInputChange}
+                          placeholder="10-digit mobile number" 
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                         />
-                        {bookingDiseaseSearch.trim().length >= 2 && (() => {
-                          const matches = aToZDiseases
-                            .filter((d) => d.name.toLowerCase().includes(bookingDiseaseSearch.trim().toLowerCase()))
-                            .slice(0, 6);
-                          if (matches.length === 0) return null;
-                          return (
-                            <div className="flex flex-wrap gap-1.5 pt-1">
-                              {matches.map((m) => {
-                                const matchedDoc = displayDoctors.find(
-                                  (doc) => normalizeSpecialty(doc.specialty) === m.departmentKey
-                                );
-                                return (
-                                  <button
-                                    key={m.name}
-                                    type="button"
-                                    onClick={() => {
-                                      setBookingDiseaseSearch(m.name);
-                                      setFormData((prev) => ({
-                                        ...prev,
-                                        specialty: m.specialtyTitle,
-                                        doctor: matchedDoc ? matchedDoc.name : prev.doctor
-                                      }));
-                                    }}
-                                    className="text-[11px] font-bold bg-white hover:bg-blue-600 hover:text-white text-blue-800 border border-blue-200 px-2.5 py-1 rounded-lg transition cursor-pointer"
-                                  >
-                                    {m.name} → {matchedDoc ? matchedDoc.name : m.departmentLabel}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          );
-                        })()}
                       </div>
 
+                      {/* 5. SERVICES – GENERAL CONSULTATION, FOLLOW UP */}
                       <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Select Clinical Specialty</label>
-                        <select 
-                          name="specialty"
-                          required
-                          value={formData.specialty}
-                          onChange={handleInputChange}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
-                        >
-                          <option value="">-- Select Specialty --</option>
-                          {specialties.map((s, idx) => (
-                            <option key={idx} value={s.title}>{s.title}</option>
-                          ))}
-                        </select>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Services</label>
+                        <div className="grid grid-cols-2 gap-2.5">
+                          {['General Consultation', 'Follow Up'].map((serviceOption) => {
+                            const isSelected = formData.service === serviceOption;
+                            return (
+                              <button
+                                key={serviceOption}
+                                type="button"
+                                onClick={() => setFormData(prev => ({ ...prev, service: serviceOption }))}
+                                className={`py-3 px-3 rounded-xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                                  isSelected
+                                    ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-xs'
+                                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white'
+                                }`}
+                              >
+                                {isSelected && <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />}
+                                <span>{serviceOption}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
 
+                      {/* 6. CHOOSE DOCTOR */}
                       <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Service</label>
-                        <select 
-                          name="service"
-                          required
-                          value={formData.service}
-                          onChange={handleInputChange}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
-                        >
-                          <option value="">Select Service</option>
-                          <option value="General Consultation">General Consultation</option>
-                          <option value="Check-up">Check-up</option>
-                          <option value="Follow-up">Follow-up</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Choose Doctor</label>
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Choose Doctor</label>
+                          {formData.specialty && (
+                            <button
+                              type="button"
+                              onClick={() => setFormData(prev => ({ ...prev, specialty: '', doctor: '' }))}
+                              className="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer"
+                            >
+                              Show All Doctors
+                            </button>
+                          )}
+                        </div>
                         <select 
                           name="doctor"
                           required
@@ -2972,7 +2957,7 @@ export default function HospitalLandingPage() {
                           onChange={handleInputChange}
                           className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                         >
-                          <option value="">-- Select Consultant --</option>
+                          <option value="">-- Choose Doctor --</option>
                           {displayDoctors
                             .filter(d => {
                               if (!formData.specialty) return true;
@@ -2984,14 +2969,42 @@ export default function HospitalLandingPage() {
                               return false;
                             })
                             .map((doc, idx) => (
-                              <option key={doc.id || idx} value={doc.name}>{doc.name} - {doc.specialty} ({doc.details.split('|')[1]?.trim() || doc.details})</option>
+                              <option key={doc.id || idx} value={doc.name}>
+                                {doc.name} — {doc.timings.replace(/^OPD:\s*/i, '')}
+                              </option>
                             ))
                           }
                           <option value="Any Specialist">Any On-Duty Consultant</option>
                         </select>
+                        {formData.doctor && formData.doctor !== 'Any Specialist' && (() => {
+                          const selectedDocObj = displayDoctors.find(d => d.name === formData.doctor);
+                          if (!selectedDocObj) return null;
+                          return (
+                            <div className="mt-2 px-3 py-2 bg-blue-50/70 border border-blue-100 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <span className="font-bold text-slate-700">{selectedDocObj.specialty}</span>
+                              <span className="font-extrabold text-blue-700 flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5 shrink-0" />
+                                {selectedDocObj.timings}
+                              </span>
+                            </div>
+                          );
+                        })()}
                       </div>
 
-                      {/* 10:00 AM Booking Cutoff Notice */}
+                      {/* APPOINTMENT DATE & BOOKING CUTOFF NOTICE */}
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Appointment Date</label>
+                        <input 
+                          type="date" 
+                          name="date"
+                          required
+                          min={getMinBookingDate()}
+                          value={formData.date}
+                          onChange={handleInputChange}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                        />
+                      </div>
+
                       <div className={`p-3 rounded-xl border flex items-start gap-2 text-xs transition ${
                         isTodayPast10AM() 
                           ? 'bg-amber-50 border-amber-200 text-amber-900' 
@@ -3008,36 +3021,6 @@ export default function HospitalLandingPage() {
                               : 'Online bookings for today are open until 10:00 AM. After 10:00 AM, bookings will apply to tomorrow onwards.'
                             }
                           </p>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                        <div>
-                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Appointment Date</label>
-                          <input 
-                            type="date" 
-                            name="date"
-                            required
-                            min={getMinBookingDate()}
-                            value={formData.date}
-                            onChange={handleInputChange}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Preferred Timing</label>
-                          <select 
-                            name="timeSlot"
-                            value={formData.timeSlot}
-                            onChange={handleInputChange}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
-                          >
-                            <option value="6:00 PM - 7:30 PM">Evening (6:00 PM - 7:30 PM)</option>
-                            <option value="7:30 PM - 9:00 PM">Evening (7:30 PM - 9:00 PM)</option>
-                            <option value="9:00 PM - 10:30 PM">Night (9:00 PM - 10:30 PM)</option>
-                            <option value="10:30 PM - 12:00 AM">Night (10:30 PM - 12:00 AM)</option>
-                            <option value="Doctor Specific OPD Time">Doctor Specific OPD Time</option>
-                          </select>
                         </div>
                       </div>
 
@@ -3189,10 +3172,11 @@ export default function HospitalLandingPage() {
                       <div className="space-y-1 text-xs text-slate-700 pt-1">
                         <p><span className="text-slate-400 font-bold uppercase">TOKEN / REF:</span> <strong className="font-mono text-slate-900">#{confirmedAppointmentData?.id || 'RHT-OPD'}</strong></p>
                         <p><span className="text-slate-400 font-bold uppercase">PATIENT:</span> <strong>{formData.name}</strong> {formData.age ? `(${formData.age} Yrs, ${formData.gender})` : ''}</p>
-                        <p><span className="text-slate-400 font-bold uppercase">PHONE:</span> <strong>{formData.phone}</strong></p>
-                        <p><span className="text-slate-400 font-bold uppercase">SPECIALTY:</span> {formData.specialty}</p>
+                        <p><span className="text-slate-400 font-bold uppercase">ADDRESS:</span> <strong>{confirmedAppointmentData?.address || [formData.address, formData.district].filter(Boolean).join(', ')}</strong></p>
+                        <p><span className="text-slate-400 font-bold uppercase">MOBILE NO:</span> <strong>{formData.phone}</strong></p>
+                        <p><span className="text-slate-400 font-bold uppercase">SERVICE:</span> {formData.service || 'General Consultation'}</p>
                         <p><span className="text-slate-400 font-bold uppercase">DOCTOR:</span> {formData.doctor || 'Any Specialist'}</p>
-                        <p><span className="text-slate-400 font-bold uppercase">DATE & SLOT:</span> <strong className="text-blue-700">{formData.date} ({formData.timeSlot})</strong></p>
+                        <p><span className="text-slate-400 font-bold uppercase">DATE & TIMING:</span> <strong className="text-blue-700">{formData.date} ({confirmedAppointmentData?.timeSlot || formData.timeSlot})</strong></p>
                       </div>
 
                       {/* Hospital Address Info on appointment confirmation */}
