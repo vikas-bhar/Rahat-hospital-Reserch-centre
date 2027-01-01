@@ -40,6 +40,8 @@ const ALLOWED_SBIEPAY_HOSTS = new Set([
 ]);
 
 const ALLOWED_REDIRECT_HOSTS = new Set([
+  'rahaathospital.in',
+  'www.rahaathospital.in',
   'rahat-hospital-reserch-centre-w9oe.vercel.app',
   'raahathospital.com',
   'www.raahathospital.com',

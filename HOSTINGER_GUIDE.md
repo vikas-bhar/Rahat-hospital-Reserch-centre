@@ -16,19 +16,25 @@ This guide provides step-by-step instructions for deploying and hosting the **Ra
 
 ---
 
-## 1. Prerequisites & Build Command
+## 1. Hostinger Node.js Web App Deployment (Recommended for `rahaathospital.in`)
 
-The application runs on high-performance **Vite + React + Tailwind CSS**, which generates a static, ultra-fast production build in the `dist` directory.
+This repository includes a full-stack `server.ts` Express server that serves both the built frontend (`dist/`) and the SBIePay payment API (`/api/sbiepay/*`).
 
-### Build Command:
-```bash
-npm run build
-```
-This compiles all TypeScript files, bundles stylesheets, minifies assets, and outputs a ready-to-deploy folder named `dist/`.
+1. In **Hostinger hPanel → Websites → Manage → Node.js** (or Git Deployment):
+   - **Node.js Version:** `20.x` or `22.x`
+   - **Build Command:** `npm run build`
+   - **Start Command:** `npm start`
+2. Add your Environment Variables in Hostinger hPanel:
+   - `NODE_ENV=production`
+   - `APP_URL=https://rahaathospital.in`
+   - Plus your SBIePay variables (`SBIEPAY_MODE`, `SBIEPAY_MERCHANT_ID`, `SBIEPAY_ENCRYPTION_KEY`) once received from SBI.
+3. Click **Deploy / Rebuild** so Hostinger runs `npm install`, `npm run build`, and starts `server.ts`.
 
 ---
 
-## 2. Step-by-Step Hostinger Deployment (hPanel)
+## 2. Static Build Alternative (Frontend Only)
+
+If using static PHP/Apache hosting instead of Hostinger Node.js (`npm run build` outputs `dist/`), note that `/api/sbiepay/*` server routes require the Node.js `server.ts` runtime or an external serverless host.
 
 ### Method A: Hostinger File Manager (Recommended & Fastest)
 1. Run `npm run build` locally on your system.
