@@ -1,34 +1,27 @@
-/* eslint-disable */
-
 import { useState, useEffect } from 'react';
 import { db, auth } from '../lib/firebase';
-import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, updateDoc, setDoc } from 'firebase/firestore';
+import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, updateDoc } from 'firebase/firestore';
 import { 
-  staticDoctors, 
   getDirectImageUrl, 
   getStoredDoctors, 
   saveStoredDoctors, 
   deleteStoredDoctor, 
   resetStoredDoctors,
-  normalizeSpecialty,
   getDoctorSlotLimit
 } from '../lib/doctors';
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebase/auth';
 import { 
   Lock, Mail, LogOut, PlusCircle, Image as ImageIcon, FileText, CheckCircle2, 
   AlertCircle, Loader2, Upload, X, FileImage, Link, Trash2, Calendar, Check, 
-  XCircle, Clock, User, Phone, CheckCircle, Briefcase, ChevronRight, Stethoscope, MapPin, Search, RotateCcw,
-  MessageCircle, Download, Printer, Filter, CreditCard, DollarSign
+  XCircle, Clock, User, Phone, CheckCircle, Briefcase, Stethoscope, Search, RotateCcw,
+  MessageCircle, Download, Printer, CreditCard
 } from 'lucide-react';
 import { openPatientWhatsApp } from '../lib/whatsapp';
 import { safeStorage } from '../lib/safeStorage';
+import { escapeCsvCell, isSafeImageUrl } from '../lib/security';
 import { HOSPITAL_CONFIG } from '../config/hospital';
 
-interface AdminPanelProps {
-  onClose?: () => void;
-}
-
-export default function AdminPanel({ onClose }: AdminPanelProps) {
+export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState<'appointments' | 'gallery' | 'notices' | 'doctors'>('appointments');
   const [notice, setNotice] = useState('');
   const [noticeTitle, setNoticeTitle] = useState('');
@@ -74,9 +67,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [existingStaffImages, setExistingStaffImages] = useState<any[]>([]);
   const [existingNotices, setExistingNotices] = useState<any[]>([]);
   const [existingAppointments, setExistingAppointments] = useState<any[]>([]);
-  const [siteSettings, setSiteSettings] = useState<any>(null);
-  const [logoUrlInput, setLogoUrlInput] = useState('');
-  const [logoMode, setLogoMode] = useState<'url' | 'file'>('url');
 
   // Doctor management states
   const [existingDoctors, setExistingDoctors] = useState<any[]>([]);
@@ -105,7 +95,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [apptStatusFilter, setApptStatusFilter] = useState<'All' | 'Pending' | 'Confirmed' | 'Cancelled'>('All');
   const [apptPaymentFilter, setApptPaymentFilter] = useState<'All' | 'Paid' | 'Counter'>('All');
 
-  // Export Appointments to CSV
+  // Export Appointments to CSV (formula-injection safe + Blob download)
   const handleExportAppointmentsCSV = () => {
     if (existingAppointments.length === 0) {
       setErrorMessage('No appointments available to export.');
@@ -113,101 +103,137 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       return;
     }
 
-    const headers = ["Token ID", "Patient Name", "Age", "Gender", "Phone", "Email", "Location", "Department", "Doctor", "Date", "Slot", "Status", "Payment Status", "Payment Method", "Transaction ID", "Amount", "Submitted At"];
+    const headers = [
+      'Token ID', 'Patient Name', 'Age', 'Gender', 'Phone', 'Email', 'Location',
+      'Department', 'Doctor', 'Date', 'Slot', 'Status', 'Payment Status',
+      'Payment Method', 'Transaction ID', 'Amount', 'Submitted At'
+    ];
     const rows = existingAppointments.map(a => [
-      `"${a.id || ''}"`,
-      `"${(a.name || '').replace(/"/g, '""')}"`,
-      `"${a.age || ''}"`,
-      `"${a.gender || ''}"`,
-      `"${a.phone || ''}"`,
-      `"${a.email || ''}"`,
-      `"${(a.address || '').replace(/"/g, '""')}"`,
-      `"${(a.specialty || '').replace(/"/g, '""')}"`,
-      `"${(a.doctor || '').replace(/"/g, '""')}"`,
-      `"${a.date || ''}"`,
-      `"${a.timeSlot || ''}"`,
-      `"${a.status || 'Pending'}"`,
-      `"${a.paymentStatus || 'Pending'}"`,
-      `"${a.paymentMethod || 'Counter'}"`,
-      `"${a.transactionId || ''}"`,
-      `"${a.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault}"`,
-      `"${a.createdAt || ''}"`
-    ]);
+      a.id || '',
+      a.name || '',
+      a.age || '',
+      a.gender || '',
+      a.phone || '',
+      a.email || '',
+      a.address || '',
+      a.specialty || '',
+      a.doctor || '',
+      a.date || '',
+      a.timeSlot || '',
+      a.status || 'Pending',
+      a.paymentStatus || 'Pending',
+      a.paymentMethod || 'Counter',
+      a.transactionId || '',
+      a.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault,
+      a.createdAt || ''
+    ].map(escapeCsvCell).join(','));
 
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `raahat_appointments_${new Date().toISOString().slice(0, 10)}.csv`);
+    const csvContent = [headers.map(escapeCsvCell).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', objectUrl);
+    link.setAttribute('download', `raahat_appointments_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     setSuccessMessage('Appointment registry exported to CSV successfully!');
     setTimeout(() => setSuccessMessage(''), 3000);
   };
 
-  // Print Token Slip for front desk
+  // Print Token Slip using safe DOM APIs (no document.write HTML injection)
   const handlePrintTokenSlip = (appt: any) => {
-    const printWindow = window.open('', '_blank');
+    const printWindow = window.open('', '_blank', 'noopener,noreferrer');
     if (!printWindow) return;
+    printWindow.opener = null;
 
-    const receiptHtml = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>OPD Token #${appt.id || 'RHT'} - Raahat Hospital</title>
-        <style>
-          body { font-family: system-ui, -apple-system, sans-serif; padding: 24px; color: #1e293b; max-width: 500px; margin: 0 auto; }
-          .header { text-align: center; border-bottom: 2px solid #0b4da2; padding-bottom: 12px; margin-bottom: 16px; }
-          .header h1 { margin: 0; color: #0b4da2; font-size: 20px; font-weight: 800; text-transform: uppercase; }
-          .header p { margin: 4px 0 0; color: #64748b; font-size: 11px; }
-          .token-box { background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 16px; text-align: center; }
-          .token-id { font-size: 24px; font-weight: 900; color: #0b4da2; font-family: monospace; }
-          .table { width: 100%; border-collapse: collapse; font-size: 13px; }
-          .table td { padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
-          .table td.label { color: #64748b; font-weight: 600; width: 40%; }
-          .table td.val { font-weight: 700; color: #0f172a; }
-          .status { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
-          .paid { background: #dcfce7; color: #15803d; }
-          .counter { background: #fef3c7; color: #b45309; }
-          .footer { text-align: center; margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; }
-          @media print { body { padding: 0; } }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1>Raahat Hospital & Research Centre</h1>
-          <p>Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam 782002 | Helpline: +91 70024 30726</p>
-        </div>
-        <div class="token-box">
-          <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700;">OPD Consultation Token</div>
-          <div class="token-id">#${appt.id || 'RHT-OPD'}</div>
-          <div style="margin-top: 4px;">
-            <span class="status ${appt.paymentStatus === 'Paid' ? 'paid' : 'counter'}">
-              ${appt.paymentStatus === 'Paid' ? 'PAID (₹' + (appt.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault) + ')' : 'PAY AT COUNTER (₹' + (appt.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault) + ')'}
-            </span>
-          </div>
-        </div>
-        <table class="table">
-          <tr><td class="label">Patient Name:</td><td class="val">${appt.name} ${appt.age ? '(' + appt.age + ' Yrs, ' + (appt.gender || '') + ')' : ''}</td></tr>
-          <tr><td class="label">Phone:</td><td class="val">${appt.phone}</td></tr>
-          ${appt.address ? '<tr><td class="label">Location:</td><td class="val">' + appt.address + '</td></tr>' : ''}
-          <tr><td class="label">Consultant:</td><td class="val">${appt.doctor || 'Any Specialist'}</td></tr>
-          <tr><td class="label">Department:</td><td class="val">${appt.specialty}</td></tr>
-          <tr><td class="label">Date:</td><td class="val">${appt.date}</td></tr>
-          <tr><td class="label">Slot:</td><td class="val">${appt.timeSlot}</td></tr>
-          ${appt.transactionId ? '<tr><td class="label">Bank UTR / Ref:</td><td class="val">' + appt.transactionId + '</td></tr>' : ''}
-        </table>
-        <div class="footer">
-          <p>Please report to the OPD Desk 15 minutes before your time slot.</p>
-          <p>Raahat Hospital • 24x7 Emergency Trauma & Critical Care</p>
-        </div>
-        <script>window.onload = function() { window.print(); }<\/script>
-      </body>
-      </html>
+    const docRef = printWindow.document;
+    docRef.title = `OPD Token #${String(appt.id || 'RHT')} - ${HOSPITAL_CONFIG.name}`;
+    docRef.body.replaceChildren();
+
+    const style = docRef.createElement('style');
+    style.textContent = `
+      body { font-family: system-ui, -apple-system, sans-serif; padding: 24px; color: #1e293b; max-width: 500px; margin: 0 auto; }
+      .header { text-align: center; border-bottom: 2px solid #0b4da2; padding-bottom: 12px; margin-bottom: 16px; }
+      .header h1 { margin: 0; color: #0b4da2; font-size: 20px; font-weight: 800; text-transform: uppercase; }
+      .header p { margin: 4px 0 0; color: #64748b; font-size: 11px; }
+      .token-box { background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 16px; text-align: center; }
+      .token-label { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+      .token-id { font-size: 24px; font-weight: 900; color: #0b4da2; font-family: monospace; margin: 4px 0; }
+      .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .table td { padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+      .table td.label { color: #64748b; font-weight: 600; width: 40%; }
+      .table td.val { font-weight: 700; color: #0f172a; }
+      .status { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+      .paid { background: #dcfce7; color: #15803d; }
+      .counter { background: #fef3c7; color: #b45309; }
+      .footer { text-align: center; margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; }
+      @media print { body { padding: 0; } }
     `;
-    printWindow.document.write(receiptHtml);
-    printWindow.document.close();
+    docRef.head.appendChild(style);
+
+    const header = docRef.createElement('div');
+    header.className = 'header';
+    const h1 = docRef.createElement('h1');
+    h1.textContent = HOSPITAL_CONFIG.name;
+    const hp = docRef.createElement('p');
+    hp.textContent = `${HOSPITAL_CONFIG.address.line1}, ${HOSPITAL_CONFIG.address.city}, ${HOSPITAL_CONFIG.address.state} ${HOSPITAL_CONFIG.address.pinCode} | Helpline: ${HOSPITAL_CONFIG.contacts.emergencyDisplay}`;
+    header.append(h1, hp);
+
+    const fee = appt.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault;
+    const isPaid = appt.paymentStatus === 'Paid';
+    const tokenBox = docRef.createElement('div');
+    tokenBox.className = 'token-box';
+    const tLabel = docRef.createElement('div');
+    tLabel.className = 'token-label';
+    tLabel.textContent = 'OPD Consultation Token';
+    const tId = docRef.createElement('div');
+    tId.className = 'token-id';
+    tId.textContent = `#${String(appt.id || 'RHT-OPD')}`;
+    const badge = docRef.createElement('span');
+    badge.className = `status ${isPaid ? 'paid' : 'counter'}`;
+    badge.textContent = isPaid
+      ? `PAID (₹${fee})`
+      : appt.paymentStatus === 'Pending Verification'
+      ? `PENDING VERIFICATION (₹${fee})`
+      : `PAY AT COUNTER (₹${fee})`;
+    tokenBox.append(tLabel, tId, badge);
+
+    const table = docRef.createElement('table');
+    table.className = 'table';
+    const addRow = (label: string, value: string) => {
+      const tr = docRef.createElement('tr');
+      const tdL = docRef.createElement('td');
+      tdL.className = 'label';
+      tdL.textContent = label;
+      const tdV = docRef.createElement('td');
+      tdV.className = 'val';
+      tdV.textContent = value;
+      tr.append(tdL, tdV);
+      table.appendChild(tr);
+    };
+
+    const ageGender = appt.age ? ` (${appt.age} Yrs${appt.gender ? ', ' + appt.gender : ''})` : '';
+    addRow('Patient Name:', `${String(appt.name || '')}${ageGender}`);
+    addRow('Phone:', String(appt.phone || ''));
+    if (appt.address) addRow('Location:', String(appt.address));
+    addRow('Consultant:', String(appt.doctor || 'Any Specialist'));
+    addRow('Department:', String(appt.specialty || ''));
+    addRow('Date:', String(appt.date || ''));
+    addRow('Slot:', String(appt.timeSlot || ''));
+    if (appt.transactionId) addRow('Order / Bank Ref:', String(appt.transactionId));
+
+    const footer = docRef.createElement('div');
+    footer.className = 'footer';
+    const f1 = docRef.createElement('p');
+    f1.textContent = 'Please report to the OPD Desk 15 minutes before your time slot.';
+    const f2 = docRef.createElement('p');
+    f2.textContent = `${HOSPITAL_CONFIG.shortName} • 24×7 Emergency Trauma & Critical Care`;
+    footer.append(f1, f2);
+
+    docRef.body.append(header, tokenBox, table, footer);
+    setTimeout(() => printWindow.print(), 150);
   };
 
   // Client-side high-quality image compressor helper
@@ -314,20 +340,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   };
 
   useEffect(() => {
-    // Check if there is a local admin session active
-    const localAdmin = safeStorage.getJSON<any>('raahat_local_admin', null);
-    if (localAdmin) {
-      setUser(localAdmin);
-    }
-
     const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-      } else {
-        if (!safeStorage.getItem('raahat_local_admin')) {
-          setUser(null);
-        }
-      }
+      setUser(currentUser || null);
     });
 
     const getLocalImages = () => safeStorage.getJSON<any[]>('raahat_local_images', []);
@@ -380,28 +394,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       setExistingNotices(getLocalNotices());
     });
 
-    // Listen to Firestore appointments
-    const qAppointments = query(collection(db, 'appointments'), orderBy('createdAt', 'desc'));
-    const unsubscribeAppointments = onSnapshot(qAppointments, (snapshot) => {
-      const fetchedAppts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      const local = getLocalAppointments();
-      const combined = [...fetchedAppts, ...local].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-      setExistingAppointments(combined);
-    }, (error) => {
-      console.warn("Firestore appointments subscription failed. Using local appointments.", error);
-      setExistingAppointments(getLocalAppointments());
-    });
-    
-    // Fetch site settings
-    const unsubscribeSettings = onSnapshot(doc(db, 'site_settings', 'logo'), (docSnapshot) => {
-      if (docSnapshot.exists()) {
-        setSiteSettings(docSnapshot.data());
-      }
-    }, (error) => {
-      console.warn("Firestore site settings subscription failed in AdminPanel.", error);
-    });
-
-    // Listen to Firestore doctors and merge with stored doctors
+    // Listen to Firestore doctors and merge with stored doctors (appointments are subscribed separately only after staff login)
     setExistingDoctors(getStoredDoctors());
     const qDoctors = query(collection(db, 'doctors'), orderBy('createdAt', 'asc'));
     const unsubscribeDoctors = onSnapshot(qDoctors, (snapshot) => {
@@ -442,8 +435,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       unsubscribeTeamImages();
       unsubscribeStaff();
       unsubscribeNotices();
-      unsubscribeAppointments();
-      unsubscribeSettings();
       unsubscribeDoctors();
       window.removeEventListener('raahat_images_updated', handleLocalUpdate);
       window.removeEventListener('raahat_team_images_updated', handleLocalUpdate);
@@ -453,50 +444,25 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     };
   }, []);
 
-  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      if (!file.type.startsWith('image/')) {
-        setErrorMessage('Unsupported file format. Please select a valid image file.');
-        return;
-      }
-      try {
-        setLoading(true);
-        const compressed = await compressImage(file);
-        
-        await setDoc(doc(db, 'site_settings', 'logo'), {
-          logoUrl: compressed
-        }, { merge: true });
-        
-        setSuccessMessage('Logo updated successfully!');
-        setTimeout(() => setSuccessMessage(''), 3000);
-      } catch (err: any) {
-        setErrorMessage(err.message || 'Error updating logo.');
-      } finally {
-        setLoading(false);
-      }
+  // Only read private patient appointments when a staff admin is signed in
+  useEffect(() => {
+    if (!user) {
+      setExistingAppointments([]);
+      return;
     }
-  };
-
-  const handleLogoUrlUpdate = async () => {
-    if (!logoUrlInput) {
-        setErrorMessage('Please enter a valid URL.');
-        return;
-    }
-    try {
-        setLoading(true);
-        await setDoc(doc(db, 'site_settings', 'logo'), {
-            logoUrl: logoUrlInput
-        }, { merge: true });
-        setSuccessMessage('Logo updated successfully!');
-        setLogoUrlInput('');
-        setTimeout(() => setSuccessMessage(''), 3000);
-    } catch (err: any) {
-        setErrorMessage(err.message || 'Error updating logo.');
-    } finally {
-        setLoading(false);
-    }
-  };
+    const getLocalAppointments = () => safeStorage.getJSON<any[]>('raahat_local_appointments', []);
+    const qAppointments = query(collection(db, 'appointments'), orderBy('createdAt', 'desc'));
+    const unsubscribeAppointments = onSnapshot(qAppointments, (snapshot) => {
+      const fetchedAppts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const local = getLocalAppointments();
+      const combined = [...fetchedAppts, ...local].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setExistingAppointments(combined);
+    }, (error) => {
+      console.warn('Firestore appointments subscription denied or unavailable.', error);
+      setExistingAppointments(getLocalAppointments());
+    });
+    return () => unsubscribeAppointments();
+  }, [user]);
 
   const handleDoctorAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -545,7 +511,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         name: doctorName.trim(),
         specialty: finalSpecialty,
         details: doctorDetails.trim(),
-        avatar: doctorAvatar ? getDirectImageUrl(doctorAvatar) : 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=1200&q=95',
+        avatar: doctorAvatar ? getDirectImageUrl(doctorAvatar) : '/default-doctor-avatar.jpg',
         bio: doctorBio.trim(),
         education: doctorEducation.trim(),
         experience: doctorExperience.trim(),
@@ -805,27 +771,17 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     setLoading(true);
     setErrorMessage('');
 
-    const formattedEmail = email.trim().toLowerCase();
-    const isLocalAdmin = formattedEmail === 'admin@raahathospital.com' && (password === 'admin123' || password === 'admin');
-
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(auth, email.trim(), password);
       setSuccessMessage('Successfully logged in!');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (e: any) {
-      console.warn('Firebase authentication failed, checking local credentials fallback...', e);
-      if (isLocalAdmin) {
-        const mockUser = { email: 'admin@raahathospital.com', uid: 'local-admin-preview-uid' };
-        safeStorage.setJSON('raahat_local_admin', mockUser);
-        setUser(mockUser);
-        setSuccessMessage('Logged in successfully in developer preview mode!');
-        setTimeout(() => setSuccessMessage(''), 3000);
+      if (e.code === 'auth/operation-not-allowed' || e.message?.includes('operation-not-allowed')) {
+        setErrorMessage('Email/Password sign-in is not enabled yet in Firebase Authentication. Enable it in Firebase Console → Authentication → Sign-in method and add your staff account.');
+      } else if (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found') {
+        setErrorMessage('Invalid email or password. Please verify your staff credentials.');
       } else {
-        if (e.code === 'auth/operation-not-allowed' || e.message?.includes('operation-not-allowed')) {
-          setErrorMessage('Email/Password login is not enabled in your Firebase console. For instant preview testing, please sign in with: Email: admin@raahathospital.com, Password: admin123');
-        } else {
-          setErrorMessage(e.message || 'Login failed. Please check credentials.');
-        }
+        setErrorMessage(e.message || 'Login failed. Please check your credentials.');
       }
     } finally {
       setLoading(false);
@@ -890,11 +846,12 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       }
       finalUrl = selectedFile;
     } else {
-      if (!imageUrl) {
-        setErrorMessage('Please enter a valid image URL.');
+      const trimmed = imageUrl.trim();
+      if (!trimmed || !isSafeImageUrl(trimmed)) {
+        setErrorMessage('Please enter a valid http(s) or relative image URL.');
         return;
       }
-      finalUrl = imageUrl;
+      finalUrl = trimmed;
     }
 
     setAddingImage(true);
@@ -1067,7 +1024,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         await updateDoc(docRef, { status: newStatus });
       }
 
-      // 2. Dispatch Confirmation Email via API route
+      // 2. Dispatch optional notification email if /api/send-email endpoint is configured
       const recipientEmail = appointment.email ? appointment.email.trim() : null;
       if (recipientEmail) {
         try {
@@ -1076,7 +1033,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               to: recipientEmail,
-              subject: `Raahat Hospital - Clinical Appointment ${newStatus === 'Confirmed' ? 'Secured ✅' : 'Cancelled ❌'}`,
+              subject: `Raahat Hospital - Appointment ${newStatus === 'Confirmed' ? 'Confirmed' : 'Cancelled'}`,
               patientName: appointment.name,
               age: appointment.age,
               gender: appointment.gender,
@@ -1087,19 +1044,22 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
               status: newStatus
             })
           });
-          const resJson = await response.json();
-          if (resJson.success) {
-            setSuccessMessage(`Appointment marked as ${newStatus}! Clinical notification receipt dispatched to ${recipientEmail}.`);
+          const contentType = response.headers.get('content-type') || '';
+          if (response.ok && contentType.includes('application/json')) {
+            const resJson = await response.json();
+            if (resJson.success) {
+              setSuccessMessage(`Appointment marked as ${newStatus}! Email notification sent to ${recipientEmail}.`);
+            } else {
+              setSuccessMessage(`Appointment marked as ${newStatus}. Use WhatsApp to notify the patient.`);
+            }
           } else {
-            console.warn('API returned email failure:', resJson.error);
-            setSuccessMessage(`Appointment marked as ${newStatus}, but mock-mailer returned an error. (Logs printed to server console)`);
+            setSuccessMessage(`Appointment marked as ${newStatus}. Use WhatsApp to notify the patient.`);
           }
-        } catch (emailErr) {
-          console.error('Email API failure:', emailErr);
-          setSuccessMessage(`Appointment marked as ${newStatus}! (Mock email simulation logged to backend terminal console)`);
+        } catch {
+          setSuccessMessage(`Appointment marked as ${newStatus}. Use WhatsApp to notify the patient.`);
         }
       } else {
-        setSuccessMessage(`Appointment marked as ${newStatus}! (No recipient email was specified by user, so no mailer was triggered)`);
+        setSuccessMessage(`Appointment marked as ${newStatus}!`);
       }
 
       setTimeout(() => setSuccessMessage(''), 6000);
@@ -1115,7 +1075,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const handleMarkPaymentReceived = async (appointment: any) => {
     setActionLoadingId(appointment.id);
     setErrorMessage('');
-    const txnId = `UTR_CTR_${Date.now().toString().slice(-7)}`;
+    const txnId = `CTR-${Date.now().toString().slice(-7)}`;
     try {
       const updatedData = {
         paymentStatus: 'Paid',
@@ -1150,17 +1110,65 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     }
   };
 
+  // Verify an online SBIePay booking against the server-side Double Verification API
+  const handleVerifySbiePay = async (appointment: any) => {
+    const orderNo = String(appointment.transactionId || '').trim();
+    if (!/^RHT[A-Z0-9]{6,27}$/i.test(orderNo)) {
+      setErrorMessage('No valid SBIePay order reference (RHT...) found on this booking.');
+      return;
+    }
+    setActionLoadingId(appointment.id);
+    setErrorMessage('');
+    try {
+      const res = await fetch('/api/sbiepay/status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ merchantOrderNo: orderNo }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMessage(data?.error || 'Could not reach SBIePay verification service.');
+        return;
+      }
+      if (data?.verified === true) {
+        const updatedData = {
+          paymentStatus: 'Paid',
+          transactionId: data.sbiOrderRefNo || orderNo,
+          status: 'Confirmed',
+        };
+        if (appointment.id.startsWith('local-')) {
+          const local = safeStorage.getJSON<any[]>('raahat_local_appointments', []);
+          safeStorage.setJSON(
+            'raahat_local_appointments',
+            local.map((item: any) => (item.id === appointment.id ? { ...item, ...updatedData } : item))
+          );
+          window.dispatchEvent(new Event('raahat_appointments_updated'));
+        } else {
+          await updateDoc(doc(db, 'appointments', appointment.id), updatedData);
+        }
+        setSuccessMessage(`SBIePay payment verified & confirmed (Ref: ${updatedData.transactionId})!`);
+        setTimeout(() => setSuccessMessage(''), 5000);
+      } else {
+        setErrorMessage(`SBIePay status for ${orderNo}: ${data?.status || 'NOT VERIFIED'}. Do not confirm until settled.`);
+      }
+    } catch {
+      setErrorMessage('Network error while checking SBIePay verification status.');
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
   const handleLogout = async () => {
     try {
-      safeStorage.removeItem('raahat_local_admin');
       await signOut(auth);
       setUser(null);
+      setExistingAppointments([]);
       setSuccessMessage('Logged out successfully.');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (e: any) {
       console.error('Logout error: ', e);
-      safeStorage.removeItem('raahat_local_admin');
       setUser(null);
+      setExistingAppointments([]);
     }
   };
 
@@ -1494,6 +1502,10 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                                 <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
                                   💳 Paid ₹{appt.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault}
                                 </span>
+                              ) : appt.paymentStatus === 'Pending Verification' ? (
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-200">
+                                  Verify SBIePay (₹{appt.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault})
+                                </span>
                               ) : (
                                 <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
                                   🟡 Pay at Counter (₹{appt.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault})
@@ -1562,6 +1574,20 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                               <Printer className="w-3.5 h-3.5 text-slate-600" />
                               <span>Print</span>
                             </button>
+
+                            {/* Verify online SBIePay booking against bank server */}
+                            {appt.paymentStatus === 'Pending Verification' && appt.transactionId && (
+                              <button
+                                type="button"
+                                disabled={actionLoadingId === appt.id}
+                                onClick={() => handleVerifySbiePay(appt)}
+                                className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold px-2.5 py-2 rounded-xl text-xs transition cursor-pointer"
+                                title="Double-verify order status directly with SBIePay"
+                              >
+                                <CheckCircle className="w-3.5 h-3.5 text-blue-600" />
+                                <span>Verify SBIePay</span>
+                              </button>
+                            )}
 
                             {/* Mark Paid Action for Counter or Pending Payments */}
                             {appt.paymentStatus !== 'Paid' && (

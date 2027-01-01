@@ -1,6 +1,6 @@
 /**
  * Security and Data Sanitization Utility
- * Guards against XSS, injection, malformed inputs, and submission spam.
+ * Guards against XSS, CSV formula injection, unsafe URL schemes, malformed inputs, and submission spam.
  */
 
 /**
@@ -13,6 +13,51 @@ export function sanitizeInput(input: string): string {
     .replace(/javascript:/gi, '') // strip pseudo-protocols
     .replace(/on\w+=/gi, '') // strip inline event handlers
     .trim();
+}
+
+/**
+ * Escapes text for safe HTML contexts when needed
+ */
+export function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Safely encodes a CSV cell and neutralizes spreadsheet formula injection (=, +, -, @, tab, CR)
+ */
+export function escapeCsvCell(value: unknown): string {
+  let str = String(value ?? '').replace(/\r?\n/g, ' ');
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+/**
+ * Allows only safe image URLs: https://, http://, relative /paths, or raster base64 data images.
+ * Blocks javascript:, vbscript:, data:text/html, and data:image/svg+xml.
+ */
+export function isSafeImageUrl(url: string): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(trimmed)) {
+    return true;
+  }
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return !trimmed.includes('javascript:');
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
 }
 
 /**

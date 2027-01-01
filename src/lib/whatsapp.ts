@@ -60,9 +60,9 @@ export function generateWhatsAppReceiptText(data: AppointmentNotificationData): 
   const bookingId = data.id || `RHT-${Date.now().toString().slice(-6)}`;
 
   return (
-`🏥 *RAAHAT HOSPITAL & RESEARCH CENTRE*
+`🏥 *${HOSPITAL_CONFIG.name.toUpperCase()}*
 _Multi-Specialty Healthcare & Trauma Care_
-📍 Nagaon, Assam | 📞 +91 70024 30726
+📍 ${HOSPITAL_CONFIG.address.city}, ${HOSPITAL_CONFIG.address.state} | 📞 ${HOSPITAL_CONFIG.contacts.emergencyDisplay}
 
 *APPOINTMENT CONFIRMATION RECEIPT*
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -78,7 +78,7 @@ ${data.address ? `🏡 *Location:* ${data.address}\n` : ''}👨‍⚕️ *Consul
 📋 *PATIENT INSTRUCTIONS:*
 1. Please report to the OPD Reception 15 minutes prior to your time slot.
 2. Present this digital WhatsApp receipt at the registration desk for priority token verification.
-3. For emergency trauma care, ambulance, or rescheduling, contact our 24/7 hotline directly: +91 70024 30726 / +91 86383 38913.
+3. For emergency trauma care, ambulance, or rescheduling, contact our 24/7 hotline directly: ${HOSPITAL_CONFIG.contacts.emergencyDisplay} / ${HOSPITAL_CONFIG.contacts.receptionDisplay}.
 
 🗺️ *Hospital Location on Google Maps:*
 ${HOSPITAL_MAPS_LINK}
@@ -89,8 +89,12 @@ _Thank you for choosing Raahat Hospital. Wishing you good health!_`
 
 function safeOpenExternal(url: string): void {
   try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'wa.me') {
+      return;
+    }
     const a = document.createElement('a');
-    a.href = url;
+    a.href = parsed.toString();
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     document.body.appendChild(a);
@@ -102,9 +106,12 @@ function safeOpenExternal(url: string): void {
     }, 100);
   } catch {
     try {
-      window.open(url, '_blank', 'noopener,noreferrer');
+      const parsed = new URL(url);
+      if (parsed.protocol === 'https:' && parsed.hostname === 'wa.me') {
+        window.open(parsed.toString(), '_blank', 'noopener,noreferrer');
+      }
     } catch {
-      window.location.href = url;
+      // Ignore malformed URLs
     }
   }
 }

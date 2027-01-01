@@ -2,32 +2,129 @@
   "entities": {
     "Notice": {
       "title": "Notice",
-      "description": "A public notice",
+      "description": "Public hospital announcement notice",
       "type": "object",
       "properties": {
-        "content": { "type": "string", "description": "The content of the notice" },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
+        "title": { "type": "string", "maxLength": 120 },
+        "content": { "type": "string", "maxLength": 2000 },
+        "priority": { "type": "string", "enum": ["General", "Important", "Emergency"] },
+        "createdAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["content", "createdAt"]
     },
-    "SiteSettings": {
-      "title": "SiteSettings",
-      "description": "Settings for the site",
+    "GalleryImage": {
+      "title": "GalleryImage",
+      "description": "Hospital infrastructure, team, or staff gallery item",
       "type": "object",
       "properties": {
-        "logoUrl": { "type": "string", "description": "URL of the logo" }
+        "url": { "type": "string", "maxLength": 900000 },
+        "title": { "type": "string", "maxLength": 120 },
+        "desc": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["url", "createdAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Specialist doctor profile",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 240 },
+        "avatar": { "type": "string", "maxLength": 900000 },
+        "bio": { "type": "string", "maxLength": 2000 },
+        "education": { "type": "string", "maxLength": 200 },
+        "experience": { "type": "string", "maxLength": 120 },
+        "reviews": { "type": "string", "maxLength": 120 },
+        "timings": { "type": "string", "maxLength": 160 },
+        "maxSlots": { "type": "number" },
+        "availableToday": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["name", "specialty"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Private patient OPD appointment booking record",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "address": { "type": "string", "maxLength": 250 },
+        "district": { "type": "string", "maxLength": 80 },
+        "age": { "type": "string", "maxLength": 10 },
+        "gender": { "type": "string", "maxLength": 20 },
+        "phone": { "type": "string", "pattern": "^[6-9][0-9]{9}$", "maxLength": 15 },
+        "email": { "type": "string", "maxLength": 120 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "service": { "type": "string", "enum": ["General Consultation", "Follow Up"] },
+        "doctor": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "timeSlot": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Cancelled"] },
+        "paymentStatus": { "type": "string", "enum": ["Pay at Hospital Counter", "Pending Verification", "Pending", "Paid"] },
+        "paymentMethod": { "type": "string", "maxLength": 80 },
+        "transactionId": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "bankName": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["name", "phone", "date", "status", "paymentStatus", "amount", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Hospital site branding configuration",
+      "type": "object",
+      "properties": {
+        "logoUrl": { "type": "string", "maxLength": 900000 }
       },
       "required": ["logoUrl"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Document granting verified hospital admin role by UID",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "staff"] }
+      },
+      "required": ["role"]
     }
   },
   "firestore": {
     "/notices/{noticeId}": {
       "schema": { "$ref": "#/entities/Notice" },
-      "description": "Public notices"
+      "description": "Public hospital notices"
     },
-    "/site_settings/logo": {
+    "/images/{imageId}": {
+      "schema": { "$ref": "#/entities/GalleryImage" },
+      "description": "Public hospital facility gallery"
+    },
+    "/team_gallery/{imageId}": {
+      "schema": { "$ref": "#/entities/GalleryImage" },
+      "description": "Public hospital team gallery"
+    },
+    "/staff_gallery/{imageId}": {
+      "schema": { "$ref": "#/entities/GalleryImage" },
+      "description": "Public hospital staff gallery"
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Public specialist doctor profiles"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Private patient OPD appointment bookings (admin-only reads/updates/deletes)"
+    },
+    "/site_settings/{settingId}": {
       "schema": { "$ref": "#/entities/SiteSettings" },
-      "description": "Site logo settings"
+      "description": "Public hospital branding settings"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role allowlist managed via Firebase Console"
     }
   }
 }

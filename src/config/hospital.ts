@@ -1,6 +1,6 @@
 /**
  * 🏥 Raahat Hospital & Research Centre - Central Configuration
- * 
+ *
  * Edit this file to update hospital phone numbers, addresses, OPD timings,
  * emergency contacts, bank details, or consultation fees across the entire website.
  */
@@ -15,60 +15,65 @@ export const HOSPITAL_CONFIG = {
 
   // Location & Address
   address: {
-    line1: "Near Haibargaon Flyover, Daccapatty",
+    line1: "9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni",
     city: "Nagaon",
     district: "Nagaon",
     state: "Assam",
-    pinCode: "782003",
+    pinCode: "782002",
     country: "India",
-    landmark: "Beside State Bank of India Regional Hub, Haibargaon Branch",
+    landmark: "Dhing Road, Haibargaon, Shillongoni",
     coordinates: {
       latitude: 26.3533,
       longitude: 92.6841,
     },
-    googleMapsEmbedUrl: "https://maps.google.com/maps?q=Raahat+Hospital+Nagaon+Assam&t=&z=15&ie=UTF8&iwloc=&output=embed",
-    googleMapsDirectionsUrl: "https://maps.google.com/?q=Raahat+Hospital+Nagaon+Assam",
+    googleMapsEmbedUrl:
+      "https://maps.google.com/maps?q=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002&t=&z=16&ie=UTF8&iwloc=&output=embed",
+    googleMapsDirectionsUrl:
+      "https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002",
   },
 
   // Contact Numbers (Click-to-Call friendly)
   contacts: {
-    emergency: "+918011200000",
-    emergencyDisplay: "+91 80112 00000",
-    ambulance: "+919435061234",
-    ambulanceDisplay: "+91 94350 61234",
-    reception: "03672-295050",
-    receptionDisplay: "03672-295050",
-    tollFree: "1800-345-0920",
-    tollFreeDisplay: "1800 345 0920",
-    email: "care@raahathospital.com",
-    supportEmail: "info@raahathospital.com",
+    emergency: "+917002430726",
+    emergencyDisplay: "+91 70024 30726",
+    emergencyAlt: "+919365400219",
+    emergencyAltDisplay: "+91 93654 00219",
+    ambulance: "+917002430726",
+    ambulanceDisplay: "+91 70024 30726",
+    reception: "+918638338913",
+    receptionDisplay: "+91 86383 38913",
+    email: "raahathosp2022@gmail.com",
+    supportEmail: "raahathosp2022@gmail.com",
   },
 
   // WhatsApp Integration
   whatsapp: {
-    number: "918011200000",
-    displayNumber: "+91 80112 00000",
-    defaultMessage: "Hello Raahat Hospital, I would like to inquire about OPD consultations and doctor availability.",
+    number: "917002430726",
+    displayNumber: "+91 70024 30726",
+    defaultMessage:
+      "Hello Raahat Hospital, I would like to inquire about OPD consultations and doctor availability.",
     appointmentPrefix: "Hello Raahat Hospital Team, I have booked an appointment:",
   },
 
   // OPD & Working Timings
   timings: {
     emergency: "24 Hours / 7 Days a Week (Always Open)",
-    opd: "Monday – Saturday: 9:00 AM – 8:00 PM | Sunday: 9:00 AM – 2:00 PM",
+    opd: "10:00 AM – 8:00 PM (Doctor-Specific Schedules)",
     pharmacy: "24/7 In-House Pharmacy",
     labDiagnostics: "24/7 Advanced Pathology & Digital X-Ray",
     bloodBankTieUp: "24/7 Rapid Emergency Response",
   },
 
-  // Official Bank & Payment Gateway Settings
+  // Official Bank & Payment Gateway Settings (SBIePay Single Settlement Account)
   payment: {
-    consultationFeeDefault: 50, // ₹50 standard OPD booking fee
+    consultationFeeDefault: 500, // ₹500 standard OPD booking fee
     currency: "INR",
     currencySymbol: "₹",
+    gateway: "SBIePay",
+    settlementMode: "Single Account",
     upi: {
       vpa: "raahathospital@sbi",
-      payeeName: "Raahat Hospital Research Centre",
+      payeeName: "Raahat Hospital & Research Centre",
       merchantCode: "8062", // Healthcare / Hospital MCC
     },
     officialBank: {
@@ -81,10 +86,10 @@ export const HOSPITAL_CONFIG = {
       micrCode: "782002003",
     },
     acceptedMethods: [
-      "UPI (GPay, PhonePe, Paytm, BHIM)",
-      "Official NetBanking (SBI, HDFC, ICICI, Axis, PNB)",
-      "RuPay / Visa / MasterCard",
-      "Cash / UPI at Hospital Billing Counter"
+      "UPI (GPay, PhonePe, Paytm, BHIM via SBIePay)",
+      "NetBanking (SBI, HDFC, ICICI, Axis, PNB via SBIePay)",
+      "RuPay / Visa / MasterCard (via SBIePay)",
+      "Cash / UPI at Hospital Registration Counter",
     ],
   },
 
@@ -95,5 +100,5 @@ export const HOSPITAL_CONFIG = {
     criticalCareBeds: "120+",
     emergencyResponseMinutes: "10 mins",
     patientApprovalRate: "99%",
-  }
+  },
 };

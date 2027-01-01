@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, PhoneCall, MessageCircle, Home, ShieldCheck } from 'lucide-react';
 import { HOSPITAL_CONFIG } from '../config/hospital';
 

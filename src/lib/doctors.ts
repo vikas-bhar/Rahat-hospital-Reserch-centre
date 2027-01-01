@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { safeStorage } from './safeStorage';
+import { isSafeImageUrl } from './security';
 
 export interface Doctor {
   id?: string;
@@ -49,7 +50,7 @@ const LOCAL_IMAGE_MIRRORS: Record<string, string> = {
 };
 
 export function getDirectImageUrl(url: string): string {
-  if (!url) return DEFAULT_DOCTOR_AVATAR;
+  if (!url || typeof url !== 'string') return DEFAULT_DOCTOR_AVATAR;
   const trimmed = url.trim();
   if (LOCAL_IMAGE_MIRRORS[trimmed]) {
     return LOCAL_IMAGE_MIRRORS[trimmed];
@@ -65,10 +66,18 @@ export function getDirectImageUrl(url: string): string {
   if (match && match[1]) {
     return `https://i.ibb.co/${match[1]}/image.jpg`;
   }
-  if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://') && !trimmed.startsWith('data:') && !trimmed.startsWith('/')) {
-    return '/' + trimmed;
+  // Reject dangerous schemes (javascript:, vbscript:, data:text/html, data:image/svg+xml, etc.)
+  if (/^(javascript|vbscript|file):/i.test(trimmed)) {
+    return DEFAULT_DOCTOR_AVATAR;
   }
-  return trimmed;
+  if (trimmed.startsWith('data:') && !/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(trimmed)) {
+    return DEFAULT_DOCTOR_AVATAR;
+  }
+  if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://') && !trimmed.startsWith('data:') && !trimmed.startsWith('/')) {
+    const candidate = '/' + trimmed;
+    return isSafeImageUrl(candidate) ? candidate : DEFAULT_DOCTOR_AVATAR;
+  }
+  return isSafeImageUrl(trimmed) ? trimmed : DEFAULT_DOCTOR_AVATAR;
 }
 
 export const staticDoctors: Doctor[] = [

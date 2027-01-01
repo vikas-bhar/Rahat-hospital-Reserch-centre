@@ -1,34 +1,181 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Global safety net
+    // Default-deny safety net
     match /{document=**} {
       allow read, write: if false;
     }
 
+    // Shared helpers
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerifiedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'vbvoxe@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+    function isSafeUrlOrEmpty(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (
+          val == ''
+          || val.matches('^https?://.*')
+          || val.matches('^/[^/].*')
+          || val.matches('^data:image/(png|jpeg|jpg|webp|gif);base64,.*')
+        );
+    }
+
+    // Entity validation blueprints
+    function isValidNotice(data) {
+      return data.keys().hasAll(['content', 'createdAt'])
+        && data.keys().hasOnly(['title', 'content', 'priority', 'createdAt'])
+        && data.content is string && data.content.size() > 0 && data.content.size() <= 2000
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && (!('title' in data) || (data.title is string && data.title.size() <= 120))
+        && (!('priority' in data) || (data.priority is string && data.priority in ['General', 'Important', 'Emergency']));
+    }
+
+    function isValidGalleryImage(data) {
+      return data.keys().hasAll(['url', 'createdAt'])
+        && data.keys().hasOnly(['url', 'title', 'desc', 'role', 'category', 'createdAt'])
+        && isSafeUrlOrEmpty(data.url, 900000) && data.url.size() > 0
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && (!('title' in data) || (data.title is string && data.title.size() <= 120))
+        && (!('desc' in data) || (data.desc is string && data.desc.size() <= 500))
+        && (!('role' in data) || (data.role is string && data.role.size() <= 120))
+        && (!('category' in data) || (data.category is string && data.category.size() <= 60));
+    }
+
+    function isValidDoctor(data) {
+      return data.keys().hasAll(['name', 'specialty'])
+        && data.keys().hasOnly(['name', 'specialty', 'details', 'avatar', 'bio', 'education', 'experience', 'reviews', 'timings', 'maxSlots', 'availableToday', 'createdAt'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.specialty is string && data.specialty.size() > 0 && data.specialty.size() <= 120
+        && (!('details' in data) || (data.details is string && data.details.size() <= 240))
+        && (!('avatar' in data) || isSafeUrlOrEmpty(data.avatar, 900000))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 2000))
+        && (!('education' in data) || (data.education is string && data.education.size() <= 200))
+        && (!('experience' in data) || (data.experience is string && data.experience.size() <= 120))
+        && (!('reviews' in data) || (data.reviews is string && data.reviews.size() <= 120))
+        && (!('timings' in data) || (data.timings is string && data.timings.size() <= 160))
+        && (!('maxSlots' in data) || (data.maxSlots is number && data.maxSlots >= 1 && data.maxSlots <= 200))
+        && (!('availableToday' in data) || data.availableToday is bool)
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 40));
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['name', 'phone', 'date', 'status', 'paymentStatus', 'amount', 'createdAt'])
+        && data.keys().hasOnly([
+          'name', 'address', 'district', 'age', 'gender', 'phone', 'email',
+          'specialty', 'service', 'doctor', 'date', 'timeSlot', 'status',
+          'paymentStatus', 'paymentMethod', 'transactionId', 'amount',
+          'bankName', 'createdAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.phone is string && data.phone.matches('^[6-9][0-9]{9}$')
+        && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.status is string && data.status in ['Pending', 'Confirmed', 'Cancelled']
+        && data.paymentStatus is string && data.paymentStatus in ['Pay at Hospital Counter', 'Pending Verification', 'Pending', 'Paid']
+        && data.amount is number && data.amount == 500
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && (!('address' in data) || (data.address is string && data.address.size() <= 250))
+        && (!('district' in data) || (data.district is string && data.district.size() <= 80))
+        && (!('age' in data) || (data.age is string && data.age.size() <= 10))
+        && (!('gender' in data) || (data.gender is string && data.gender.size() <= 20))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && (!('specialty' in data) || (data.specialty is string && data.specialty.size() <= 120))
+        && (!('service' in data) || (data.service is string && data.service in ['General Consultation', 'Follow Up']))
+        && (!('doctor' in data) || (data.doctor is string && data.doctor.size() <= 120))
+        && (!('timeSlot' in data) || (data.timeSlot is string && data.timeSlot.size() <= 160))
+        && (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod.size() <= 80))
+        && (!('transactionId' in data) || (data.transactionId is string && data.transactionId.size() <= 80))
+        && (!('bankName' in data) || (data.bankName is string && data.bankName.size() <= 80));
+    }
+
+    function isValidSiteLogo(data) {
+      return data.keys().hasAll(['logoUrl'])
+        && data.keys().hasOnly(['logoUrl'])
+        && isSafeUrlOrEmpty(data.logoUrl, 900000) && data.logoUrl.size() > 0;
+    }
+
+    // Public announcements (admin write only)
     match /notices/{noticeId} {
-      allow read: if true;
-      allow write: if request.auth != null;
+      allow list: if true;
+      allow get: if isValidId(noticeId);
+      allow create, update: if isVerifiedAdmin() && isValidId(noticeId) && isValidNotice(incoming());
+      allow delete: if isVerifiedAdmin() && isValidId(noticeId);
     }
+
+    // Public hospital, team & staff galleries (admin write only)
     match /images/{imageId} {
-      allow read: if true;
-      allow write: if request.auth != null;
+      allow list: if true;
+      allow get: if isValidId(imageId);
+      allow create, update: if isVerifiedAdmin() && isValidId(imageId) && isValidGalleryImage(incoming());
+      allow delete: if isVerifiedAdmin() && isValidId(imageId);
     }
-    match /appointments/{appointmentId} {
-      allow read: if true;
-      allow create: if true;
-      allow update, delete: if request.auth != null;
-    }
+
     match /team_gallery/{imageId} {
-      allow read: if true;
-      allow write: if request.auth != null;
+      allow list: if true;
+      allow get: if isValidId(imageId);
+      allow create, update: if isVerifiedAdmin() && isValidId(imageId) && isValidGalleryImage(incoming());
+      allow delete: if isVerifiedAdmin() && isValidId(imageId);
     }
-    match /site_settings/{document=**} {
-      allow read: if true;
-      allow write: if true; // Local admin login bypasses Firebase auth
+
+    match /staff_gallery/{imageId} {
+      allow list: if true;
+      allow get: if isValidId(imageId);
+      allow create, update: if isVerifiedAdmin() && isValidId(imageId) && isValidGalleryImage(incoming());
+      allow delete: if isVerifiedAdmin() && isValidId(imageId);
     }
+
+    // Public doctor roster (admin write only)
     match /doctors/{doctorId} {
-      allow read, write: if true;
+      allow list: if true;
+      allow get: if isValidId(doctorId);
+      allow create, update: if isVerifiedAdmin() && isValidId(doctorId) && isValidDoctor(incoming());
+      allow delete: if isVerifiedAdmin() && isValidId(doctorId);
+    }
+
+    // Private patient appointments (PII strictly admin-only; public can only create Pending ₹500 bookings)
+    match /appointments/{appointmentId} {
+      allow get: if isVerifiedAdmin() && isValidId(appointmentId);
+      allow list: if isVerifiedAdmin();
+      allow create: if isValidId(appointmentId)
+        && isValidAppointment(incoming())
+        && incoming().status == 'Pending'
+        && incoming().paymentStatus in ['Pay at Hospital Counter', 'Pending Verification'];
+      allow update: if isVerifiedAdmin()
+        && isValidId(appointmentId)
+        && isValidAppointment(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'paymentMethod', 'transactionId', 'bankName']);
+      allow delete: if isVerifiedAdmin() && isValidId(appointmentId);
+    }
+
+    // Site branding settings (admin write only)
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow create, update: if isVerifiedAdmin() && isValidId(settingId) && settingId == 'logo' && isValidSiteLogo(incoming());
+      allow delete: if false;
+    }
+
+    // Admin allowlist (read own entry only; managed from Firebase Console)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, write: if false;
     }
   }
 }

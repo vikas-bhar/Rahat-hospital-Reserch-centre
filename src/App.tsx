@@ -1,6 +1,6 @@
 import { staticDoctors as doctors, getDirectImageUrl, getStoredDoctors, normalizeSpecialty, getDoctorSlotLimit } from './lib/doctors';
 import { db } from './lib/firebase';
-import { collection, query, orderBy, onSnapshot, addDoc, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, addDoc } from 'firebase/firestore';
 
 import React, { useState, useEffect } from 'react';
 import { RaahatLogo } from './components/RaahatLogo';
@@ -24,7 +24,6 @@ import {
   Phone, 
   ChevronRight, 
   MapPin, 
-  Mail, 
   Award, 
   Clock,
   Activity,
@@ -56,12 +55,12 @@ import {
   CheckCheck,
   Share2,
   CreditCard,
-  Building2,
   GraduationCap,
   Star
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import BankPaymentModal, { PaymentSuccessResult } from './components/BankPaymentModal';
+import BankPaymentModal from './components/BankPaymentModal';
+import PolicyModal, { PolicyTab } from './components/PolicyModal';
 import { 
   openPatientWhatsApp, 
   openHospitalDeskWhatsApp, 
@@ -308,70 +307,6 @@ const teamGalleryImages = [
   }
 ];
 
-// Ten reasons families trust Raahat Hospital
-const trustReasons = [
-  {
-    title: 'Experienced Specialists',
-    desc: 'A trusted team of consultants across every major medical specialty.',
-    icon: Award,
-    color: 'bg-blue-50 text-blue-600'
-  },
-  {
-    title: 'Modern Infrastructure',
-    desc: 'Contemporary facilities designed for comfort, safety and healing.',
-    icon: Activity,
-    color: 'bg-emerald-50 text-emerald-600'
-  },
-  {
-    title: 'Advanced Diagnostics',
-    desc: 'In-house laboratory and imaging with fast, accurate reporting.',
-    icon: Stethoscope,
-    color: 'bg-indigo-50 text-indigo-600'
-  },
-  {
-    title: 'Affordable Healthcare',
-    desc: 'Transparent, ethical pricing that keeps quality care accessible.',
-    icon: HeartHandshake,
-    color: 'bg-pink-50 text-pink-600'
-  },
-  {
-    title: 'Personalized Treatment',
-    desc: 'Individual care plans built around each patient\'s unique needs.',
-    icon: Users,
-    color: 'bg-amber-50 text-amber-600'
-  },
-  {
-    title: '24 × 7 Emergency Care',
-    desc: 'Round-the-clock emergency response with a dedicated team.',
-    icon: Phone,
-    color: 'bg-rose-50 text-rose-600'
-  },
-  {
-    title: 'Dedicated Patient Support',
-    desc: 'A friendly team to help you at every step of your care journey.',
-    icon: Heart,
-    color: 'bg-teal-50 text-teal-600'
-  },
-  {
-    title: 'Safe & Hygienic Environment',
-    desc: 'Strict infection-control protocols across the entire hospital.',
-    icon: ShieldCheck,
-    color: 'bg-purple-50 text-purple-600'
-  },
-  {
-    title: 'Digital Appointment System',
-    desc: 'Book consultations online in under a minute.',
-    icon: Calendar,
-    color: 'bg-violet-50 text-violet-600'
-  },
-  {
-    title: 'Compassionate Care',
-    desc: 'Care delivered with warmth, dignity and respect.',
-    icon: Sparkles,
-    color: 'bg-sky-50 text-sky-600'
-  }
-];
-
 // Hospital Services
 const hospitalServices = [
   {
@@ -472,7 +407,7 @@ const faqs = [
   },
   {
     question: "Where is Raahat Hospital located?",
-    answer: "We are located near Haibargaon Flyover, Daccapatty, Nagaon, Assam - 782003 (Beside State Bank of India Regional Hub, Haibargaon Branch). The hospital is centrally accessible from all parts of Nagaon, Morigaon, Hojai, and Tezpur with 24/7 emergency ambulance entrance."
+    answer: "We are located at 9JCJ+29C, Dhing Rd, Haibargaon, Shillongoni, Nagaon, Assam - 782002. The hospital is centrally accessible from all parts of Nagaon, Morigaon, Hojai, and Tezpur with a 24/7 emergency ambulance entrance."
   },
   {
     question: "Do you offer ICU, NICU, and Dialysis facilities?",
@@ -493,23 +428,11 @@ export default function HospitalLandingPage() {
   const [appointments, setAppointments] = useState<any[]>([]);
 
   useEffect(() => {
-    // 0. Appointments subscription for real-time slot checking
+    // Keep public appointment slot preview local-only so patient PII in Firestore stays strictly admin-only
     const getLocalAppointments = () => {
       return safeStorage.getJSON<any[]>('raahat_local_appointments', []);
     };
     setAppointments(getLocalAppointments());
-
-    const qAppts = query(collection(db, 'appointments'), orderBy('createdAt', 'desc'));
-    const unsubscribeAppts = onSnapshot(qAppts, (snapshot) => {
-      const fetched = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      const local = getLocalAppointments();
-      const fetchedIds = new Set(fetched.map((a: any) => a.id));
-      const merged = [...fetched, ...local.filter((la: any) => !fetchedIds.has(la.id))];
-      setAppointments(merged);
-    }, (error) => {
-      console.warn("Firestore appointments subscription failed. Using local appointments fallback.", error);
-      setAppointments(getLocalAppointments());
-    });
 
     const handleLocalApptsUpdate = () => {
       setAppointments(getLocalAppointments());
@@ -660,7 +583,6 @@ export default function HospitalLandingPage() {
     window.addEventListener('raahat_doctors_updated', handleLocalDoctorsUpdate);
 
     return () => {
-      unsubscribeAppts();
       unsubscribe();
       unsubscribeTeam();
       unsubscribeStaff();
@@ -674,7 +596,6 @@ export default function HospitalLandingPage() {
   }, []);
 
   // Navigation & Screen States
-  const [activeTab, setActiveTab] = useState<'about' | 'mission-vision' | 'commitments' | 'values'>('about');
   const [selectedDoctor, setSelectedDoctor] = useState<any | null>(null);
   const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
@@ -721,6 +642,8 @@ export default function HospitalLandingPage() {
   const [confirmedAppointmentData, setConfirmedAppointmentData] = useState<any | null>(null);
   const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
   const [bookingDiseaseSearch, setBookingDiseaseSearch] = useState('');
+  const [activePolicy, setActivePolicy] = useState<PolicyTab | null>(null);
+  const [paymentBanner, setPaymentBanner] = useState<{ type: 'error' | 'pending' | 'info'; message: string } | null>(null);
 
   const displayDoctors = (() => {
     // Priority: Use dynamic doctors from Firestore if any exist.
@@ -813,44 +736,51 @@ export default function HospitalLandingPage() {
     }).length;
   };
 
-  const saveAppointmentRecord = async (paymentDetails: {
-    paymentStatus: 'Paid' | 'Pay at Hospital Counter';
-    paymentMethod: string;
-    transactionId?: string;
-    amount: number;
-    bankName?: string;
-  }) => {
+  const saveAppointmentRecord = async (
+    paymentDetails: {
+      paymentStatus: 'Pay at Hospital Counter' | 'Pending Verification';
+      paymentMethod: string;
+      transactionId?: string;
+      amount: number;
+      bankName?: string;
+      bankVerifiedPreview?: boolean;
+    },
+    draftOverride?: typeof formData
+  ) => {
     setSubmitting(true);
+    const activeDraft = draftOverride || formData;
 
-    const phoneValidation = validateAndCleanPhone(formData.phone);
-    const cleanAddress = sanitizeInput(formData.address || '');
-    const cleanDistrict = sanitizeInput(formData.district || '');
+    const phoneValidation = validateAndCleanPhone(activeDraft.phone);
+    const cleanAddress = sanitizeInput(activeDraft.address || '');
+    const cleanDistrict = sanitizeInput(activeDraft.district || '');
     const combinedAddress =
       cleanDistrict && !cleanAddress.toLowerCase().includes(cleanDistrict.toLowerCase())
         ? `${cleanAddress}${cleanAddress ? ', ' : ''}${cleanDistrict}`
         : cleanAddress;
-    const matchedDoc = displayDoctors.find(d => d.name === formData.doctor);
-    const resolvedTimeSlot = matchedDoc?.timings || formData.timeSlot || 'Doctor Specific OPD Time';
+    const matchedDoc = displayDoctors.find(d => d.name === activeDraft.doctor);
+    const resolvedTimeSlot = matchedDoc?.timings || activeDraft.timeSlot || 'Doctor Specific OPD Time';
+    const normalizedService = activeDraft.service === 'Follow Up' ? 'Follow Up' : 'General Consultation';
 
+    // Always store public creates as Pending so no client can forge Paid/Confirmed directly in Firestore
     const appointmentData = {
-      name: sanitizeInput(formData.name),
-      address: combinedAddress,
-      district: cleanDistrict,
-      age: sanitizeInput(formData.age || ''),
-      gender: formData.gender || '',
-      phone: phoneValidation.cleaned || sanitizeInput(formData.phone),
-      email: sanitizeInput(formData.email || ''),
-      specialty: formData.specialty || matchedDoc?.specialty || 'General OPD',
-      service: formData.service || 'General Consultation',
-      doctor: formData.doctor || 'Any Specialist',
-      date: formData.date,
-      timeSlot: resolvedTimeSlot,
-      status: paymentDetails.paymentStatus === 'Paid' ? 'Confirmed' : 'Pending',
+      name: sanitizeInput(activeDraft.name).slice(0, 100),
+      address: combinedAddress.slice(0, 250),
+      district: cleanDistrict.slice(0, 80),
+      age: sanitizeInput(activeDraft.age || '').slice(0, 10),
+      gender: sanitizeInput(activeDraft.gender || '').slice(0, 20),
+      phone: phoneValidation.cleaned || sanitizeInput(activeDraft.phone),
+      email: sanitizeInput(activeDraft.email || '').slice(0, 120),
+      specialty: (activeDraft.specialty || matchedDoc?.specialty || 'General OPD').slice(0, 120),
+      service: normalizedService,
+      doctor: (activeDraft.doctor || 'Any Specialist').slice(0, 120),
+      date: activeDraft.date,
+      timeSlot: resolvedTimeSlot.slice(0, 160),
+      status: 'Pending' as const,
       paymentStatus: paymentDetails.paymentStatus,
-      paymentMethod: paymentDetails.paymentMethod,
-      transactionId: paymentDetails.transactionId || '',
-      amount: paymentDetails.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault,
-      bankName: paymentDetails.bankName || '',
+      paymentMethod: paymentDetails.paymentMethod.slice(0, 80),
+      transactionId: (paymentDetails.transactionId || '').slice(0, 80),
+      amount: HOSPITAL_CONFIG.payment.consultationFeeDefault,
+      bankName: (paymentDetails.bankName || '').slice(0, 80),
       createdAt: new Date().toISOString()
     };
 
@@ -859,7 +789,11 @@ export default function HospitalLandingPage() {
     try {
       const docRef = await addDoc(collection(db, 'appointments'), appointmentData);
       createdId = docRef.id;
-      const fullRecord = { id: createdId, ...appointmentData };
+      const fullRecord = {
+        id: createdId,
+        ...appointmentData,
+        bankVerifiedPreview: Boolean(paymentDetails.bankVerifiedPreview)
+      };
       setConfirmedAppointmentData(fullRecord);
       setSubmitting(false);
       setFormSubmitted(true);
@@ -870,7 +804,8 @@ export default function HospitalLandingPage() {
         createdId = 'local-' + Date.now();
         const fullRecord = {
           id: createdId,
-          ...appointmentData
+          ...appointmentData,
+          bankVerifiedPreview: Boolean(paymentDetails.bankVerifiedPreview)
         };
         local.unshift(fullRecord);
         safeStorage.setJSON('raahat_local_appointments', local);
@@ -878,9 +813,9 @@ export default function HospitalLandingPage() {
         setConfirmedAppointmentData(fullRecord);
         setSubmitting(false);
         setFormSubmitted(true);
-      } catch (err) {
+      } catch {
         setSubmitting(false);
-        alert('Failed to submit appointment. Please check your network connection or contact our emergency reception at +91 80112 00000.');
+        alert(`Failed to submit appointment. Please check your network connection or contact our emergency reception at ${HOSPITAL_CONFIG.contacts.emergencyDisplay}.`);
       }
     }
   };
@@ -949,16 +884,153 @@ export default function HospitalLandingPage() {
     }
   };
 
-  const handleBankPaymentSuccess = async (result: PaymentSuccessResult) => {
+  const SBIEPAY_DRAFT_STORAGE_KEY = 'raahat_pending_sbiepay_booking';
+
+  const savePendingSbiePayDraft = (merchantOrderNo: string) => {
+    try {
+      sessionStorage.setItem(
+        SBIEPAY_DRAFT_STORAGE_KEY,
+        JSON.stringify({
+          merchantOrderNo,
+          draft: formData,
+          savedAt: new Date().toISOString()
+        })
+      );
+    } catch {
+      // Ignore storage quota/privacy mode failures
+    }
+  };
+
+  const clearPendingSbiePayDraft = () => {
+    try {
+      sessionStorage.removeItem(SBIEPAY_DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore storage quota/privacy mode failures
+    }
+  };
+
+  const handlePayAtCounterFromModal = async () => {
     setIsBankPaymentModalOpen(false);
     await saveAppointmentRecord({
-      paymentStatus: 'Paid',
-      paymentMethod: result.paymentMethod,
-      transactionId: result.transactionId,
-      amount: result.amount,
-      bankName: result.bankName
+      paymentStatus: 'Pay at Hospital Counter',
+      paymentMethod: 'Hospital Registration Counter',
+      transactionId: `COUNTER-${Date.now().toString().slice(-6)}`,
+      amount: HOSPITAL_CONFIG.payment.consultationFeeDefault
     });
   };
+
+  // Handle SBIePay hosted checkout return redirect with server-side double verification
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paymentStatus = params.get('payment_status');
+    if (!paymentStatus) return;
+
+    const orderId = params.get('order_id') || '';
+    const sbiRef = params.get('sbi_ref') || '';
+    const bankRef = params.get('bank_ref') || '';
+    const bankCode = params.get('bank_code') || 'SBI';
+    const payMode = params.get('pay_mode') || 'Online';
+    const paymentMessage = params.get('payment_message') || '';
+
+    // Clear gateway query params immediately so refreshes cannot replay the callback
+    window.history.replaceState({}, '', window.location.pathname);
+
+    let savedDraft: { merchantOrderNo?: string; draft?: typeof formData } | null = null;
+    try {
+      const raw = sessionStorage.getItem(SBIEPAY_DRAFT_STORAGE_KEY);
+      if (raw) {
+        savedDraft = JSON.parse(raw);
+      }
+    } catch {
+      savedDraft = null;
+    }
+
+    const processReturn = async () => {
+      const matchesDraft = Boolean(
+        savedDraft?.draft &&
+        (!savedDraft.merchantOrderNo || !orderId || savedDraft.merchantOrderNo === orderId)
+      );
+
+      if (paymentStatus === 'success' && orderId) {
+        try {
+          const verifyRes = await fetch('/api/sbiepay/status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ merchantOrderNo: orderId })
+          });
+          const contentType = verifyRes.headers.get('content-type') || '';
+          const verifyData = contentType.includes('application/json') ? await verifyRes.json() : null;
+
+          if (verifyRes.ok && verifyData?.verified === true) {
+            clearPendingSbiePayDraft();
+            if (matchesDraft && savedDraft?.draft) {
+              setFormData(savedDraft.draft);
+              setIsAppointmentModalOpen(true);
+              await saveAppointmentRecord(
+                {
+                  paymentStatus: 'Pending Verification',
+                  paymentMethod: `SBIePay (${payMode})`,
+                  transactionId: orderId,
+                  amount: HOSPITAL_CONFIG.payment.consultationFeeDefault,
+                  bankName: bankCode || 'State Bank of India',
+                  bankVerifiedPreview: true
+                },
+                savedDraft.draft
+              );
+              return;
+            }
+            setPaymentBanner({
+              type: 'info',
+              message: `Payment verified by SBIePay (Ref: ${bankRef || verifyData.sbiOrderRefNo || orderId}). Please contact reception if your token slip did not appear.`
+            });
+            return;
+          }
+
+          setPaymentBanner({
+            type: 'pending',
+            message: `Payment verification for Order ${orderId} is still pending with SBIePay. Do not retry yet; contact reception at ${HOSPITAL_CONFIG.contacts.receptionDisplay} with your order reference.`
+          });
+          if (matchesDraft && savedDraft?.draft) {
+            clearPendingSbiePayDraft();
+            setFormData(savedDraft.draft);
+            setIsAppointmentModalOpen(true);
+            await saveAppointmentRecord(
+              {
+                paymentStatus: 'Pending Verification',
+                paymentMethod: `SBIePay (${payMode})`,
+                transactionId: orderId || sbiRef,
+                amount: HOSPITAL_CONFIG.payment.consultationFeeDefault,
+                bankName: bankCode || 'State Bank of India'
+              },
+              savedDraft.draft
+            );
+          }
+        } catch {
+          setPaymentBanner({
+            type: 'pending',
+            message: `Could not complete live bank verification for Order ${orderId}. Please confirm your transaction with reception at ${HOSPITAL_CONFIG.contacts.receptionDisplay}.`
+          });
+        }
+        return;
+      }
+
+      if (paymentStatus === 'pending') {
+        setPaymentBanner({
+          type: 'pending',
+          message: paymentMessage || `Your SBIePay payment (Order ${orderId || 'N/A'}) is awaiting confirmation from the bank.`
+        });
+        return;
+      }
+
+      clearPendingSbiePayDraft();
+      setPaymentBanner({
+        type: 'error',
+        message: paymentMessage || 'Online payment was cancelled or could not be completed. No booking was charged—you may try again or pay at the hospital counter.'
+      });
+    };
+
+    processReturn();
+  }, []);
 
   const handleResetForm = () => {
     setFormData({
@@ -985,7 +1057,28 @@ export default function HospitalLandingPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/50 font-sans text-slate-900 overflow-y-auto overflow-x-hidden selection:bg-blue-600 selection:text-white">
-      
+      {paymentBanner && (
+        <div
+          className={`fixed top-16 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-1.5rem)] max-w-2xl px-4 py-3 rounded-2xl shadow-xl border flex items-start justify-between gap-3 text-xs sm:text-sm ${
+            paymentBanner.type === 'error'
+              ? 'bg-rose-50 border-rose-200 text-rose-900'
+              : paymentBanner.type === 'pending'
+              ? 'bg-amber-50 border-amber-200 text-amber-900'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+          }`}
+        >
+          <p className="font-semibold leading-snug">{paymentBanner.message}</p>
+          <button
+            type="button"
+            onClick={() => setPaymentBanner(null)}
+            aria-label="Dismiss payment notice"
+            className="p-1 rounded-lg hover:bg-black/5 shrink-0 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* HEADER SECTION */}
       <header className="px-4 sm:px-6 h-14 sm:h-[58px] flex items-center border-b bg-white/95 backdrop-blur-md fixed top-0 left-0 right-0 z-50 transition-all shadow-sm">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-2">
@@ -1407,7 +1500,7 @@ export default function HospitalLandingPage() {
                     className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8"
                   >
                     <AnimatePresence mode="popLayout">
-                      {visibleDoctors.map((doc, i) => (
+                      {visibleDoctors.map((doc) => (
                         <motion.div 
                           layout
                           initial={{ opacity: 0, scale: 0.95 }}
@@ -1624,8 +1717,8 @@ export default function HospitalLandingPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 text-left">
                 <div className="bg-white/80 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/60">
                   <p className="text-[10px] font-extrabold text-blue-600 uppercase tracking-wider mb-1">OPD Consultation</p>
-                  <p className="text-xs font-bold text-slate-900">6:00 PM — 10:00 AM</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Prior token &amp; walk-in slots</p>
+                  <p className="text-xs font-bold text-slate-900">10:00 AM — 8:00 PM</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Doctor-specific OPD schedules</p>
                 </div>
                 <div className="bg-white/80 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/60">
                   <p className="text-[10px] font-extrabold text-rose-600 uppercase tracking-wider mb-1">24×7 Emergency</p>
@@ -2515,7 +2608,7 @@ export default function HospitalLandingPage() {
                     </div>
                     <h5 className="font-extrabold text-slate-900 text-base">Clinical Hours</h5>
                     <div className="mt-2 space-y-1 text-xs text-slate-700">
-                      <p><strong className="font-semibold text-slate-900">OPD Clinics:</strong> 6:00 PM — 10:00 AM</p>
+                      <p><strong className="font-semibold text-slate-900">OPD Clinics:</strong> 10:00 AM — 8:00 PM</p>
                       <p><strong className="font-semibold text-slate-900">Emergency &amp; ICU:</strong> Open 24 Hours</p>
                       <p><strong className="font-semibold text-slate-900">Pharmacy &amp; Lab:</strong> 24×7 Available</p>
                     </div>
@@ -2687,7 +2780,7 @@ export default function HospitalLandingPage() {
                 <a href="tel:+918638338913" className="text-slate-200 font-semibold hover:text-white transition">+91 86383 38913</a>
               </div>
               <p className="text-slate-300 font-semibold">raahathosp2022@gmail.com</p>
-              <p className="text-slate-400 text-xs">24 x 7 Emergency • OPD: 6:00 PM – 10:00 AM</p>
+              <p className="text-slate-400 text-xs">24 x 7 Emergency • OPD: 10:00 AM – 8:00 PM</p>
             </div>
           </div>
         </div>
@@ -2700,9 +2793,10 @@ export default function HospitalLandingPage() {
               Powered by <span className="text-slate-400 font-medium">The next vision</span>
             </p>
           </div>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-slate-300 transition">Privacy Policy</a>
-            <a href="#" className="hover:text-slate-300 transition">Terms of Care</a>
+          <div className="flex flex-wrap justify-center gap-5 sm:gap-6">
+            <button type="button" onClick={() => setActivePolicy('privacy')} className="hover:text-slate-300 transition cursor-pointer">Privacy Policy</button>
+            <button type="button" onClick={() => setActivePolicy('terms')} className="hover:text-slate-300 transition cursor-pointer">Terms &amp; Conditions</button>
+            <button type="button" onClick={() => setActivePolicy('refund')} className="hover:text-slate-300 transition cursor-pointer">Refund &amp; Cancellation</button>
           </div>
         </div>
       </footer>
@@ -3150,10 +3244,14 @@ export default function HospitalLandingPage() {
                       {/* Payment Status Header */}
                       <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
                         <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Payment Status</span>
-                        {confirmedAppointmentData?.paymentStatus === 'Paid' ? (
+                        {confirmedAppointmentData?.paymentStatus === 'Paid' || confirmedAppointmentData?.bankVerifiedPreview ? (
                           <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-black rounded-lg flex items-center gap-1 border border-emerald-200">
                             <CheckCheck className="w-3.5 h-3.5 text-emerald-700" />
                             PAID (₹{confirmedAppointmentData?.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault})
+                          </span>
+                        ) : confirmedAppointmentData?.paymentStatus === 'Pending Verification' ? (
+                          <span className="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-lg border border-blue-200">
+                            Bank Verification Pending (₹{confirmedAppointmentData?.amount || HOSPITAL_CONFIG.payment.consultationFeeDefault})
                           </span>
                         ) : (
                           <span className="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-lg border border-amber-200">
@@ -3162,9 +3260,9 @@ export default function HospitalLandingPage() {
                         )}
                       </div>
 
-                      {confirmedAppointmentData?.transactionId && confirmedAppointmentData.paymentStatus === 'Paid' && (
+                      {confirmedAppointmentData?.transactionId && (confirmedAppointmentData.paymentStatus === 'Paid' || confirmedAppointmentData?.bankVerifiedPreview || confirmedAppointmentData.paymentStatus === 'Pending Verification') && (
                         <div className="p-2 bg-emerald-50/70 border border-emerald-150 rounded-xl text-[11px] text-emerald-900 font-mono flex items-center justify-between">
-                          <span className="font-sans font-semibold text-emerald-700">Bank Ref UTR:</span>
+                          <span className="font-sans font-semibold text-emerald-700">Order / Bank Ref:</span>
                           <span className="font-bold">{confirmedAppointmentData.transactionId}</span>
                         </div>
                       )}
@@ -3540,7 +3638,7 @@ export default function HospitalLandingPage() {
                   <X className="w-5 h-5" />
                 </button>
 
-                <AdminPanel onClose={() => setIsAdminModalOpen(false)} />
+                <AdminPanel />
 
               </motion.div>
             </div>
@@ -3548,17 +3646,27 @@ export default function HospitalLandingPage() {
         )}
       </AnimatePresence>
 
-      {/* OFFICIAL BANK PAYMENT GATEWAY MODAL */}
+      {/* OFFICIAL SBIEPAY HOSTED PAYMENT MODAL */}
       <BankPaymentModal
         isOpen={isBankPaymentModalOpen}
         onClose={() => setIsBankPaymentModalOpen(false)}
-        onSuccess={handleBankPaymentSuccess}
+        onPayAtCounter={handlePayAtCounterFromModal}
+        onBeforeRedirect={savePendingSbiePayDraft}
         patientName={formData.name}
+        phone={formData.phone}
         doctorName={formData.doctor || 'Any Specialist'}
         specialty={formData.specialty || 'General Consultation'}
+        service={formData.service || 'General Consultation'}
         date={formData.date}
         timeSlot={formData.timeSlot}
         feeAmount={formData.consultationFee || HOSPITAL_CONFIG.payment.consultationFeeDefault}
+      />
+
+      {/* POLICIES & PAYMENT DISCLOSURES MODAL */}
+      <PolicyModal
+        activePolicy={activePolicy}
+        onChangeTab={setActivePolicy}
+        onClose={() => setActivePolicy(null)}
       />
     </div>
   );

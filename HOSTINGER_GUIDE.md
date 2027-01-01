@@ -72,18 +72,16 @@ It includes:
 
 ---
 
-## 5. Official Bank Payment Automation
+## 5. Official SBIePay Payment Integration
 
-The booking system features an integrated **Official Bank Payment Gateway**:
-- **Supported Channels**:
-  - **Instant Bank UPI / QR Code**: Direct QR scanning with `raahathospital@sbi` or fast intent apps (Google Pay, PhonePe, Paytm, BHIM UPI, Cred, SBI YONO).
-  - **Official NetBanking Switch**: Direct authorization for State Bank of India (SBI), HDFC Bank, ICICI Bank, Axis Bank, Punjab National Bank (PNB), Canara Bank, and Bank of Baroda (BoB).
-  - **RuPay / Visa / MasterCard Debit & Credit Cards**: 2-Factor 3D-Secure clearing.
-- **Automated Verification**:
-  - Simulates 3D-Secure authorization, generating unique official transaction UTR codes (e.g., `UTR_SBIN_...`, `UTR_HDFC_...`).
-  - Marks the appointment status as **Confirmed** and payment as **Paid (₹500)**.
+The booking system is prepared for **State Bank of India (SBIePay)** hosted checkout:
+- **Supported Channels (Hosted on SBIePay)**:
+  - UPI / QR, NetBanking, and RuPay / Visa / MasterCard Debit & Credit Cards.
+- **Security & Double Verification**:
+  - Uses server-side AES-CBC encryption (`/api/sbiepay/initiate`), encrypted callback handling (`/api/sbiepay/callback`), and server-side Double Verification (`/api/sbiepay/status`). No card numbers or CVV codes ever touch the hospital website or servers.
+  - Marks verified bookings as **Confirmed** and **Paid (₹500)**.
 - **Counter Payment Option**:
-  - Patients can also choose "Pay at Hospital Counter", generating a pending token slip that can be verified and marked as "Paid" directly by reception staff in the Admin Panel.
+  - Patients can also choose "Pay at Hospital Counter" (and online checkout automatically offers this fallback until SBIePay production credentials are activated). Reception staff can record counter payments directly in the Admin Panel.
 
 ---
 
@@ -112,9 +110,9 @@ Once an appointment is booked and payment verified:
 
 Administrative access is available from the website footer link: **"Staff & Admin Login"**.
 
-### Default Access Credentials:
-- **Email**: `admin@raahathospital.com`
-- **Password**: `admin123`
+### Admin Authentication Setup:
+- Create authorized staff accounts in **Firebase Console → Authentication → Users** (with the **Email/Password** provider enabled).
+- Do not store or share default passwords in repository documentation.
 
 ### Key Capabilities in Admin Panel:
 1. **Manage Appointments**:
