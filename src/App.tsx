@@ -2027,7 +2027,7 @@ export default function HospitalLandingPage() {
             </div>
           </div>
 
-          {/* DR. MANJUL ISLAM SECTION */}
+          {/* DR. MONJUL ISLAM SECTION */}
           <div className="pt-16 border-t border-slate-200">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               {/* Left Column: Image */}
@@ -2035,7 +2035,7 @@ export default function HospitalLandingPage() {
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-[4/5] w-full group">
                   <Image 
                     src="/assets/gallery/dr-manjul-islam.webp" 
-                    alt="Dr. Manjul Islam"
+                    alt="Dr. Monjul Islam"
                     fill
                     unoptimized
                     quality={100}
@@ -2051,13 +2051,13 @@ export default function HospitalLandingPage() {
                   EXECUTIVE DIRECTOR
                 </div>
                 <h3 className="text-3xl md:text-4xl font-black text-slate-900 font-outfit tracking-tight leading-tight">
-                  Dr. Manjul Islam
+                  Dr. Monjul Islam
                 </h3>
                 <FacebookStyleExpandableBio
                   paragraphs={[
-                    "Dr. Manjul Islam is a visionary healthcare leader and the Executive Director of Raahat Hospital, dedicated to building a patient-first healthcare ecosystem based on compassion, excellence, and innovation. With a strong commitment to quality medical services and ethical healthcare practices, he has played a vital role in the growth and development of the hospital.",
+                    "Dr. Monjul Islam is a visionary healthcare leader and the Executive Director of Raahat Hospital, dedicated to building a patient-first healthcare ecosystem based on compassion, excellence, and innovation. With a strong commitment to quality medical services and ethical healthcare practices, he has played a vital role in the growth and development of the hospital.",
                     "Under his leadership, Raahat Hospital continues to enhance its clinical standards, modern infrastructure, and patient care experience, ensuring accessible and affordable healthcare for the community. His focus on continuous improvement, advanced medical technology, and a highly skilled healthcare team reflects his mission to provide world-class treatment with a human touch.",
-                    "Driven by integrity, leadership, and a passion for serving society, Dr. Manjul Islam remains committed to transforming healthcare and improving the lives of patients through excellence in medical care and compassionate service."
+                    "Driven by integrity, leadership, and a passion for serving society, Dr. Monjul Islam remains committed to transforming healthcare and improving the lives of patients through excellence in medical care and compassionate service."
                   ]}
                   initialVisible={1}
                 />
