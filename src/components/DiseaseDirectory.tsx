@@ -200,7 +200,7 @@ export default function DiseaseDirectory({
                 <button
                   type="button"
                   onClick={() => handleSelectLetter(selectedLetter === 'ALL' ? 'A' : 'ALL')}
-                  className={`text-xs font-bold px-3 py-1 rounded-full border transition cursor-pointer ${
+                  className={`min-h-[34px] text-xs font-bold px-3.5 py-1.5 rounded-full border transition cursor-pointer inline-flex items-center justify-center whitespace-nowrap ${
                     selectedLetter === 'ALL'
                       ? 'bg-blue-600 text-white border-blue-600'
                       : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -363,7 +363,7 @@ export default function DiseaseDirectory({
                             item.name
                           )
                         }
-                        className="w-full min-h-[40px] sm:min-h-[38px] py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                        className="w-full min-h-[42px] py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                       >
                         <Calendar className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate">
@@ -379,12 +379,12 @@ export default function DiseaseDirectory({
             </div>
 
             {filteredDiseases.length > INITIAL_VISIBLE && (
-              <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
+              <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
                 {remainingCount > 0 && (
                   <button
                     type="button"
                     onClick={handleSeeMore}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white px-6 py-3 rounded-full font-bold text-xs sm:text-sm shadow-md transition cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white px-6 py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap"
                   >
                     <span>
                       See More ({Math.min(LOAD_MORE_STEP, remainingCount)} of {remainingCount} more)
@@ -397,7 +397,7 @@ export default function DiseaseDirectory({
                   <button
                     type="button"
                     onClick={handleShowAll}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 px-5 py-2.5 sm:py-3 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 px-6 py-2.5 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer whitespace-nowrap"
                   >
                     <span>Show All ({filteredDiseases.length})</span>
                   </button>
@@ -407,7 +407,7 @@ export default function DiseaseDirectory({
                   <button
                     type="button"
                     onClick={handleSeeLess}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 px-5 py-2.5 sm:py-3 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 px-6 py-2.5 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer whitespace-nowrap"
                   >
                     <span>See Less</span>
                     <ChevronUp className="w-4 h-4 shrink-0" />

@@ -40,6 +40,7 @@ const ALLOWED_SBIEPAY_HOSTS = new Set([
 ]);
 
 const ALLOWED_REDIRECT_HOSTS = new Set([
+  'rahat-hospital-reserch-centre-w9oe.vercel.app',
   'raahathospital.com',
   'www.raahathospital.com',
 ]);
@@ -126,7 +127,7 @@ export function resolveSafeOrigin(req: any): string {
     return `https://${prodUrl}`;
   }
 
-  return 'https://raahathospital.com';
+  return 'https://rahat-hospital-reserch-centre-w9oe.vercel.app';
 }
 
 export function getSbiePayConfig(req?: any): SbiePayConfig {
@@ -142,7 +143,7 @@ export function getSbiePayConfig(req?: any): SbiePayConfig {
 
   const origin = req
     ? resolveSafeOrigin(req)
-    : (process.env.APP_URL || 'https://raahathospital.com').replace(/\/+$/, '');
+    : (process.env.APP_URL || 'https://rahat-hospital-reserch-centre-w9oe.vercel.app').replace(/\/+$/, '');
   const defaultCallback = `${origin}/api/sbiepay/callback`;
 
   const feeRaw = Number(process.env.OPD_BOOKING_FEE_INR || DEFAULT_BOOKING_FEE_INR);

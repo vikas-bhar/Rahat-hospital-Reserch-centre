@@ -205,7 +205,7 @@ export default function BankPaymentModal({
               type="button"
               onClick={onClose}
               aria-label="Close payment window"
-              className="absolute top-4 right-4 sm:top-5 sm:right-5 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition cursor-pointer"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -303,7 +303,7 @@ export default function BankPaymentModal({
                   type="button"
                   disabled={submitting}
                   onClick={handleProceedToSbiePay}
-                  className="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-black text-sm rounded-xl transition shadow-md shadow-blue-100 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[48px] py-3.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-black text-sm rounded-xl transition shadow-md shadow-blue-100 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {submitting ? (
                     <>
@@ -336,7 +336,7 @@ export default function BankPaymentModal({
                   type="button"
                   disabled={counterSubmitting}
                   onClick={handleCounterFallback}
-                  className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-black text-sm rounded-xl transition shadow-md shadow-emerald-100 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[48px] py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-black text-sm rounded-xl transition shadow-md shadow-emerald-100 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {counterSubmitting ? (
                     <>

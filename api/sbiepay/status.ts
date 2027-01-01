@@ -1,3 +1,6 @@
+import http from 'http';
+import https from 'https';
+import tls from 'tls';
 import {
   checkRateLimit,
   getClientIp,
@@ -8,6 +11,139 @@ import {
   sanitizeField,
   sendJson,
 } from './_crypto';
+
+async function postFormViaOptionalProxy(
+  targetUrlStr: string,
+  formEncodedBody: string
+): Promise<{ ok: boolean; text: string }> {
+  const proxyRaw = (
+    process.env.FIXIE_URL ||
+    process.env.QUOTAGUARDSTATIC_URL ||
+    process.env.SBIEPAY_PROXY_URL ||
+    ''
+  ).trim();
+
+  if (!proxyRaw) {
+    const response = await fetch(targetUrlStr, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: formEncodedBody,
+      signal: AbortSignal.timeout(10000),
+    });
+    return {
+      ok: response.ok,
+      text: (await response.text()).trim(),
+    };
+  }
+
+  const targetUrl = new URL(targetUrlStr);
+  const proxyUrl = new URL(proxyRaw);
+  if (proxyUrl.protocol !== 'http:' && proxyUrl.protocol !== 'https:') {
+    throw new Error('Unsupported outbound proxy protocol.');
+  }
+
+  const targetPort = Number(targetUrl.port || 443);
+  const proxyPort = Number(proxyUrl.port || (proxyUrl.protocol === 'https:' ? 443 : 80));
+  const connectHeaders: Record<string, string> = {
+    Host: `${targetUrl.hostname}:${targetPort}`,
+  };
+  if (proxyUrl.username || proxyUrl.password) {
+    const creds = `${decodeURIComponent(proxyUrl.username)}:${decodeURIComponent(proxyUrl.password)}`;
+    connectHeaders['Proxy-Authorization'] = `Basic ${Buffer.from(creds).toString('base64')}`;
+  }
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finishResolve = (val: { ok: boolean; text: string }) => {
+      if (settled) return;
+      settled = true;
+      resolve(val);
+    };
+    const finishReject = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    };
+
+    const transport = proxyUrl.protocol === 'https:' ? https : http;
+    const connectReq = transport.request({
+      hostname: proxyUrl.hostname,
+      port: proxyPort,
+      method: 'CONNECT',
+      path: `${targetUrl.hostname}:${targetPort}`,
+      headers: connectHeaders,
+      timeout: 10000,
+    });
+
+    connectReq.on('timeout', () => {
+      connectReq.destroy();
+      finishReject(new Error('Proxy connection timed out'));
+    });
+    connectReq.on('error', finishReject);
+
+    connectReq.on('connect', (connectRes, socket) => {
+      if (connectRes.statusCode !== 200) {
+        socket.destroy();
+        finishReject(new Error(`Proxy CONNECT failed with status ${connectRes.statusCode}`));
+        return;
+      }
+
+      const tlsSocket = tls.connect({
+        socket,
+        servername: targetUrl.hostname,
+      });
+      tlsSocket.on('error', (err) => {
+        tlsSocket.destroy();
+        finishReject(err);
+      });
+
+      const apiReq = https.request(
+        {
+          hostname: targetUrl.hostname,
+          port: targetPort,
+          path: `${targetUrl.pathname}${targetUrl.search}`,
+          method: 'POST',
+          agent: false,
+          createConnection: () => tlsSocket,
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Length': Buffer.byteLength(formEncodedBody),
+          },
+          timeout: 10000,
+        },
+        (apiRes) => {
+          const chunks: Buffer[] = [];
+          apiRes.on('data', (chunk: Buffer | string) => {
+            chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+          });
+          apiRes.on('end', () => {
+            const status = apiRes.statusCode || 0;
+            finishResolve({
+              ok: status >= 200 && status < 300,
+              text: Buffer.concat(chunks).toString('utf8').trim(),
+            });
+          });
+        }
+      );
+
+      apiReq.on('timeout', () => {
+        apiReq.destroy();
+        tlsSocket.destroy();
+        finishReject(new Error('SBIePay status request timed out'));
+      });
+      apiReq.on('error', (err) => {
+        tlsSocket.destroy();
+        finishReject(err);
+      });
+      apiReq.write(formEncodedBody);
+      apiReq.end();
+    });
+
+    connectReq.end();
+  });
+}
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
@@ -51,17 +187,12 @@ export default async function handler(req: any, res: any) {
       merchantId: config.merchantId,
     });
 
-    const response = await fetch(config.statusUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: formBody.toString(),
-      signal: AbortSignal.timeout(10000),
-    });
+    const { ok: upstreamOk, text: rawText } = await postFormViaOptionalProxy(
+      config.statusUrl,
+      formBody.toString()
+    );
 
-    const rawText = (await response.text()).trim();
-    if (!response.ok || !rawText) {
+    if (!upstreamOk || !rawText) {
       return sendJson(res, 502, {
         ok: false,
         verified: false,

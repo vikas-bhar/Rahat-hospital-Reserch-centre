@@ -1095,48 +1095,53 @@ export default function HospitalLandingPage() {
           </a>
 
           {/* Desktop Links */}
-          <nav className="hidden lg:flex items-center gap-7 font-semibold text-sm">
-            <a href="#home" className="text-slate-600 hover:text-blue-600 transition">Home</a>
-            <a href="#about" className="text-slate-600 hover:text-blue-600 transition">About Us</a>
-            <a href="#specialties" className="text-slate-600 hover:text-blue-600 transition">Departments</a>
-            <a href="#diseases-directory" className="text-slate-600 hover:text-blue-600 transition">A–Z Diseases</a>
-            <a href="#doctors" className="text-slate-600 hover:text-blue-600 transition">Doctors</a>
-            <a href="#hospital-address" className="text-slate-600 hover:text-blue-600 transition flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-blue-600" /> Address
+          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5 font-semibold text-xs xl:text-sm">
+            <a href="#home" className="text-slate-600 hover:text-blue-600 transition whitespace-nowrap shrink-0">Home</a>
+            <a href="#about" className="text-slate-600 hover:text-blue-600 transition whitespace-nowrap shrink-0">About Us</a>
+            <a href="#specialties" className="text-slate-600 hover:text-blue-600 transition whitespace-nowrap shrink-0">Departments</a>
+            <a href="#diseases-directory" className="text-slate-600 hover:text-blue-600 transition whitespace-nowrap shrink-0">A–Z Diseases</a>
+            <a href="#doctors" className="text-slate-600 hover:text-blue-600 transition whitespace-nowrap shrink-0">Doctors</a>
+            <a href="#hospital-address" className="text-slate-600 hover:text-blue-600 transition flex items-center gap-1 whitespace-nowrap shrink-0">
+              <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" /> Address
             </a>
-            <a href="#team-gallery" className="text-slate-600 hover:text-blue-600 transition">Team Gallery</a>
-            <a href="#services" className="text-slate-600 hover:text-blue-600 transition">Services</a>
-            <a href="#contact" className="text-slate-600 hover:text-blue-600 transition">Contact</a>
+            <a href="#team-gallery" className="hidden xl:inline text-slate-600 hover:text-blue-600 transition whitespace-nowrap shrink-0">Team Gallery</a>
+            <a href="#services" className="hidden xl:inline text-slate-600 hover:text-blue-600 transition whitespace-nowrap shrink-0">Services</a>
+            <a href="#contact" className="text-slate-600 hover:text-blue-600 transition whitespace-nowrap shrink-0">Contact</a>
             <button 
+              type="button"
               onClick={() => setIsAdminModalOpen(true)}
-              className="text-slate-600 hover:text-blue-600 transition font-semibold cursor-pointer"
+              className="text-slate-600 hover:text-blue-600 transition font-semibold cursor-pointer whitespace-nowrap shrink-0 py-1.5"
             >
               Sign In
             </button>
           </nav>
 
           {/* Action Button */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             <button 
+              type="button"
               onClick={() => setIsAppointmentModalOpen(true)}
-              className="bg-blue-600 text-white px-6 py-2.5 rounded-full font-bold text-sm hover:bg-blue-700 shadow-md shadow-blue-100 hover:shadow-lg transition flex items-center justify-center gap-2 h-[43px] w-[176.898px] whitespace-nowrap"
+              className="bg-blue-600 text-white px-5 py-2.5 min-h-[42px] rounded-full font-bold text-xs xl:text-sm hover:bg-blue-700 shadow-md shadow-blue-100 hover:shadow-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Calendar className="w-4 h-4" /> Book Appointment
+              <Calendar className="w-4 h-4 shrink-0" />
+              <span>Book Appointment</span>
             </button>
           </div>
 
           {/* Mobile quick actions + menu toggle */}
           <div className="lg:hidden flex items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={() => setIsAppointmentModalOpen(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-full font-bold text-xs shadow-xs transition flex items-center gap-1"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 min-h-[40px] rounded-full font-bold text-xs shadow-xs transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-3.5 h-3.5 shrink-0" />
               <span>Book</span>
             </button>
             <button 
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
-              className="p-2 text-slate-700 hover:text-blue-600 hover:bg-slate-100 rounded-xl transition focus:outline-none"
+              className="w-10 h-10 flex items-center justify-center text-slate-700 hover:text-blue-600 hover:bg-slate-100 rounded-xl transition focus:outline-none cursor-pointer shrink-0"
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
               {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -1178,22 +1183,26 @@ export default function HospitalLandingPage() {
             </nav>
             <div className="pt-4 border-t flex flex-col gap-3">
               <button 
+                type="button"
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   setIsEmergencyModalOpen(true);
                 }}
-                className="w-full bg-rose-50 border border-rose-100 text-rose-600 font-bold py-3 rounded-full text-center hover:bg-rose-100 transition flex items-center justify-center gap-2"
+                className="w-full min-h-[46px] bg-rose-50 border border-rose-100 text-rose-600 font-bold py-3 px-4 rounded-full text-center hover:bg-rose-100 transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
-                <Phone className="w-4 h-4 animate-bounce" /> Emergency Call
+                <Phone className="w-4 h-4 shrink-0" />
+                <span>Emergency Call</span>
               </button>
               <button 
+                type="button"
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   setIsAppointmentModalOpen(true);
                 }}
-                className="w-full bg-blue-600 text-white font-bold py-3 rounded-full text-center hover:bg-blue-700 shadow-md transition"
+                className="w-full min-h-[46px] bg-blue-600 text-white font-bold py-3 px-4 rounded-full text-center hover:bg-blue-700 shadow-md transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
-                Book Appointment
+                <Calendar className="w-4 h-4 shrink-0" />
+                <span>Book Appointment</span>
               </button>
             </div>
           </motion.div>
@@ -1234,26 +1243,31 @@ export default function HospitalLandingPage() {
               modern medical technology, and compassionate care for every stage of life.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2 sm:pt-4">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2 sm:pt-4">
               <button 
+                type="button"
                 onClick={() => setIsAppointmentModalOpen(true)}
-                className="w-full sm:w-auto bg-blue-600 text-white px-6 py-3.5 sm:py-3 rounded-full font-bold hover:bg-blue-700 shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 hover:shadow-lg transition-all flex items-center justify-center gap-2 group text-sm"
+                className="w-full sm:w-auto min-h-[46px] bg-blue-600 text-white px-6 py-3 rounded-full font-bold hover:bg-blue-700 shadow-md shadow-blue-500/20 hover:shadow-blue-500/30 hover:shadow-lg transition-all inline-flex items-center justify-center gap-2 group text-sm whitespace-nowrap cursor-pointer"
               >
-                <Calendar className="w-4 h-4 group-hover:rotate-12 transition-transform" /> Book Appointment
-                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <Calendar className="w-4 h-4 shrink-0 group-hover:rotate-12 transition-transform" />
+                <span>Book Appointment</span>
+                <ChevronRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
               </button>
               <a 
                 href="#doctors"
-                className="w-full sm:w-auto bg-white border border-slate-200 text-slate-800 px-6 py-3.5 sm:py-3 rounded-full font-bold hover:bg-slate-50 shadow-sm transition text-center flex items-center justify-center gap-2 text-sm"
+                className="w-full sm:w-auto min-h-[46px] bg-white border border-slate-200 text-slate-800 px-6 py-3 rounded-full font-bold hover:bg-slate-50 shadow-sm transition inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap"
               >
-                <Stethoscope className="w-4 h-4 text-blue-600" /> Meet Our Doctors
+                <Stethoscope className="w-4 h-4 text-blue-600 shrink-0" />
+                <span>Meet Our Doctors</span>
               </a>
               <button 
                 id="hero-emergency-btn"
+                type="button"
                 onClick={() => setIsEmergencyModalOpen(true)}
-                className="w-full sm:w-auto bg-[#b70826] hover:bg-[#b70826]/90 text-white border border-[#edeaea] px-6 py-3.5 sm:py-3 rounded-full font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-rose-950/10 text-sm"
+                className="w-full sm:w-auto min-h-[46px] bg-[#b70826] hover:bg-[#9c061f] text-white border border-[#edeaea] px-6 py-3 rounded-full font-bold transition inline-flex items-center justify-center gap-2 shadow-lg shadow-rose-950/10 text-sm whitespace-nowrap cursor-pointer"
               >
-                <Phone className="w-4 h-4 animate-bounce" /> Emergency
+                <Phone className="w-4 h-4 shrink-0" />
+                <span>Emergency</span>
               </button>
             </div>
 
@@ -1338,16 +1352,17 @@ export default function HospitalLandingPage() {
                     )}
                   </div>
                   
-                  <div className="flex flex-wrap items-center justify-between gap-2 mt-auto pt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-auto pt-3 border-t border-black/5">
                     <button 
+                      type="button"
                       onClick={() => {
                         setSelectedDepartment(spec.title);
                         document.getElementById('doctors')?.scrollIntoView({ behavior: 'auto' });
                       }}
-                      className={`text-sm font-bold flex items-center group/btn cursor-pointer w-fit`}
+                      className="min-h-[38px] px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-1 group/btn cursor-pointer hover:bg-white/60 transition whitespace-nowrap"
                     >
-                      <span className="border-b-2 border-transparent group-hover:border-current transition-all">View Doctors</span>
-                      <ChevronRight className="w-4 h-4 ml-1 group-hover/btn:translate-x-1 transition-transform" />
+                      <span>View Doctors</span>
+                      <ChevronRight className="w-4 h-4 shrink-0 group-hover/btn:translate-x-0.5 transition-transform" />
                     </button>
 
                     {specDiseases.length > 0 && (
@@ -1357,7 +1372,7 @@ export default function HospitalLandingPage() {
                           setSelectedDepartment(spec.title);
                           document.getElementById('diseases-directory')?.scrollIntoView({ behavior: 'auto' });
                         }}
-                        className="text-xs font-extrabold bg-white/90 hover:bg-white text-slate-800 px-3 py-1.5 rounded-full border border-black/10 transition cursor-pointer"
+                        className="min-h-[38px] text-xs font-extrabold bg-white/90 hover:bg-white text-slate-800 px-3.5 py-1.5 rounded-full border border-black/10 transition inline-flex items-center justify-center whitespace-nowrap cursor-pointer"
                       >
                         See A–Z Diseases
                       </button>
@@ -1372,11 +1387,12 @@ export default function HospitalLandingPage() {
           {specialties.length > 3 && (
             <div className="mt-10 text-center">
               <button 
+                type="button"
                 onClick={() => setShowAllSpecialties(!showAllSpecialties)}
-                className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-7 py-3 rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group"
+                className="min-h-[46px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-7 py-3 rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group whitespace-nowrap"
               >
                 <span>{showAllSpecialties ? 'Show Less Specialties' : `Show More (${specialties.length - 3} More)`}</span>
-                <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${showAllSpecialties ? '-rotate-90' : 'rotate-90'}`} />
+                <ChevronRight className={`w-4 h-4 shrink-0 transition-transform duration-300 ${showAllSpecialties ? '-rotate-90' : 'rotate-90'}`} />
               </button>
             </div>
           )}
@@ -1421,9 +1437,10 @@ export default function HospitalLandingPage() {
             <div className="hidden md:flex md:flex-wrap md:justify-center gap-2.5">
               {['All', ...specialties.map(s => s.title)].map((dept) => (
                 <button
+                  type="button"
                   key={dept}
                   onClick={() => setSelectedDepartment(dept)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer text-center ${
+                  className={`min-h-[38px] px-4 py-2 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer inline-flex items-center justify-center whitespace-nowrap ${
                     selectedDepartment === dept
                       ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100'
                       : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
@@ -1440,9 +1457,10 @@ export default function HospitalLandingPage() {
               <div className="flex overflow-x-auto pb-3 gap-2 scrollbar-none snap-x snap-mandatory -mx-6 px-6">
                 {['All', ...specialties.map(s => s.title)].map((dept) => (
                   <button
+                    type="button"
                     key={dept}
                     onClick={() => setSelectedDepartment(dept)}
-                    className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap snap-start border shrink-0 transition-all ${
+                    className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap snap-start border shrink-0 transition-all inline-flex items-center justify-center cursor-pointer ${
                       selectedDepartment === dept
                         ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
                         : 'bg-white text-slate-600 border-slate-200/80'
@@ -1479,16 +1497,18 @@ export default function HospitalLandingPage() {
                     <p className="text-slate-500 text-xs sm:text-sm mb-6 leading-relaxed">
                       Consultant schedule for this department is currently being updated. You can view all available hospital consultants or schedule an OPD consultation.
                     </p>
-                    <div className="flex flex-wrap items-center justify-center gap-3">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
                       <button 
+                        type="button"
                         onClick={() => setSelectedDepartment('All')}
-                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-2.5 rounded-full transition shadow-sm"
+                        className="min-h-[42px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-2.5 rounded-full transition shadow-sm inline-flex items-center justify-center whitespace-nowrap cursor-pointer"
                       >
                         View All Specialists
                       </button>
                       <button 
+                        type="button"
                         onClick={() => setIsAppointmentModalOpen(true)}
-                        className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-5 py-2.5 rounded-full transition"
+                        className="min-h-[42px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-5 py-2.5 rounded-full transition inline-flex items-center justify-center whitespace-nowrap cursor-pointer"
                       >
                         Book General OPD
                       </button>
@@ -1628,19 +1648,21 @@ export default function HospitalLandingPage() {
                                 {getDoctorSlotLimit(doc)} Slots
                               </span>
                             </div>
-                            <div className="flex gap-2 sm:gap-3">
+                            <div className="flex gap-2.5">
                               <button 
+                                type="button"
                                 onClick={() => setSelectedDoctor(doc)}
-                                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2 sm:py-2.5 px-2 rounded-full transition text-center cursor-pointer"
+                                className="flex-1 min-h-[42px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-full transition inline-flex items-center justify-center whitespace-nowrap cursor-pointer"
                               >
                                 Profile
                               </button>
                               <button 
+                                type="button"
                                 onClick={() => {
                                   setFormData(prev => ({ ...prev, specialty: doc.specialty, doctor: doc.name }));
                                   setIsAppointmentModalOpen(true);
                                 }}
-                                className="flex-1 bg-blue-600 text-white font-extrabold text-xs py-2 sm:py-2.5 px-2 rounded-full hover:bg-blue-700 transition shadow-sm hover:shadow-md hover:shadow-blue-500/10 text-center"
+                                className="flex-1 min-h-[42px] bg-blue-600 text-white font-extrabold text-xs py-2.5 px-3 rounded-full hover:bg-blue-700 transition shadow-sm hover:shadow-md hover:shadow-blue-500/10 inline-flex items-center justify-center whitespace-nowrap cursor-pointer"
                               >
                                 Book Slot
                               </button>
@@ -1656,11 +1678,12 @@ export default function HospitalLandingPage() {
                 {filteredDoctors.length > 6 && (
                   <div className="mt-10 text-center">
                     <button 
+                      type="button"
                       onClick={() => setShowAllDoctors(!showAllDoctors)}
-                      className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-7 py-3 rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group"
+                      className="min-h-[46px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-7 py-3 rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group whitespace-nowrap"
                     >
                       <span>{showAllDoctors ? 'Show Less Doctors' : `Show More Specialists (${filteredDoctors.length - 6} More)`}</span>
-                      <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${showAllDoctors ? '-rotate-90' : 'rotate-90'}`} />
+                      <ChevronRight className={`w-4 h-4 shrink-0 transition-transform duration-300 ${showAllDoctors ? '-rotate-90' : 'rotate-90'}`} />
                     </button>
                   </div>
                 )}
@@ -1668,18 +1691,21 @@ export default function HospitalLandingPage() {
             );
           })()}
 
-          <div className="text-center mt-12 flex flex-wrap items-center justify-center gap-4">
+          <div className="text-center mt-12 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4">
             <button 
+              type="button"
               onClick={() => setIsAppointmentModalOpen(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3.5 rounded-full transition inline-flex items-center gap-2 text-sm shadow-md shadow-blue-500/20"
+              className="w-full sm:w-auto min-h-[48px] bg-blue-600 hover:bg-blue-700 text-white font-bold px-7 py-3.5 rounded-full transition inline-flex items-center justify-center gap-2 text-sm shadow-md shadow-blue-500/20 whitespace-nowrap cursor-pointer"
             >
-              <Calendar className="w-4 h-4" /> Book Appointment / Consultation
+              <Calendar className="w-4 h-4 shrink-0" />
+              <span>Book Appointment / Consultation</span>
             </button>
             <a 
               href="#hospital-address"
-              className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/80 font-bold px-6 py-3.5 rounded-full transition inline-flex items-center gap-2 text-sm shadow-2xs"
+              className="w-full sm:w-auto min-h-[48px] bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/80 font-bold px-7 py-3.5 rounded-full transition inline-flex items-center justify-center gap-2 text-sm shadow-2xs whitespace-nowrap"
             >
-              <MapPin className="w-4 h-4 text-blue-600" /> Hospital Address & Location
+              <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
+              <span>Hospital Address & Location</span>
             </a>
           </div>
 
@@ -1817,11 +1843,12 @@ export default function HospitalLandingPage() {
           {hospitalServices.length > 8 && (
             <div className="mt-12 text-center">
               <button 
+                type="button"
                 onClick={() => setShowAllServices(!showAllServices)}
-                className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-8 py-3.5 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
+                className="min-h-[46px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-8 py-3 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group whitespace-nowrap"
               >
                 <span>{showAllServices ? 'Show Less Services' : `Show More Services (${hospitalServices.length - 8} More)`}</span>
-                <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${showAllServices ? '-rotate-90' : 'rotate-90'}`} />
+                <ChevronRight className={`w-4 h-4 shrink-0 transition-transform duration-300 ${showAllServices ? '-rotate-90' : 'rotate-90'}`} />
               </button>
             </div>
           )}
@@ -2145,8 +2172,9 @@ export default function HospitalLandingPage() {
           {/* GALLERY TAB SWITCHER */}
           <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
             <button
+              type="button"
               onClick={() => setActiveGalleryTab('infrastructure')}
-              className={`px-5 py-2.5 rounded-full text-xs font-extrabold cursor-pointer transition-all duration-300 border ${
+              className={`min-h-[42px] px-5 py-2.5 rounded-full text-xs font-extrabold cursor-pointer transition-all duration-300 border inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
                 activeGalleryTab === 'infrastructure'
                   ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100/80'
                   : 'bg-white text-slate-600 border-slate-200/80 hover:bg-slate-50 hover:border-slate-300'
@@ -2155,8 +2183,9 @@ export default function HospitalLandingPage() {
               🏢 Infrastructure & Care Spaces
             </button>
             <button
+              type="button"
               onClick={() => setActiveGalleryTab('staff')}
-              className={`px-5 py-2.5 rounded-full text-xs font-extrabold cursor-pointer transition-all duration-300 border ${
+              className={`min-h-[42px] px-5 py-2.5 rounded-full text-xs font-extrabold cursor-pointer transition-all duration-300 border inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
                 activeGalleryTab === 'staff'
                   ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100/80'
                   : 'bg-white text-slate-600 border-slate-200/80 hover:bg-slate-50 hover:border-slate-300'
@@ -2273,9 +2302,10 @@ export default function HospitalLandingPage() {
               { id: 'Surgery', label: 'Surgery' }
             ].map((cat) => (
               <button
+                type="button"
                 key={cat.id}
                 onClick={() => setSelectedTeamCategory(cat.id)}
-                className={`px-5 py-2.5 rounded-full text-xs font-bold cursor-pointer transition-all duration-200 border ${
+                className={`min-h-[40px] px-5 py-2 rounded-full text-xs font-bold cursor-pointer transition-all duration-200 border inline-flex items-center justify-center whitespace-nowrap ${
                   selectedTeamCategory === cat.id
                     ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-100'
                     : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
@@ -2410,18 +2440,22 @@ export default function HospitalLandingPage() {
           <p className="text-base md:text-lg text-blue-100 max-w-2xl mx-auto leading-relaxed">
             Pick a clinic department, choose your preferred specialist and select a date — our reception team will confirm your slot shortly via SMS.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 justify-center pt-4">
             <button 
+              type="button"
               onClick={() => setIsAppointmentModalOpen(true)}
-              className="bg-white text-blue-700 px-8 py-4 rounded-full font-extrabold hover:bg-slate-100 shadow-xl transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto min-h-[48px] bg-white text-blue-700 px-8 py-3.5 rounded-full font-extrabold hover:bg-slate-100 shadow-xl transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
             >
-              <Calendar className="w-5 h-5 text-blue-600" /> Book Consultation Online
+              <Calendar className="w-5 h-5 text-blue-600 shrink-0" />
+              <span>Book Consultation Online</span>
             </button>
             <button 
+              type="button"
               onClick={() => setIsEmergencyModalOpen(true)}
-              className="bg-rose-500 hover:bg-rose-600 text-white px-8 py-4 rounded-full font-bold transition flex items-center justify-center gap-2 border border-rose-400/30"
+              className="w-full sm:w-auto min-h-[48px] bg-rose-500 hover:bg-rose-600 text-white px-8 py-3.5 rounded-full font-bold transition inline-flex items-center justify-center gap-2 border border-rose-400/30 whitespace-nowrap cursor-pointer"
             >
-              <PhoneCall className="w-5 h-5" /> Emergency Support Hotline
+              <PhoneCall className="w-5 h-5 shrink-0" />
+              <span>Emergency Support Hotline</span>
             </button>
           </div>
         </div>
@@ -2446,32 +2480,32 @@ export default function HospitalLandingPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               <a 
                 href={HOSPITAL_MAPS_DIRECT_URL} 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-full font-bold text-xs md:text-sm shadow-md shadow-blue-100 hover:shadow-lg transition-all flex items-center gap-2 group"
+                className="min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-bold text-xs md:text-sm shadow-md shadow-blue-100 hover:shadow-lg transition-all inline-flex items-center justify-center gap-2 group whitespace-nowrap"
               >
-                <Navigation className="w-4 h-4 text-white group-hover:rotate-45 transition-transform" />
+                <Navigation className="w-4 h-4 text-white shrink-0 group-hover:rotate-45 transition-transform" />
                 <span>Open in Google Maps</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                <ExternalLink className="w-3.5 h-3.5 opacity-80 shrink-0" />
               </a>
 
               <button
                 type="button"
                 onClick={handleCopyAddress}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-3 rounded-full font-bold text-xs md:text-sm transition-all flex items-center gap-2 border border-slate-200 cursor-pointer"
+                className="min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-800 px-5 py-2.5 rounded-full font-bold text-xs md:text-sm transition-all inline-flex items-center justify-center gap-2 border border-slate-200 cursor-pointer whitespace-nowrap"
                 title="Copy complete address to clipboard"
               >
                 {copiedAddress ? (
                   <>
-                    <Check className="w-4 h-4 text-emerald-600" />
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span className="text-emerald-700 font-bold">Address Copied!</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4 text-slate-600" />
+                    <Copy className="w-4 h-4 text-slate-600 shrink-0" />
                     <span>Copy Address</span>
                   </>
                 )}
@@ -2828,18 +2862,20 @@ export default function HospitalLandingPage() {
                 
                 {/* Close Button */}
                 <button 
+                  type="button"
+                  aria-label="Close booking dialog"
                   onClick={() => {
                     setIsAppointmentModalOpen(false);
                     handleResetForm();
                   }}
-                  className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                  className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
 
                 {!formSubmitted ? (
                   <div>
-                    <div className="mb-6 flex items-start justify-between gap-2">
+                    <div className="mb-6 pr-12 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center shrink-0">
                           <Calendar className="w-5 h-5" />
@@ -2847,7 +2883,7 @@ export default function HospitalLandingPage() {
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-xl font-extrabold text-slate-900 font-outfit">Book Appointment</h3>
-                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-black">
+                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-black whitespace-nowrap">
                               Booking Fee: ₹{formData.consultationFee}
                             </span>
                           </div>
@@ -2858,10 +2894,10 @@ export default function HospitalLandingPage() {
                         href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002" 
                         target="_blank" 
                         rel="noopener noreferrer" 
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200/80 text-xs font-bold transition shrink-0"
+                        className="min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200/80 text-xs font-bold transition shrink-0 whitespace-nowrap"
                         title="View Hospital Address and Directions on Google Maps"
                       >
-                        <MapPin className="w-3.5 h-3.5 text-blue-600" />
+                        <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                         <span>Address</span>
                       </a>
                     </div>
@@ -3008,7 +3044,7 @@ export default function HospitalLandingPage() {
                       {/* 5. SERVICES – GENERAL CONSULTATION, FOLLOW UP */}
                       <div>
                         <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Services</label>
-                        <div className="grid grid-cols-2 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {['General Consultation', 'Follow Up'].map((serviceOption) => {
                             const isSelected = formData.service === serviceOption;
                             return (
@@ -3016,7 +3052,7 @@ export default function HospitalLandingPage() {
                                 key={serviceOption}
                                 type="button"
                                 onClick={() => setFormData(prev => ({ ...prev, service: serviceOption }))}
-                                className={`py-3 px-3 rounded-xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                                className={`min-h-[46px] py-3 px-3 rounded-xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
                                   isSelected
                                     ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-xs'
                                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white'
@@ -3186,22 +3222,22 @@ export default function HospitalLandingPage() {
                       <button 
                         type="submit"
                         disabled={submitting}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm transition shadow-md shadow-blue-100 mt-5 flex items-center justify-center gap-2 cursor-pointer"
+                        className="w-full min-h-[48px] bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm transition shadow-md shadow-blue-100 mt-5 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                       >
                         {submitting ? (
                           <>
-                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                            Securing Appointment Slot...
+                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0"></span>
+                            <span>Securing Appointment Slot...</span>
                           </>
                         ) : formData.paymentPreference === 'online' ? (
                           <>
                             <span>Proceed to Official Bank Payment (₹{formData.consultationFee})</span>
-                            <ChevronRight className="w-4 h-4" />
+                            <ChevronRight className="w-4 h-4 shrink-0" />
                           </>
                         ) : (
                           <>
                             <span>Confirm Appointment (Pay at Counter)</span>
-                            <ChevronRight className="w-4 h-4" />
+                            <ChevronRight className="w-4 h-4 shrink-0" />
                           </>
                         )}
                       </button>
@@ -3293,20 +3329,20 @@ export default function HospitalLandingPage() {
                       <button
                         type="button"
                         onClick={() => openPatientWhatsApp(confirmedAppointmentData || { ...formData, id: 'RHT-OPD' })}
-                        className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-black text-sm rounded-2xl transition shadow-lg shadow-emerald-200/50 flex items-center justify-center gap-2.5 cursor-pointer"
+                        className="w-full min-h-[48px] py-3.5 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-black text-sm rounded-2xl transition shadow-lg shadow-emerald-200/50 flex items-center justify-center gap-2.5 cursor-pointer"
                       >
                         <MessageCircle className="w-5 h-5 fill-white shrink-0" />
                         <span>Send Confirmation to Patient WhatsApp</span>
                       </button>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <button
                           type="button"
                           onClick={() => openHospitalDeskWhatsApp(confirmedAppointmentData || { ...formData, id: 'RHT-OPD' })}
-                          className="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="min-h-[42px] py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                         >
                           <Share2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                          <span>Notify Hospital Desk WhatsApp</span>
+                          <span>Notify Hospital Desk</span>
                         </button>
 
                         <button
@@ -3317,29 +3353,31 @@ export default function HospitalLandingPage() {
                             setCopiedWhatsApp(true);
                             setTimeout(() => setCopiedWhatsApp(false), 3000);
                           }}
-                          className="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="min-h-[42px] py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                         >
-                          {copiedWhatsApp ? <CheckCheck className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
+                          {copiedWhatsApp ? <CheckCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> : <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
                           <span>{copiedWhatsApp ? 'Receipt Copied!' : 'Copy WhatsApp Receipt'}</span>
                         </button>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-center gap-3 pt-3">
+                    <div className="max-w-md mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-3">
                       <a
                         href="https://www.google.com/maps/search/?api=1&query=9JCJ%2B29C%2C+Dhing+Rd%2C+Haibargaon%2C+Shillongoni%2C+Nagaon%2C+Assam+782002"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-full transition inline-flex items-center gap-1.5 border border-slate-200"
+                        className="flex-1 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-5 py-2.5 rounded-full transition inline-flex items-center justify-center gap-1.5 border border-slate-200 whitespace-nowrap"
                       >
-                        <MapPin className="w-3.5 h-3.5 text-blue-600" /> View Address
+                        <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <span>View Address</span>
                       </a>
                       <button 
+                        type="button"
                         onClick={() => {
                           setIsAppointmentModalOpen(false);
                           handleResetForm();
                         }}
-                        className="bg-blue-600 text-white font-bold text-xs px-6 py-2.5 rounded-full hover:bg-blue-700 transition inline-block shadow-md cursor-pointer"
+                        className="flex-1 min-h-[44px] bg-blue-600 text-white font-bold text-xs px-6 py-2.5 rounded-full hover:bg-blue-700 transition inline-flex items-center justify-center shadow-md cursor-pointer whitespace-nowrap"
                       >
                         Done, Close Panel
                       </button>
@@ -3380,15 +3418,17 @@ export default function HospitalLandingPage() {
                 
                 {/* Close Button */}
                 <button 
+                  type="button"
+                  aria-label="Close emergency dialog"
                   onClick={() => setIsEmergencyModalOpen(false)}
-                  className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                  className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
 
                 <div className="space-y-6">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center animate-bounce">
+                  <div className="flex items-center gap-3 pr-10">
+                    <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center shrink-0">
                       <PhoneCall className="w-6 h-6" />
                     </div>
                     <div>
@@ -3401,24 +3441,27 @@ export default function HospitalLandingPage() {
                     <p className="text-xs text-rose-700 font-semibold leading-relaxed">
                       If you are facing a severe health event, cardiac pain, breathing crisis, or an accident trauma, please contact our on-duty emergency team instantly:
                     </p>
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <a 
                         href="tel:+917002430726" 
-                        className="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-center py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow"
+                        className="w-full min-h-[46px] bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-center py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow whitespace-nowrap"
                       >
-                        <PhoneCall className="w-4 h-4 text-white" /> Emergency Helpline 1: +91 70024 30726
+                        <PhoneCall className="w-4 h-4 text-white shrink-0" />
+                        <span>Emergency Helpline 1: +91 70024 30726</span>
                       </a>
                       <a 
                         href="tel:+919365400219" 
-                        className="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-center py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow"
+                        className="w-full min-h-[46px] bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-center py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-sm transition shadow whitespace-nowrap"
                       >
-                        <PhoneCall className="w-4 h-4 text-white" /> Emergency Helpline 2: +91 93654 00219
+                        <PhoneCall className="w-4 h-4 text-white shrink-0" />
+                        <span>Emergency Helpline 2: +91 93654 00219</span>
                       </a>
                       <a 
                         href="tel:+918638338913" 
-                        className="w-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-center py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs transition"
+                        className="w-full min-h-[44px] bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-center py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs transition whitespace-nowrap"
                       >
-                        <Phone className="w-3.5 h-3.5 text-emerald-600" /> Reception / Help Desk: +91 86383 38913
+                        <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span>Reception / Help Desk: +91 86383 38913</span>
                       </a>
                     </div>
                   </div>
@@ -3443,8 +3486,9 @@ export default function HospitalLandingPage() {
 
                   <div className="pt-4 border-t border-slate-100 flex justify-end">
                     <button 
+                      type="button"
                       onClick={() => setIsEmergencyModalOpen(false)}
-                      className="bg-slate-100 text-slate-700 font-bold text-xs px-5 py-2.5 rounded-full hover:bg-slate-200 transition"
+                      className="min-h-[42px] bg-slate-100 text-slate-700 font-bold text-xs px-5 py-2.5 rounded-full hover:bg-slate-200 transition cursor-pointer whitespace-nowrap"
                     >
                       Dismiss Notification
                     </button>
@@ -3484,8 +3528,10 @@ export default function HospitalLandingPage() {
                 
                 {/* Close Button */}
                 <button 
+                  type="button"
+                  aria-label="Close doctor profile"
                   onClick={() => setSelectedDoctor(null)}
-                  className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
+                  className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -3576,14 +3622,16 @@ export default function HospitalLandingPage() {
                     })()}
                   </div>
 
-                  <div className="pt-6 border-t border-slate-100 flex gap-3">
+                  <div className="pt-6 border-t border-slate-100 flex flex-col-reverse sm:flex-row gap-3">
                     <button 
+                      type="button"
                       onClick={() => setSelectedDoctor(null)}
-                      className="flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-200 transition text-sm text-center"
+                      className="flex-1 min-h-[46px] bg-slate-100 text-slate-700 font-bold py-3 px-4 rounded-xl hover:bg-slate-200 transition text-sm inline-flex items-center justify-center whitespace-nowrap cursor-pointer"
                     >
                       Dismiss Bio
                     </button>
                     <button 
+                      type="button"
                       onClick={() => {
                         const docName = selectedDoctor.name;
                         const docSpec = selectedDoctor.specialty;
@@ -3593,9 +3641,10 @@ export default function HospitalLandingPage() {
                           setIsAppointmentModalOpen(true);
                         }, 200);
                       }}
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl transition text-sm text-center shadow-md shadow-blue-100"
+                      className="flex-1 min-h-[46px] bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 px-4 rounded-xl transition text-sm inline-flex items-center justify-center gap-2 shadow-md shadow-blue-100 whitespace-nowrap cursor-pointer"
                     >
-                      Book Appointment
+                      <Calendar className="w-4 h-4 shrink-0" />
+                      <span>Book Appointment</span>
                     </button>
                   </div>
                 </div>
@@ -3632,8 +3681,10 @@ export default function HospitalLandingPage() {
               >
                 {/* Close Button */}
                 <button 
+                  type="button"
+                  aria-label="Close admin panel"
                   onClick={() => setIsAdminModalOpen(false)}
-                  className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition cursor-pointer"
+                  className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition cursor-pointer z-10"
                 >
                   <X className="w-5 h-5" />
                 </button>

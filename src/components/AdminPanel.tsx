@@ -1249,16 +1249,18 @@ export default function AdminPanel() {
 
   return (
     <div className="space-y-6 w-full">
-      <div className="flex items-center justify-between border-b pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4 pr-12 sm:pr-14">
         <div>
           <h2 className="text-xl font-black text-slate-900 font-outfit">Raahat Clinical Hub</h2>
           <p className="text-xs text-slate-500 mt-0.5">Logged in as {user.email}</p>
         </div>
         <button 
+          type="button"
           onClick={handleLogout} 
-          className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs transition cursor-pointer"
+          className="min-h-[38px] inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs transition cursor-pointer whitespace-nowrap shrink-0"
         >
-          <LogOut className="w-4 h-4" /> Logout
+          <LogOut className="w-4 h-4 shrink-0" />
+          <span>Logout</span>
         </button>
       </div>
 
@@ -1410,14 +1412,14 @@ export default function AdminPanel() {
                 </div>
 
                 {/* Status & Payment Filter Pills */}
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <div className="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200 text-xs">
                     {(['All', 'Pending', 'Confirmed', 'Cancelled'] as const).map(tab => (
                       <button
                         key={tab}
                         type="button"
                         onClick={() => setApptStatusFilter(tab)}
-                        className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition cursor-pointer ${
+                        className={`min-h-[32px] px-3 py-1 text-[11px] font-bold rounded-lg transition cursor-pointer whitespace-nowrap ${
                           apptStatusFilter === tab 
                             ? 'bg-white text-slate-900 shadow-xs' 
                             : 'text-slate-500 hover:text-slate-800'
@@ -1432,7 +1434,7 @@ export default function AdminPanel() {
                   <select
                     value={apptPaymentFilter}
                     onChange={(e: any) => setApptPaymentFilter(e.target.value)}
-                    className="bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="min-h-[34px] bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   >
                     <option value="All">All Payments</option>
                     <option value="Paid">💳 Paid Online</option>
@@ -1443,10 +1445,10 @@ export default function AdminPanel() {
                   <button
                     type="button"
                     onClick={handleExportAppointmentsCSV}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-[11px] font-bold transition cursor-pointer"
+                    className="min-h-[34px] inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-[11px] font-bold transition cursor-pointer whitespace-nowrap shrink-0"
                     title="Export appointments to CSV"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-3.5 h-3.5 shrink-0" />
                     <span>CSV</span>
                   </button>
                 </div>
@@ -1552,12 +1554,12 @@ export default function AdminPanel() {
                           </div>
 
                           {/* Action Controllers */}
-                          <div className="flex flex-wrap items-center gap-2 shrink-0 self-end lg:self-center">
+                          <div className="flex flex-wrap items-center justify-end gap-2 shrink-0 self-stretch lg:self-center">
                             {/* WhatsApp Confirmation */}
                             <button
                               type="button"
                               onClick={() => openPatientWhatsApp(appt)}
-                              className="flex items-center gap-1.5 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold px-3 py-2 rounded-xl text-xs transition cursor-pointer shadow-xs"
+                              className="min-h-[36px] inline-flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold px-3 py-1.5 rounded-xl text-xs transition cursor-pointer shadow-xs whitespace-nowrap"
                               title="Send Appointment Confirmation via WhatsApp"
                             >
                               <MessageCircle className="w-3.5 h-3.5 fill-white shrink-0" />
@@ -1568,10 +1570,10 @@ export default function AdminPanel() {
                             <button
                               type="button"
                               onClick={() => handlePrintTokenSlip(appt)}
-                              className="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-2.5 py-2 rounded-xl text-xs transition cursor-pointer"
+                              className="min-h-[36px] inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs transition cursor-pointer whitespace-nowrap"
                               title="Print OPD Consultation Token Slip"
                             >
-                              <Printer className="w-3.5 h-3.5 text-slate-600" />
+                              <Printer className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                               <span>Print</span>
                             </button>
 
@@ -1581,10 +1583,10 @@ export default function AdminPanel() {
                                 type="button"
                                 disabled={actionLoadingId === appt.id}
                                 onClick={() => handleVerifySbiePay(appt)}
-                                className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold px-2.5 py-2 rounded-xl text-xs transition cursor-pointer"
+                                className="min-h-[36px] inline-flex items-center justify-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold px-3 py-1.5 rounded-xl text-xs transition cursor-pointer whitespace-nowrap"
                                 title="Double-verify order status directly with SBIePay"
                               >
-                                <CheckCircle className="w-3.5 h-3.5 text-blue-600" />
+                                <CheckCircle className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                                 <span>Verify SBIePay</span>
                               </button>
                             )}
@@ -1595,10 +1597,10 @@ export default function AdminPanel() {
                                 type="button"
                                 disabled={actionLoadingId === appt.id}
                                 onClick={() => handleMarkPaymentReceived(appt)}
-                                className="flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold px-2.5 py-2 rounded-xl text-xs transition cursor-pointer"
+                                className="min-h-[36px] inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold px-3 py-1.5 rounded-xl text-xs transition cursor-pointer whitespace-nowrap"
                                 title="Mark consultation fee received at hospital counter"
                               >
-                                <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
+                                <CreditCard className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                                 <span>Mark Paid</span>
                               </button>
                             )}
@@ -1610,22 +1612,24 @@ export default function AdminPanel() {
                                   type="button"
                                   disabled={actionLoadingId === appt.id}
                                   onClick={() => handleAppointmentStatus(appt, 'Confirmed')}
-                                  className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold px-3 py-2 rounded-xl text-xs transition cursor-pointer shadow-sm"
+                                  className="min-h-[36px] inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs transition cursor-pointer shadow-sm whitespace-nowrap"
                                 >
                                   {actionLoadingId === appt.id ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                                   ) : (
-                                    <Check className="w-3.5 h-3.5" />
+                                    <Check className="w-3.5 h-3.5 shrink-0" />
                                   )}
-                                  Confirm
+                                  <span>Confirm</span>
                                 </button>
                                 <button
                                   type="button"
+                                  aria-label="Cancel appointment"
                                   disabled={actionLoadingId === appt.id}
                                   onClick={() => handleAppointmentStatus(appt, 'Cancelled')}
-                                  className="flex items-center gap-1 bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100 disabled:opacity-50 font-bold px-2.5 py-2 rounded-xl text-xs transition cursor-pointer"
+                                  className="w-9 h-9 inline-flex items-center justify-center bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100 disabled:opacity-50 font-bold rounded-xl text-xs transition cursor-pointer shrink-0"
+                                  title="Cancel appointment"
                                 >
-                                  <X className="w-3.5 h-3.5" />
+                                  <X className="w-4 h-4" />
                                 </button>
                               </>
                             )}
@@ -1633,11 +1637,12 @@ export default function AdminPanel() {
                             {/* Delete button */}
                             <button
                               type="button"
+                              aria-label="Remove appointment from registry"
                               onClick={() => handleDeleteAppointment(appt.id)}
-                              className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer"
+                              className="w-9 h-9 inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer shrink-0"
                               title="Remove appointment from registry"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
                         </div>
@@ -1888,10 +1893,11 @@ export default function AdminPanel() {
                            <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
                           <button
                             type="button"
+                            aria-label="Delete hospital image"
                             onClick={() => handleDeleteImage(img.id, 'hospital')}
-                            className="absolute top-0.5 right-0.5 bg-red-600 text-white p-0.5 rounded cursor-pointer"
+                            className="absolute top-1.5 right-1.5 w-7 h-7 flex items-center justify-center bg-red-600 hover:bg-red-700 text-white rounded-lg shadow cursor-pointer transition"
                           >
-                            <Trash2 className="w-2.5 h-2.5" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
@@ -1917,10 +1923,11 @@ export default function AdminPanel() {
                           <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
                           <button
                             type="button"
+                            aria-label="Delete clinical tech image"
                             onClick={() => handleDeleteImage(img.id, 'team')}
-                            className="absolute top-0.5 right-0.5 bg-red-600 text-white p-0.5 rounded cursor-pointer"
+                            className="absolute top-1.5 right-1.5 w-7 h-7 flex items-center justify-center bg-red-600 hover:bg-red-700 text-white rounded-lg shadow cursor-pointer transition"
                           >
-                            <Trash2 className="w-2.5 h-2.5" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
@@ -1946,10 +1953,11 @@ export default function AdminPanel() {
                           <img src={img.url} alt={img.title} className="w-full h-full object-cover" />
                           <button
                             type="button"
+                            aria-label="Delete staff image"
                             onClick={() => handleDeleteImage(img.id, 'staff')}
-                            className="absolute top-0.5 right-0.5 bg-red-600 text-white p-0.5 rounded cursor-pointer"
+                            className="absolute top-1.5 right-1.5 w-7 h-7 flex items-center justify-center bg-red-600 hover:bg-red-700 text-white rounded-lg shadow cursor-pointer transition"
                           >
-                            <Trash2 className="w-2.5 h-2.5" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
@@ -2000,7 +2008,7 @@ export default function AdminPanel() {
 
               <div>
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Notice Message Details</label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2.5">
                   <input
                     type="text"
                     value={notice}
@@ -2012,10 +2020,10 @@ export default function AdminPanel() {
                   <button 
                     type="submit" 
                     disabled={addingNotice}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs tracking-wider uppercase transition shadow flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs tracking-wider uppercase transition shadow inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                   >
-                    {addingNotice ? <Loader2 className="w-4 h-4 animate-spin" /> : <PlusCircle className="w-4 h-4" />}
-                    Publish
+                    {addingNotice ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <PlusCircle className="w-4 h-4 shrink-0" />}
+                    <span>Publish</span>
                   </button>
                 </div>
               </div>
@@ -2425,7 +2433,7 @@ export default function AdminPanel() {
                       return (
                         <div 
                           key={docItem.id || `doctor-${idx}`} 
-                          className={`p-3 rounded-2xl flex items-center justify-between gap-3 transition-all border ${
+                          className={`p-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all border ${
                             isCurrentlyEditing 
                               ? 'bg-indigo-50/70 border-indigo-300 ring-2 ring-indigo-500/20 shadow-xs' 
                               : 'bg-white border-slate-200 hover:border-indigo-200 shadow-xs'
@@ -2464,11 +2472,11 @@ export default function AdminPanel() {
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
                             <button
                               type="button"
                               onClick={() => handleToggleDoctorAvailability(docItem)}
-                              className={`px-2.5 py-1.5 rounded-xl transition text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
+                              className={`min-h-[34px] px-2.5 py-1.5 rounded-xl transition text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
                                 docItem.availableToday !== false
                                   ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
                                   : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
@@ -2477,28 +2485,29 @@ export default function AdminPanel() {
                             >
                               {docItem.availableToday !== false ? (
                                 <>
-                                  <Check className="w-3 h-3" />
-                                  <span className="hidden sm:inline">Available Today</span>
+                                  <Check className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Available Today</span>
                                 </>
                               ) : (
                                 <>
-                                  <X className="w-3 h-3" />
-                                  <span className="hidden sm:inline">Not Available</span>
+                                  <X className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Not Available</span>
                                 </>
                               )}
                             </button>
                             <button 
                               type="button"
                               onClick={() => handleEditDoctor(docItem)}
-                              className="px-2.5 py-1.5 text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition text-xs font-bold flex items-center gap-1 cursor-pointer"
+                              className="min-h-[34px] px-3 py-1.5 text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
                               title="Edit Consultant Details"
                             >
                               <span>Edit</span>
                             </button>
                             <button 
                               type="button"
+                              aria-label="Remove Consultant"
                               onClick={() => handleDeleteDoctor(docItem)}
-                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer"
+                              className="w-9 h-9 inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer shrink-0"
                               title="Remove Consultant"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -2526,11 +2535,11 @@ export default function AdminPanel() {
             <p className="text-xs text-slate-500 mb-6 leading-relaxed">
               {confirmModal.message}
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
-                className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer whitespace-nowrap"
               >
                 Cancel
               </button>
@@ -2540,7 +2549,7 @@ export default function AdminPanel() {
                   confirmModal.onConfirm();
                   setConfirmModal(prev => ({ ...prev, isOpen: false }));
                 }}
-                className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer whitespace-nowrap"
               >
                 Confirm Delete
               </button>

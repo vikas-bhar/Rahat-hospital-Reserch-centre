@@ -221,10 +221,12 @@ export default function PublicNotices() {
         </div>
 
         {/* Right side Close Button */}
-        <div className="flex items-center px-3 border-l border-slate-100 bg-white z-30">
+        <div className="flex items-center px-2 border-l border-slate-100 bg-white z-30 shrink-0">
           <button 
+            type="button"
+            aria-label="Dismiss Notices"
             onClick={() => setIsVisible(false)}
-            className="p-1.5 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-lg transition-colors duration-150 cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-lg transition-colors duration-150 cursor-pointer"
             title="Dismiss Notices"
           >
             <X className="w-4 h-4" />
@@ -277,8 +279,10 @@ export default function PublicNotices() {
                   </h3>
                 </div>
                 <button 
+                  type="button"
+                  aria-label="Close notice details"
                   onClick={() => setSelectedNotice(null)}
-                  className="p-2 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-xl transition-colors cursor-pointer"
+                  className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-full transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -294,8 +298,9 @@ export default function PublicNotices() {
               {/* Modal Footer */}
               <div className="bg-slate-50 px-6 py-4 flex justify-end gap-3 border-t border-slate-100">
                 <button 
+                  type="button"
                   onClick={() => setSelectedNotice(null)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-all duration-200 shadow-sm cursor-pointer"
+                  className="min-h-[42px] bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-all duration-200 shadow-sm cursor-pointer whitespace-nowrap"
                 >
                   Close Bulletin
                 </button>
