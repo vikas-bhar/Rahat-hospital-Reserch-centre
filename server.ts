@@ -77,7 +77,7 @@ async function startServer() {
       })
     );
     app.use((req: Request, res: Response, next: NextFunction) => {
-      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+      if (req.method !== 'GET' || req.path.startsWith('/api/') || path.extname(req.path)) {
         return next();
       }
       res.setHeader('Cache-Control', 'no-cache');
